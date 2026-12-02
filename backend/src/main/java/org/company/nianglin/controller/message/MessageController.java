@@ -152,7 +152,10 @@ public class MessageController {
 
     @Operation(summary = "老人一键紧急求助",
             description = "仅老人可用。向该老人当前处于 IN_SERVICE / ACCEPTED 状态的接单陪诊员"
-                    + "发送 ELDER_SOS 站内信并通过 SSE 实时推送提醒")
+                    + "发送 ELDER_SOS 站内信并通过 SSE 实时推送提醒。"
+                    + "出参 `{notifiedCount, orderNo, triggeredAt}`；无人可通知时仍回 200 + notifiedCount=0（不报错），"
+                    + "由前端如实告知「仅本设备响铃」。冷却窗口（默认 60 秒，`nianglin.sos.cooldown-seconds`）内"
+                    + "重复请求返回 7010。")
     @PreAuthorize("hasRole('ELDER')")
     @org.company.nianglin.security.AllowElderWrite("老人发起一键紧急求助通知在途陪诊员，属于安全兜底操作")
     @PostMapping("/sos")

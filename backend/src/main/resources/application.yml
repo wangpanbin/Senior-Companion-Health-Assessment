@@ -118,6 +118,12 @@ nianglin:
     auto-cancel-minutes: 60
     # 打卡坐标允许偏离订单地址的最大距离（米），用于防虚假打卡
     checkin-max-distance-meters: 2000
+  # 老人一键 SOS（v1.7.1，docs/api/07-message.md §10）
+  # 冷却窗口：同一老人账号在该秒数内重复发起只发一次，超出回 7010。
+  # 核心意图是「防重复投递」而不是「防滥用」：连续点击会把每个在途陪诊员的消息列表灌满。
+  # 且不可设为 0：0 或负数等于关掉冷却（前端另有 in-flight 锁与客户端冷却，两者叠加）。
+  sos:
+    cooldown-seconds: 60
   # 履约保障（V3.1 · T1）
   # 风险等级由「订单已等待多少分钟」判定，判定逻辑在 FulfillmentRiskEvaluator（纯函数）。
   # ⚠️ 三个阈值必须严格递增，否则应用启动失败（FulfillmentRiskEvaluator#validateThresholds）；

@@ -62,7 +62,8 @@ public class MessageSseController {
 
     @Operation(summary = "订阅未读数实时推送",
             description = "返回 text/event-stream 长连接。事件名 NEW_MESSAGE，"
-                    + "负载含 messageId / messageType / title / content / unreadCount。"
+                    + "负载含 messageId / messageType / title / content / bizId / linkUrl / unreadCount"
+                    + "（bizId 与 linkUrl 自 v1.7.0 起下发；存量客户端只读 unreadCount，向后兼容）。"
                     + "鉴权：Authorization 头或 ?token= 二选一；连接超时 30 分钟，"
                     + "由浏览器 EventSource 自动重连；重连后建议先调一次 /api/message/unread-count 对齐数字")
     @GetMapping(value = "/message", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

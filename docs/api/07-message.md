@@ -55,6 +55,7 @@
 | `ORDER_REASSIGNED` | 订单已改派陪诊员 | 管理员改派（V3.1） | 下单家属 + 目标陪诊员 + 原陪诊员（若有） |
 | `ORDER_EXAM_PREP` | 检查准备提醒 | **每小时**扫描「明天有就诊安排」的在途订单（V5 · B；NX 幂等键保证同就诊日只发一次） | 下单家属 + 就诊老人本人（`bizId=orderId` → `/family/order/{id}`，老人侧无落地页不显示跳转） |
 | `HEALTH_CERT_EXPIRING` | 健康证到期提醒 | 每日 09:00 到期扫描，到期前 7 天内或已过期（V5 · C1） | 本人 + **全部管理员**（同一模板靠 `audience` 分流措辞，管理员侧姓名已脱敏） |
+| `ELDER_SOS` | 老人紧急求助 | 老人点「一键 SOS」（`POST /api/message/sos`，v1.7.0）；前端另有本机 Web Audio 铃声，站内信是「通知到人」的那一半 | 该老人当前 `IN_SERVICE` / `ACCEPTED` 订单的接单陪诊员（`bizId=orderId` → `/companion/execute/{orderId}`；同一陪诊员多单**去重**，`IN_SERVICE` 优先） |
 | `SYSTEM_NOTICE` | 系统公告 | 管理员手动发布 | 全部用户 |
 
 ---
@@ -72,6 +73,7 @@
 | 7 | GET | `/sse/message` | 已登录 | 未读数实时推送（**SSE 长连接**，事件名 `NEW_MESSAGE`；**不带 `/api` 前缀**，鉴权走 `Authorization` 头） |
 | 8 | GET | `/api/message/notification-preference` | **仅 FAMILY** | 读取漏服站外短信 / 静默时段偏好 |
 | 9 | PUT | `/api/message/notification-preference` | **仅 FAMILY** | 更新偏好（两个开关都必填） |
+| 10 | POST | `/api/message/sos` | **仅 ELDER**（`@AllowElderWrite` 放行，v1.7.0） | 老人一键紧急求助：通知在途陪诊员（§10） |
 
 ---
 
@@ -268,10 +270,19 @@
   "messageType": "ORDER_PROGRESS",
   "title": "陪诊进度更新",
   "content": "陪诊员已到达医院",
+  "bizId": 1001,
+  "linkUrl": "/family/order/1001",
   "unreadCount": 8,
   "pushTime": "2026-09-20 09:10:05"
 }
 ```
+
+| 字段 | 说明 |
+|---|---|
+| `messageId` / `messageType` / `title` / `content` | 与站内信行一致，前端可直接渲染 |
+| `bizId` / `linkUrl` | v1.7.0 起随推送下发（此前只在 `GET /api/message/{id}` 里有）。**存量客户端只读 `unreadCount`，因此是向后兼容的纯增量**；新客户端可用它做「点推送直达业务页」（如陪诊员端 `ELDER_SOS` 弹窗的「立即查看该陪诊订单」） |
+| `unreadCount` | 服务端实时算出的未读总数，前端直接覆盖红点 |
+| `pushTime` | 由 `MessageSseHub#sendTo` 统一补齐 |
 
 ### 实现要点
 
@@ -440,6 +451,88 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 
 ---
 
+## 10. 老人一键 SOS（v1.7.0）
+
+`POST /api/message/sos`　权限：**仅 ELDER**（`@PreAuthorize("hasRole('ELDER')")` + `@AllowElderWrite` 放行）
+
+> **为什么这个写接口对老人开放**：老人账号默认只读（README §2.4），但求助不是「代操作」能覆盖的动作 ——
+> 跌倒的那个时刻，身边可能没有人能替他点。放行理由已写进注解本身
+> （`@AllowElderWrite("老人发起一键紧急求助通知在途陪诊员，属于安全兜底操作")`），
+> Code Review 时应当被质疑一次：它不写任何业务数据，只投递一条通知。
+
+### 请求
+
+无请求体、无参数。服务端完全根据当前登录老人推导收件人。
+
+### 响应
+
+```json
+{
+  "code": 200,
+  "message": "已触发紧急求助",
+  "data": {
+    "notifiedCount": 1,
+    "orderNo": "NL202612020001",
+    "triggeredAt": "2026-12-02 16:50:00"
+  }
+}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `notifiedCount` | Integer | 实际通知到的陪诊员人数（**按 `companionId` 去重后的真实人数**，不是订单数） |
+| `orderNo` | String | 首笔关联订单号（`IN_SERVICE` 优先），无在途订单时 `null`（字段整体不出现，`default-property-inclusion: non_null`） |
+| `triggeredAt` | String | 服务端记录时间，格式 `yyyy-MM-dd HH:mm:ss` |
+
+### 收件人推导
+
+1. 按 `userId` 取当前登录老人的 `elder_profile`；**未建档见下方降级**。
+2. 取该档案下 `status ∈ {IN_SERVICE, ACCEPTED}` 且 `companion_id IS NOT NULL` 的订单。
+3. 排序：**服务中优先于已接单**，同状态按 `visit_time` 晚到早。
+4. 逐个 `companionId` 去重（同一陪诊员同时接该老人多单只收 1 条），每人发一条 `ELDER_SOS` 站内信，
+   `bizId = orderId`，SSE 同步推送 `NEW_MESSAGE`。
+
+### 降级与边界（刻意的口径，勿当缺陷）
+
+| 场景 | 服务端行为 | 前端应展示 |
+|---|---|---|
+| 老人未建档 | `notifiedCount=0`，**不查订单**，不发送 | 仅本设备响铃，直接联系家属 / 拨 120 |
+| 无在途订单 | `notifiedCount=0`，不发送 | 同上 |
+| 接口失败（网络 / 500） | 无副作用（`@Transactional` 回滚） | 同上，且明说「发送失败」 |
+| 冷却窗口内重复请求 | 返回 `7010`，**不新增站内信** | 提示「刚才已发送」并保持响铃，不要伪装成成功 |
+
+> **为什么不在无收件人时报错**：老人按下按钮的那一刻，最不能出现的反馈是「操作失败，请重试」——
+> 他可能已经倒在地上。所以三种「无人可通知」的情形都走 `code=200` + `notifiedCount=0`，
+> 由前端把「通知到了谁」如实告知。**这不是静默失败，是把已知事实陈述清楚。**
+
+### 频控（v1.7.1）
+
+| 项 | 值 |
+|---|---|
+| 错误码 | `7010` —— 「紧急求助请求过于频繁，请稍后再试」 |
+| 配置项 | `nianglin.sos.cooldown-seconds`（默认 `60`） |
+| Redis 键 | `sos:rate:{elderUserId}` —— `SET NX EX cooldown-seconds`，见 `RedisKeyConstants#sosRate` |
+| 键粒度 | **按老人账号**，不按订单 / 不按陪诊员：键的目的是「这个人刚刚按过」，而非「这一单刚发过」 |
+| 发送失败 | **立即删除键**（与 `ExamPrepReminderService` 同一取舍）：一次 DB 抖动不该让老人在冷却窗口内彻底失去求助能力 |
+| Redis 不可用 | **失败即放行**（fail-open）：求助通道不允许被一次缓存故障堵死；`warn` 级日志留痕 |
+| 前端 | `NlSosPanel` 另有 `sosSending` in-flight 锁（在第一个 `await` 之前同步置位）+ 客户端 60 秒冷却，两者叠加 |
+
+> **为什么频控不是「防滥用」而是「防重复投递」**：老人可能反复按、家属可能不在身边替他按。
+> 没有冷却时，每一次点击都会给每个在途陪诊员落一条站内信 + 推一次 SSE ——
+> 陪诊员端的弹窗是单实例不会刷屏，但消息列表会被同一条求助灌满，
+> 「真的有一次求助」这个信号就被自己的噪声淹没了。
+> 冷却**绝不阻断本机铃声**：铃声在发请求前就已拉响，与后端无关。
+
+### 错误场景
+
+| 场景 | 错误码 | HTTP |
+|---|---|---|
+| 非 ELDER 角色 | `403`（`ResultCode.FORBIDDEN`） | 403 |
+| 未登录 / 令牌失效 | `401` | 401 |
+| 冷却窗口内重复请求 | `7010` | 200 |
+
+---
+
 ## 三、消息模板（统一在后端维护，禁止前端拼文案）
 
 | 类型 | 标题模板 | 正文模板 |
@@ -461,6 +554,11 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 | `SYSTEM_NOTICE` | 系统公告 | {content} |
 | `HEALTH_CERT_EXPIRING` | 健康证到期提醒 | `audience=COMPANION`：您的健康证有效期至 {expireDate}，到期后将无法接单，请及时更新证件并重新提交资质材料。<br>`audience=ADMIN`：陪诊员 {companionName} 的健康证有效期至 {expireDate}，请关注其证件更新情况。（姓名已脱敏） |
 | `ORDER_EXAM_PREP` | 检查准备提醒 | 固定事实句「明天（{visitDate}）{hospital}（{department}）有就诊安排」+ 分受众尾句：`audience=FAMILY` →「可在智能助手中查询「检查准备」」（助手仅 FAMILY 可用）；`audience=ELDER` →「具体以就诊医院要求为准」（不给死胡同）。两侧出站前各过 `ComplianceCheckUtil` 词表 |
+| `ELDER_SOS` | 老人紧急求助 | 您正在服务的老人 {elderName} 发起了紧急求助（订单 {orderNo}），请立即联系或前往现场协助。 |
+
+> `ELDER_SOS` 的 `{elderName}` 由 `MaskUtil.name` 脱敏后填入（`张*海`），
+> 文案只描述**事实**（谁、哪一单、请立即联系或前往），不出现任何诊断、病因、
+> 处置建议或剂量表述 —— 合规红线-1 同样约束这条「最容易被写成急救指引」的消息。
 
 > 模板占位符由后端填充并脱敏，**前端只负责展示**。
 >
@@ -494,6 +592,11 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 - [ ] 单用户日频控：同一家属当日达到 `missed-dose-daily-cap` 后，新任务不再产生回执行；关闭开关的家属不产生任何行
 - [ ] V5 · A3：同任务同日 L1/L2 各发一条（dedup 键含 level）；L1 打满不拦 L2（按级独立计数）
 - [ ] 关闭站外短信后漏服只发站内信，`sms_send_log` 无 `SENT` 行；静默时段内入队为 `PENDING` 且 `next_retry_at=次日 08:00`
+- [ ] 一键 SOS（v1.7.0）：有在途订单时，接单陪诊员列表新增 `ELDER_SOS` 消息且**收到 SSE 推送**，`linkUrl` 指向 `/companion/execute/{orderId}`；同一陪诊员承接该老人多单只收 1 条（`IN_SERVICE` 优先）
+- [ ] 一键 SOS：无在途订单 / 老人未建档时返回 `notifiedCount=0` 且**不产生任何站内信**，前端文案降级为「仅本设备响铃」而不是「已通知」
+- [ ] 一键 SOS：`notifiedCount>0` 时老人端弹窗展示真实人数与订单号（不许写死「已通知家属 / 已呼叫急救」）
+- [ ] 一键 SOS：冷却窗口内（默认 60 秒）重复点击返回 `7010`，且**不新增站内信**（`ElderSosServiceTest` 覆盖）
+- [ ] 一键 SOS：非 ELDER 角色调用返回 `403`（`@PreAuthorize`），ELDER 调用放行（`@AllowElderWrite`）
 
 ---
 
@@ -511,3 +614,4 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 | v1.5.0 | 2026-11-14 | V5 · A2：新增 `MEDICATION_ESCALATED` 漏服三级升级 L3 类型（接收人=全部管理员，仅站内信，`linkUrl=null` 无落地页）；漏服触达口径改为三级阶梯（详见 05 §2.1）。V5 · A3：§9.3 `dedup_key` 插入 `level` 段（旧键按 L1 计），日上限改为按「收件人 + 级别」独立计数（不开新列，级别从键解析） | — |
 | v1.6.0 | 2026-11-14 | V5 · B：新增 `ORDER_EXAM_PREP` 检查准备提醒类型（接收人=下单家属 + 就诊老人本人，**每小时**扫描明天订单、NX 幂等键 `exam-prep:remind:{orderId}:{visitDate}` TTL 48h、发送失败释放键可补发，`linkUrl` → `/family/order/{id}`，文案按 audience 分流） | — |
 | v1.7.0 | 2026-12-02 | 新增 `ELDER_SOS` 老人紧急求助类型与 `POST /api/message/sos` 接口（仅 `ELDER`，`@AllowElderWrite` 放行）：复用站内信与 `/sse/message` 实时推送通知该老人当前 `IN_SERVICE` / `ACCEPTED` 订单的接单陪诊员，`linkUrl` → `/companion/execute/{orderId}`，SSE 负载补充 `bizId` 与 `linkUrl` | — |
+| v1.7.1 | 2026-12-02 | **契约补全 + SOS 频控**：① 本文件补齐 v1.7.0 遗漏的正文 —— 消息类型表、接口列表第 10 行、§7 推送格式字段表、§三 模板行、§四 验收标准；② 新增错误码 `7010`（SOS 请求过于频繁），`nianglin.sos.cooldown-seconds`（默认 60）控制冷却窗口，`RedisKeyConstants#sosRate` 为载体；③ 冷却判定<b>失败即放行</b>（Redis 不可用时不阻断求助），且发送失败立即释放键。三条口径都写进 §10 | — |

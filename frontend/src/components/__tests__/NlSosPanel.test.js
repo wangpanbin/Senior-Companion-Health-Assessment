@@ -126,6 +126,11 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
 
     await wrapper.find('.sos-modal__btn--safe').trigger('click')
 
+    // v1.7.1 起客户端有 60 秒冷却（与后端 `nianglin.sos.cooldown-seconds` 对齐）：
+    // 「再按一次」必须先走完冷却，否则按钮是 disabled —— 这正是防重复投递要的效果
+    vi.advanceTimersByTime(60000)
+    await wrapper.vm.$nextTick()
+
     triggerElderSos.mockRejectedValueOnce(new Error('network'))
     await wrapper.find('.sos-card__trigger').trigger('click')
     await flushPromises()
@@ -145,6 +150,52 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
     expect(wrapper.find('.sos-modal__btn--mute').exists()).toBe(false)
     expect(wrapper.text()).toContain('当前设备不支持自动发声，已开启全屏紧急提醒')
     expect(wrapper.find('.sos-modal__btn--safe').exists()).toBe(true)
+
+    wrapper.unmount()
+  })
+
+  /* ==================== v1.7.1：防重复投递 ==================== */
+
+  it('连点两次只发一个请求（in-flight 锁），且客户端冷却期间按钮置灰并显示剩余秒数', async () => {
+    installMockAudioContext()
+    const wrapper = mountPanel()
+
+    // 第一次点击：请求尚未返回时再点一下
+    await wrapper.find('.sos-card__trigger').trigger('click')
+    await wrapper.find('.sos-card__trigger').trigger('click')
+    await flushPromises()
+
+    expect(triggerElderSos).toHaveBeenCalledTimes(1)
+
+    // 冷却期间文字退化成倒计时，而不是留一个没有解释的灰按钮
+    const btn = wrapper.find('.sos-card__trigger')
+    expect(btn.attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('秒后可再次求助')
+
+    // 冷却走完后恢复可点
+    vi.advanceTimersByTime(60000)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.sos-card__trigger').attributes('disabled')).toBeUndefined()
+    expect(wrapper.text()).toContain('一键 SOS 紧急呼叫')
+
+    wrapper.unmount()
+  })
+
+  it('后端 7010（冷却窗口内重复请求）不当作失败：提示「刚刚已发出过一次」', async () => {
+    installMockAudioContext()
+    triggerElderSos.mockRejectedValueOnce(
+      Object.assign(new Error('紧急求助请求过于频繁，请稍后再试'), { code: 7010 })
+    )
+
+    const wrapper = mountPanel()
+    await wrapper.find('.sos-card__trigger').trigger('click')
+    await flushPromises()
+
+    // 7010 语义是「刚才已经发过了」，不是失败 —— 文案不得出现「发送失败」
+    expect(wrapper.text()).toContain('刚刚已经发出过一次紧急提醒')
+    expect(wrapper.text()).not.toContain('陪诊员提醒发送失败')
+    // 铃声仍在持续，不因 7010 中断
+    expect(wrapper.text()).toContain('紧急求助铃声提醒中')
 
     wrapper.unmount()
   })

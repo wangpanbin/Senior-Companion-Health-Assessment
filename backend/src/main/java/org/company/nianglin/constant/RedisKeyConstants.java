@@ -126,6 +126,14 @@ public final class RedisKeyConstants {
      */
     public static final String TRACK_RATE_PREFIX = "track:rate:";
 
+    /**
+     * 老人一键 SOS 冷却标记：{@code sos:rate:{elderUserId}} → 1，SET NX EX = {@code nianglin.sos.cooldown-seconds}。
+     *
+     * <p>已存在即回 {@code 7010}。<b>与 track:rate 的区别</b>：那里是「同一个订单的位置不要上报得太密」，
+     * 这里是「同一个人不要重复按求助」—— 所以键里放 userId 而不是 orderId。</p>
+     */
+    public static final String SOS_RATE_PREFIX = "sos:rate:";
+
     public static String captcha(String captchaKey) {
         return CAPTCHA_PREFIX + captchaKey;
     }
@@ -230,5 +238,19 @@ public final class RedisKeyConstants {
     /** 某订单的上报限流标记（SET NX EX，单位为秒） */
     public static String trackRate(Long orderId) {
         return TRACK_RATE_PREFIX + orderId;
+    }
+
+    /**
+     * 老人一键 SOS 冷却窗口：{@code sos:rate:{elderUserId}} → 1，{@code SET NX EX cooldown-seconds}。
+     *
+     * <p>键粒度是<b>老人账号</b>而不是订单或陪诊员：要回答的是「这个人刚刚按过没有」，
+     * 而不是「这一单刚发过没有」。同一老人可能有多笔在途订单，
+     * 按订单分开冷却等于没冷却 —— 连续点五下会向每位陪诊员发五条。
+     *
+     * <p>见 {@code docs/api/07-message.md} §10。「频控」在这里不是防滥用，
+     * 而是防重复投递：「真的有一次求助」这个信号不能被自己的噪声淹没。
+     */
+    public static String sosRate(Long elderUserId) {
+        return SOS_RATE_PREFIX + elderUserId;
     }
 }

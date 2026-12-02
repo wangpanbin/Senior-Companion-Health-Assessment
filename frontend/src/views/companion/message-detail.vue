@@ -22,6 +22,8 @@ const loading = ref(true)
 const message = ref(null)
 
 function toneOf(type = '') {
+  // ELDER_SOS 不在 ORDER / MEDICATION 前缀族里，但语义上是最急的一类：必须落到 danger
+  if (type === 'ELDER_SOS') return 'danger'
   if (type.startsWith('ORDER')) return 'primary'
   if (type.startsWith('AUDIT')) return 'success'
   if (type.startsWith('MEDICATION') || type.startsWith('MISSED')) return 'danger'
@@ -45,6 +47,16 @@ const relatedTarget = computed(() => {
   if (type === 'MEDICATION_REMIND') {
     if (userStore.isElder) return '/elder/medication'
     if (userStore.isFamily) return '/family/medication'
+    return ''
+  }
+
+  // ELDER_SOS 落地到陪诊员订单执行页（与后端 MessageTemplateUtil#linkUrl 同口径）。
+  // 不依赖已落库的 linkUrl：与上方 ORDER 族同理，历史消息里存的是当时的拼法，
+  // 按类型重新映射才能保证路由调整后不 404。
+  // 仅 COMPANION 能进入执行页；ELDER / FAMILY / ADMIN 一律不给按钮（给了也是 403）。
+  if (type === 'ELDER_SOS') {
+    if (userStore.isCompanion && bizId) return `/companion/execute/${bizId}`
+    if (userStore.isCompanion) return '/companion/message'
     return ''
   }
 

@@ -113,6 +113,20 @@
 
 实现要求：服务端拦截，不能只靠前端隐藏入口。
 
+**当前全部 `@AllowElderWrite` 例外**（这张表就是「今天到底哪些写操作开放给老人」的唯一清单，新增一条就补一行）：
+
+| 接口 | 理由（取自注解，逐字不简写） |
+|---|---|
+| `POST /api/auth/logout` | 登出必须由本人完成，否则老人账号登录后将无法退出 |
+| `PUT /api/auth/password` | 修改自己的密码必须由本人完成 |
+| `POST /api/auth/sms-code` / `POST /api/auth/forgot-password` | 找回密码属于老人本人的账号恢复，必须允许老人账号发起 |
+| `PUT /api/message/{id}/read` / `PUT /api/message/read-all` / `DELETE /api/message/{id}` | 站内信已读 / 删除属于个人视图管理，不影响任何业务数据 |
+| `POST /api/message/sos` | 老人发起一键紧急求助通知在途陪诊员，属于安全兜底操作（[07-message.md §10](./07-message.md)） |
+
+> `POST /api/message/sos` 是其中**唯一一条业务写操作**：前四条是账号自服务，后三条是个人视图管理。
+> 它「不写业务数据」是刻意的（只插一条 `internal_message` 并推一次 SSE）；
+> 若将来把 SOS 改成写订单 / 改派单 / 改订单状态，那就变成了一件性质不同的事，需重新走产品确认。
+
 ### 2.5 参数校验与角色校验的时序（F-05 口径澄清）
 
 `/api/admin/**` 以外的业务接口，角色判定走 Spring AOP 的 `@PreAuthorize`，
@@ -336,6 +350,7 @@
 | 7007 | 附件类型与消息类型不符（图片仅 jpg/png/webp，视频仅 mp4） |
 | 7008 | 无发言权限（会话双方以外只读，如管理员/老人） |
 | 7009 | 聊天附件超过 50MB 上限（仅 `bizType=CHAT`；非聊天业务超限走通用 `400`） |
+| 7010 | 紧急求助请求过于频繁（SOS 冷却窗口内，见 [07-message.md §10](./07-message.md)） |
 
 ### 4.9 8xxx 管理后台（M9）
 
@@ -403,7 +418,7 @@
 | 用药管理 `/api/medication/**` | 读 | 读写 / 确认 | 确认 | 读 |
 | 评价与投诉 `/api/review`、`/api/complaint` | 读 | 写 | 读 | 读 / 处理 |
 | 产品反馈 `/api/feedback` | **—（写接口被只读拦截器拒；路由 roles 不含 ELDER）** | 读写（**仅本人提交的**） | 读写（**仅本人提交的**） | 读详情（`GET /api/feedback/{id}`）+ 读全量列表与处理（`/api/admin/feedback/**`） |
-| 站内信 `/api/message/**` | ○ | ○ | ○ | ○ |
+| 站内信 `/api/message/**` | ○（含 `POST /api/message/sos` 一键 SOS，`@AllowElderWrite` 放行） | ○ | ○ | ○ |
 | 订单聊天 `/api/chat/**` | 读（**自己订单**，只读） | 读写（**须为本单下单人**） | 读写（**须为本单陪诊员**） | 读（仲裁，**不可写**，7008） |
 | 通用文件上传 `/api/file/**` | **—（写接口被只读拦截器拒；证件读取仅上传人本人 / 管理员，ELDER 无自有证件）** | 上传 · 证件读取（**本人**） | 上传 · 证件读取（**本人**） | 上传 · 证件读取（全部）（`bizType=CHAT` **拒绝**，见 [11-order-chat.md](./11-order-chat.md)） |
 | 管理后台 `/api/admin/**` | — | — | — | 全部 |
@@ -647,3 +662,4 @@ M4 继续追加**订单状态机与相关方边界**：
 | v0.11.0 | 2026-11-03 | **V4 · P1-1 自助找回密码（阿里云短信通道）**：新增 `POST /api/auth/sms-code`、`POST /api/auth/forgot-password`（公开，`@AllowElderWrite`）；新增错误码 `1008`（验证码错误 / 过期 / 已使用）/ `1009`（频控超限）；`01-auth-user.md` 新增 §10 – §11；防枚举口径、频控窗口、验证码规则与 `pwd:version` 踢全端行为已写入契约 | — |
 | v0.12.0 | 2026-11-13 | **找回密码去短信化**（[ADR-0021](../adr/0021-forgot-password-code-direct-return.md)）：`POST /api/auth/sms-code` 不再经短信通道下发，6 位验证码改为在 `data` 中明文回传（前端自动填充）；删除短信场景 `SmsScene.VERIFICATION` 与 `ALIYUN_SMS_TEMPLATE_CODE_VERIFICATION` 环境变量（漏服提醒 `missed-dose` 不变）；`01-auth-user.md` §10 响应体 / 同构口径 / 实现要点重写；错误码 `1008` / `1009` 语义与频控窗口不变 | — |
 | v0.13.0 | 2026-11-28 | **服务 SKU 商品化**（[ADR-0025](../adr/0025-service-sku-packaging.md)）：新增 `GET /api/order/skus`（已登录）、`GET /api/order/quote`（仅 FAMILY）与 `GET /api/order/hall/config`（COMPANION）；`03-order.md` 新增 §二·补二；`POST /api/order` 请求体新增 `serviceSkuId`，`hospital` / `department` 由 `@NotBlank` 改为**服务端按 SKU 判定**（代办类无科室、`DELIVER_DOC` 无医院）；`OrderVO` 三套口径新增 `serviceType` / `serviceTypeLabel`；新增错误码 `3013`（SKU 不存在或已停用）；`3012` 文案由「到院 / 完成两个节点」改为「该 SKU 的必填节点集」，含义变宽但码值不变 | — |
+| v0.14.0 | 2026-12-02 | **老人一键 SOS**（`07-message.md` v1.7.0 / v1.7.1）：新增 `POST /api/message/sos`（仅 `ELDER`，`@AllowElderWrite` 放行）—— 历史上**第一条「老人主动发起写操作」的业务接口**，访问端点不写任何业务数据、只投递通知；新增消息类型 `ELDER_SOS` 与错误码 `7010`（冷却窗口内重复请求）；7xxx 段扩至 7001-7010；权限矩阵站内信行标注该例外；SSE `NEW_MESSAGE` 负载自 v1.7.0 起补 `bizId` / `linkUrl`（纯增量，向后兼容） | — |

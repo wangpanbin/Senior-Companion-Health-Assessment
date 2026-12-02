@@ -4,7 +4,8 @@
  *
  * - 点击即触发系统内紧急铃声提醒（Web Audio API 合成双音警报，离线稳定发声）；
  * - 弹出高对比度求助提醒框，防误触关闭，支持「暂停/恢复铃声」与「我已安全，解除求助」；
- * - 完全独立于业务写接口与 localStorage，符合老人账号只读规则与隐私规范。
+ * - 点击同时调 `POST /api/message/sos` 通知在途陪诊员（v1.7.0），并把真实结果如实告知；
+ * - 只写 localStorage 以外的任何隐私数据，符合老人账号只读规则与隐私规范。
  */
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { triggerElderSos } from '@/api/message'
@@ -24,10 +25,26 @@ const audioSupported = ref(true)
 const triggeredAt = ref('')
 const lastResolvedAt = ref('')
 const elapsedSeconds = ref(0)
-/** 后端通知状态：idle | sending | notified | none | failed */
+/** 后端通知状态：idle | sending | notified | none | duplicate | failed */
 const notifyStatus = ref('idle')
 const notifiedCount = ref(0)
 const notifiedOrderNo = ref('')
+
+/**
+ * in-flight 锁：
+ * 必须在第一个 `await` **之前同步置位**（interaction-checklist §2.1）。
+ *
+ * 不置位时，老人连点两下会并发发出两个请求：后端频控（默认 60 秒）只能挡住第二下的
+ * **第二次投递**，挡不住「两个请求都到达服务端」这件事本身，而第二下会拿到 7010 并把
+ * 已经显示为「已通知」的文案覆盖成「发送失败」—— 老人看到的是自己刚发的求助失败了。
+ * 这不是理论问题：适老界面上的按钮本来就该容忍多次点击。
+ */
+const sosSending = ref(false)
+
+/** 冷却同时在前端记一份，与服务端的 `nianglin.sos.cooldown-seconds` 对齐 */
+const CLIENT_COOLDOWN_MS = 60000
+let cooldownTimer = null
+const cooldownLeft = ref(0)
 
 const alarm = createSosAlarm({
   onAudioUnavailable: () => {
@@ -42,6 +59,11 @@ const elapsedText = computed(() => {
   const secs = String(elapsedSeconds.value % 60).padStart(2, '0')
   return `${mins}:${secs}`
 })
+
+/** 按钮文字：冷却中显示秒数，而不是把一个变灰的按钮留在那里不解释 */
+const triggerLabel = computed(() =>
+  cooldownLeft.value > 0 ? `${cooldownLeft.value} 秒后可再次求助` : '一键 SOS 紧急呼叫'
+)
 
 function startElapsedTimer() {
   stopElapsedTimer()
@@ -58,6 +80,25 @@ function stopElapsedTimer() {
   }
 }
 
+function stopCooldownTimer() {
+  if (cooldownTimer != null) {
+    window.clearInterval(cooldownTimer)
+    cooldownTimer = null
+  }
+  cooldownLeft.value = 0
+}
+
+function startCooldownTimer() {
+  stopCooldownTimer()
+  cooldownLeft.value = Math.ceil(CLIENT_COOLDOWN_MS / 1000)
+  cooldownTimer = window.setInterval(() => {
+    cooldownLeft.value = Math.max(0, cooldownLeft.value - 1)
+    if (cooldownLeft.value === 0) {
+      stopCooldownTimer()
+    }
+  }, 1000)
+}
+
 async function notifyCompanion() {
   notifyStatus.value = 'sending'
   notifiedCount.value = 0
@@ -68,19 +109,31 @@ async function notifyCompanion() {
     notifiedCount.value = count
     notifiedOrderNo.value = res?.orderNo || ''
     notifyStatus.value = count > 0 ? 'notified' : 'none'
-  } catch {
-    notifyStatus.value = 'failed'
+  } catch (err) {
+    // 7010 = 冷却窗口内重复请求。语义是「刚才已经发过了」，不是失败 ——
+    // 必须与前三种降级区分开，否则老人会以为这次求助没发出去。
+    // 错误码常量见 backend ResultCode.SOS_TOO_FREQUENT / docs/api/07-message.md §10
+    notifyStatus.value = err?.code === 7010 ? 'duplicate' : 'failed'
   }
 }
 
 function triggerSos() {
+  // in-flight 锁与客户端冷却：两道理都必须在拉铃声之前判断，
+  // 否则老人的第二下点击已经把铃声重拉了一遍、计时器也重置了
+  if (sosSending.value || cooldownLeft.value > 0) return
+
+  sosSending.value = true
   const res = alarm.start()
   audioSupported.value = res.supported
   muted.value = false
   triggeredAt.value = formatLocalDateTime(new Date())
   alertActive.value = true
   startElapsedTimer()
-  notifyCompanion()
+  startCooldownTimer()
+
+  notifyCompanion().finally(() => {
+    sosSending.value = false
+  })
 }
 
 function toggleMute() {
@@ -105,6 +158,7 @@ function resolveSos() {
 
 onBeforeUnmount(() => {
   stopElapsedTimer()
+  stopCooldownTimer()
   alarm.destroy()
 })
 </script>
@@ -126,7 +180,13 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <button type="button" class="sos-card__trigger" @click="triggerSos">
+    <button
+      type="button"
+      class="sos-card__trigger"
+      :disabled="cooldownLeft > 0"
+      :aria-disabled="cooldownLeft > 0"
+      @click="triggerSos"
+    >
       <span class="sos-card__trigger-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9" />
@@ -134,7 +194,7 @@ onBeforeUnmount(() => {
           <circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none" />
         </svg>
       </span>
-      <span>一键 SOS 紧急呼叫</span>
+      <span>{{ triggerLabel }}</span>
     </button>
 
     <!-- 诚实告知边界：本功能会本机响铃并向当前在途接单陪诊员发送站内信与实时弹窗提醒，
@@ -201,6 +261,9 @@ onBeforeUnmount(() => {
           <template v-if="notifyStatus === 'sending'">正在向当前在途陪诊员发送紧急提醒…</template>
           <template v-else-if="notifyStatus === 'notified'">
             已同步通知在途陪诊员（{{ notifiedCount }} 人<template v-if="notifiedOrderNo"> · 订单 {{ notifiedOrderNo }}</template>）
+          </template>
+          <template v-else-if="notifyStatus === 'duplicate'">
+            刚刚已经发出过一次紧急提醒，本次不重复通知陪诊员；求助提醒仍在持续，请保持原地等待
           </template>
           <template v-else-if="notifyStatus === 'none'">
             当前暂无在途陪诊订单，仅本设备持续响铃，请直接联系家属或拨打 120
@@ -348,6 +411,21 @@ onBeforeUnmount(() => {
 
     &:active {
       opacity: 0.84;
+    }
+
+    /**
+     * 冷却中（客户端 60 秒）：按钮置灰但**文字仍然清楚**（“N 秒后可再次求助”）。
+     * 刻意不用 `pointer-events: none`：老人模式下的触控面不应出现「点了没反应也没提示」——
+     * 用一个真的 `disabled` 属性让读屏器也能拿到状态，`aria-disabled` 是给某些旧浏览器的双保险。
+     */
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+
+      &:hover,
+      &:active {
+        opacity: 0.6;
+      }
     }
   }
 
