@@ -172,3 +172,4 @@ frontend/coverage/
 # 前后端本地开发日志（服务启动时重定向落盘，内容随每次运行漂移）
 ai-service/logs-uvicorn.txt
 frontend/logs-dev.txt
+frontend/logs-dev.err.txt
