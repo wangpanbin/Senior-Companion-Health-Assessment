@@ -173,3 +173,30 @@ frontend/coverage/
 ai-service/logs-uvicorn.txt
 frontend/logs-dev.txt
 frontend/logs-dev.err.txt
+
+# ============================ 演示视频工程产物（不提交） ============================
+# 银龄伴诊产品功能演示长视频（5–10 分钟）的 showreel 工程：8 个分章的源码与
+# 时间轴、Playwright 采集的界面截图、TTS 口播与配乐音轨、审片抽帧图、最终 MP4。
+# 这些都是**一次性产出**而非本仓库源码 —— 与既有的 /presentation/（6 分钟汇报成片）
+# 同性质，入库只会拖慢 clone，且与 backend/ frontend/ 的源码演进无关。
+# 方案本身在 plans/product-walkthrough-video.md（已入库），照它可随时重建工程。
+#
+# ⚠️ 目录名必须锚定到仓库根：未锚定的目录名会连带忽略**任意层级**的同名目录。
+#    （同类事故见上方 /reports/ 的注释 —— docs/agents/reports/ 曾被误伤。）
+/walkthrough-video/
+
+# skill（motion-showreel）的构建产物目录名。**一律锚定到仓库根** —— 裸目录名会
+# 连带忽略任意层级的同名目录（/reports/ 曾误伤 docs/agents/reports/）。
+# 实测：本仓库无任何已跟踪文件落在这些目录下，锚定后覆盖不变、误伤风险归零。
+# 真实工程里它们都在 /walkthrough-video/ 之下，由上面那条一并覆盖。
+/.showreel-cache/
+/qa/
+/audio/
+/chapters/
+/video-assets/
+
+# 视频成片与音轨（Playwright 采集图、TTS 分句、最终 MP4）。文件级扩展名用裸模式，
+# 与本文件既有的 *.log / *.class / *.jar 一致；仓库内当前无已跟踪的音视频文件。
+*.mp4
+*.wav
+*.mp3
