@@ -1,7 +1,9 @@
 # 银龄伴诊 · 5–10 分钟深度产品功能演示长视频（Full Product Walkthrough）制作方案
 
-> 本文件是**方案阶段**产物：完成项目侦察 + 章节分镜设计，**不进入渲染**。
-> 下一阶段按本方案搭 showreel 工程（`<slug>/brief.md` + `timeline.js` + 分章工程）时，直接复用本文的章节号与时间轴。
+> 本文件是**方案阶段**产物：项目侦察 + 章节分镜设计（叙事意图与边界）。
+> **逐镜施工表**（哪一帧用哪张真实截图、镜头怎么推、口播第几段、素材出处）见
+> [product-walkthrough-video-storyboard.md](product-walkthrough-video-storyboard.md) —— 那是施工真源。
+> 制作已按本方案推进到「分章工程可审片」阶段，进度见第十节。
 
 | 项 | 值 |
 |---|---|
@@ -535,11 +537,23 @@ Reel Read:
 
 ---
 
-## 十、下一步
+## 十、制作进度（2026-12-02）
 
-1. **确认第七节口播稿**（37 条，实测 1465 字，逐镜 220–250 字/分）—— 这是 TTS 合成的前置条件。
-2. 按 skill 第 3 步出 **3 张风格帧**（16:9，对齐 Linear Changelog × Stripe Sessions 混合风），你选定方向后进入制作。
-3. 建 showreel 工程：`<slug>/brief.md`（直接取本文第四章）+ `timeline.js`（8 章时间轴，518 秒）+ 8 个分章工程，`chapters.json` 用 `build-long.mjs` 拼装。
-4. 采集阶段落实 2.4 规范：手机壳统一外发光与 #e8f0fc 渐变底；错误态截图要带错误码归一化坐标（供 1.15x 微推定位）。
-5. 合成阶段严格遵守：确定性渲染（`render --determinism` 必须通过）、无黑帧、落版定格。
-6. 合成后跑 `inspect.mjs qa` 全量技术检查 + 逐章审片，再进工作区预览，确认后才导出 MP4。
+| 步骤 | 状态 | 说明 |
+|---|---|---|
+| 确认第七节口播稿 | ✅ | 37 条 / 1465 字，用户「剧本确认无误」 |
+| 3 张风格帧 | ✅ | 浅灰蓝底 + 可信蓝 #1f5fbf + 中性灰阶 + IBM Plex Mono，用户确认方向 |
+| 分章工程 | ✅ | `walkthrough-video/chapters/ch01..ch08` + 根 `chapters.json`（518s） |
+| 真实界面采集 | ✅ | 49 张真实截图（桌面 1920×1080 / 手机 375×812，2× DPR） |
+| AI TTS | ✅ | MiniMax `speech-2.8-hd` + `Chinese (Mandarin)_News_Anchor`，37 段全部贴回镜窗 |
+| 配乐与音效 | ✅ | 每章独立 score（Ambient / Lo-fi Tech）+ 极简 UI 音效，`audio/final.wav` 全部通过 `narration.mjs check` |
+| 逐镜施工表 | ✅ | [product-walkthrough-video-storyboard.md](product-walkthrough-video-storyboard.md) |
+| 逐章 QA | ✅ | 每章静帧 + `sheet.png` + `render --determinism` |
+| 导出整片 | ⏳ | 等逐章审片通过后跑 `build-long.mjs chapters.json`，导出前不动 MP4 |
+
+### 下一阶段
+
+1. 逐章审片：按施工表的时间轴核对每个镜头的真实界面与数字口径。
+2. 审片通过后跑 `node <skill>/scripts/build-long.mjs walkthrough-video/chapters.json` 合成整片。
+3. 整片跑 `inspect.mjs qa`，再回工作区做终审导出。
+4. 文档同步：本文件第十节 + 施工表随成片定稿再更新一次。
