@@ -20,6 +20,7 @@ import { NlPageShell, NlEmpty, NlSkeleton, NlCard, NlComplianceBar } from '@/com
 import VitalSignForm from '@/components/health/VitalSignForm.vue'
 import VitalTrendChart from '@/components/health/VitalTrendChart.vue'
 import VitalTimeline from '@/components/health/VitalTimeline.vue'
+import ExamReportPanel from '@/components/health/ExamReportPanel.vue'
 import { getElderHealthOverview, getElderHealthTimeline } from '@/api/elderHealth'
 import { getElderVitals, getElderVitalTrend, withdrawElderVital } from '@/api/vitalSign'
 import {
@@ -393,9 +394,14 @@ watch(elderId, () => {
         </NlCard>
       </section>
     </template>
+    <!-- 报告资料库（V7）：既往检查报告 / 化验单的归档与出示。
+         放在体征区块之后、合规条之前 —— 报告是"健康档案的另一半"，
+         体征是家属自己录的数，报告是医院出的原件，同页呈现才叫完整档案。 -->
+    <ExamReportPanel :elder-id="elderId" />
     <!-- 合规声明（最终复盘 FE-03）：本页展示/录入血压、血糖、体重这类医疗相邻数据，
-         必须明确「只记录数值、不做判断」。全站合规条只出现在用药页是漏挂，不是设计。 -->
-    <NlComplianceBar text="本页仅记录您录入的体征数值，不做任何健康判断，也不构成医疗建议；数值异常请及时就医。" />
+         必须明确「只记录数值、不做判断」；V7 起又多了报告原件归档，
+         同样只归档与展示、不做解读 —— 两件事共用这一条常驻声明。 -->
+    <NlComplianceBar text="本页仅记录您录入的体征数值、归档您上传的报告原件，不做任何健康判断，也不构成医疗建议；数值或报告异常请及时就医。" />
   </NlPageShell>
 </template>
 
