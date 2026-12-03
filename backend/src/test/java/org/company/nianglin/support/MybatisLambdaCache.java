@@ -27,6 +27,8 @@ import org.company.nianglin.entity.OrderReview;
 import org.company.nianglin.entity.OrderStatusLog;
 import org.company.nianglin.entity.ProductFeedback;
 import org.company.nianglin.entity.ServiceSku;
+import org.company.nianglin.entity.ServiceScenario;
+import org.company.nianglin.entity.ScenarioPrepItem;
 import org.company.nianglin.entity.FamilyElderFavoriteCompanion;
 import org.company.nianglin.entity.SmsSendLog;
 import org.company.nianglin.entity.SysDict;
@@ -107,6 +109,9 @@ public final class MybatisLambdaCache {
             // V3.9 常用陪诊员收藏：同样不继承 BaseEntity（无 deleted 列），
             // 但仍需登记 —— warmer 走 TableInfoHelper，与 BaseEntity 无关
             FamilyElderFavoriteCompanion.class,
+            // V8 场景包：两表都不继承 BaseEntity（无 create_time / deleted），
+            // 但 ScenarioServiceTest 用 LambdaQueryWrapper 查场景与事项，不登记会「单独跑红」
+            ServiceScenario.class, ScenarioPrepItem.class,
     };
 
     /** 进程级只做一次，TableInfoHelper 本身就是全局缓存 */
