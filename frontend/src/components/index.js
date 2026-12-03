@@ -20,6 +20,8 @@ export { default as NlIconBox } from './NlIconBox.vue'
 export { default as NlTimeline } from './NlTimeline.vue'
 export { default as NlMapPanel } from './NlMapPanel.vue'
 export { default as NlReceiptCard } from './NlReceiptCard.vue'
+// V8 场景包：订单详情上的场景准备清单
+export { default as ScenarioPrepCard } from './ScenarioPrepCard.vue'
 export { default as NlPhoneShell } from './NlPhoneShell.vue'
 export { default as NlDesktopShell } from './NlDesktopShell.vue'
 export { default as NlPageShell } from './NlPageShell.vue'

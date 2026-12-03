@@ -17,6 +17,7 @@ import org.company.nianglin.entity.CompanionProfile;
 import org.company.nianglin.entity.CompanionTrack;
 import org.company.nianglin.entity.Complaint;
 import org.company.nianglin.entity.ElderProfile;
+import org.company.nianglin.entity.FamilyElderFavoriteCompanion;
 import org.company.nianglin.entity.FamilyElderRelation;
 import org.company.nianglin.entity.InternalMessage;
 import org.company.nianglin.entity.MedicationPlan;
@@ -30,8 +31,9 @@ import org.company.nianglin.entity.OrderRejectLog;
 import org.company.nianglin.entity.OrderReview;
 import org.company.nianglin.entity.OrderStatusLog;
 import org.company.nianglin.entity.ProductFeedback;
+import org.company.nianglin.entity.ScenarioPrepItem;
+import org.company.nianglin.entity.ServiceScenario;
 import org.company.nianglin.entity.ServiceSku;
-import org.company.nianglin.entity.FamilyElderFavoriteCompanion;
 import org.company.nianglin.entity.SmsSendLog;
 import org.company.nianglin.entity.SysDict;
 import org.company.nianglin.entity.SysFile;
@@ -114,6 +116,9 @@ public final class MybatisLambdaCache {
             // ADR-0027 诊后清单：容器 + 三类条目（V23）
             AftercareChecklist.class, AftercareReport.class,
             AftercareAdvice.class, AftercareFollowup.class,
+            // V8 场景包：两表都不继承 BaseEntity（无 create_time / deleted），
+            // 但 ScenarioServiceTest 用 LambdaQueryWrapper 查场景与事项，不登记会「单独跑红」
+            ServiceScenario.class, ScenarioPrepItem.class,
     };
 
     /** 进程级只做一次，TableInfoHelper 本身就是全局缓存 */

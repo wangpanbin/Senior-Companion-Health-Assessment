@@ -27,6 +27,7 @@ import { NlPageShell, NlStepHeader, NlCard } from '@/components'
 import { quoteOrder } from '@/api/order'
 import { useOrderDraftStore } from '@/store/modules/orderDraft'
 import { createOrder } from '@/api/order'
+import { listScenarios } from '@/api/scenario'
 import { formatDateTime } from '@/utils/format'
 import { confirmThen } from '@/utils/confirm'
 
@@ -46,8 +47,24 @@ const queryElderId = computed(() => Number(route.query.elderId) || 0)
 
 const form = reactive({
   remark: '',
+  /** V8 场景包：选填。空串表示不选场景 —— 不选也能正常下单 */
+  scenarioCode: '',
   submitting: false
 })
+
+/* ---------- 场景包（V8）：可选增强，加载失败不影响下单 ---------- */
+const scenarios = ref([])
+
+async function loadScenarios() {
+  try {
+    scenarios.value = (await listScenarios()) || []
+  } catch {
+    // 场景是可选增强：拿不到就不展示选择器，绝不阻塞下单
+    scenarios.value = []
+  }
+}
+
+onMounted(loadScenarios)
 
 /* ---------- 闸门：draft 不完整或就诊人对不上，就退回 step1 ---------- */
 onMounted(() => {
@@ -144,7 +161,10 @@ async function submit() {
       //    M5 打卡的「是否到达陪诊地点」距离校验会被静默跳过（见 OrderCreateDTO 类注释）
       longitude: draft.hospital?.longitude,
       latitude: draft.hospital?.latitude,
-      remark: form.remark || undefined
+      remark: form.remark || undefined,
+      // V8 场景包：不选就传 undefined（而非空串）—— 后端用 clearable 归一，
+      // 但少传一个空值能少一条「两种表示同一含义」的歧义
+      scenarioCode: form.scenarioCode || undefined
       // 刻意不传 fee：由后端按订单所属 SKU 计算并快照，前端不参与定价
     })
 
@@ -235,6 +255,22 @@ function back() {
           <span class="row__val">
             <span class="nl-body">{{ draft.hospital?.address || '—' }}</span>
             <span class="nl-caption nl-text-muted">（文字地址·一期无地图导航）</span>
+          </span>
+        </li>
+        <li v-if="scenarios.length" class="row">
+          <span class="row__key">照护场景</span>
+          <span class="row__val">
+            <span class="sc-chips">
+              <el-check-tag
+                v-for="s in scenarios"
+                :key="s.code"
+                :checked="form.scenarioCode === s.code"
+                @change="form.scenarioCode = form.scenarioCode === s.code ? '' : s.code"
+              >
+                {{ s.name }}
+              </el-check-tag>
+            </span>
+            <span class="nl-caption nl-text-muted">选填；选了可在订单详情看到该场景的准备清单</span>
           </span>
         </li>
         <li class="row row--remark">

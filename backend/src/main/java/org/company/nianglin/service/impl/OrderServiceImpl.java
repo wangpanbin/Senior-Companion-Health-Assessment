@@ -315,6 +315,8 @@ public class OrderServiceImpl implements OrderService {
         // service_sku_id 是关联（便于统计与配置追溯）。SKU 停用/改价都不影响本单。
         order.setServiceSkuId(sku.getId());
         order.setServiceType(sku.getSkuCode());
+        // 空白串归一成 null：前端未选场景时常传 ""，留 " " 会让「未选」有两种表示
+        order.setScenarioCode(clearable(dto.getScenarioCode()));
         order.setHospital(hospital);
         order.setDepartment(department);
         order.setVisitTime(dto.getVisitTime());

@@ -45,6 +45,18 @@ public class CompanionOrder extends BaseEntity {
     private Long elderId;
 
     /**
+     * 所选场景编码（V8 场景包）。
+     *
+     * <p><b>可空</b>，且<b>历史订单一律为空、不回填</b>：当时确实没选场景，
+     * 补一个「默认场景」等于伪造业务事实。</p>
+     *
+     * <p>只存编码不存名称：场景名是产品文案、会改，订单要记录的是「当时选了哪个场景」。
+     * 名称由前端从 {@code GET /api/scenario} 的目录里解析 —— 同一句话不该有两个真源。</p>
+     */
+    @Schema(description = "所选场景编码；空表示未选场景", example = "LONG_DISTANCE")
+    private String scenarioCode;
+
+    /**
      * 下单时的服务商品 SKU ID（ADR-0025）。
      *
      * <p>关联 {@code service_sku.id}，但<b>不是</b>价格真源 —— 价格已快照进 {@link #fee}。

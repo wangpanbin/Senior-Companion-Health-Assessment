@@ -47,9 +47,11 @@ import {
   NlSkeleton,
   NlEmpty,
   NlMapPanel,
-  NlVisitVoucherDialog
+  NlVisitVoucherDialog,
+  NlAftercarePanel,
+  NlAftercareEditor,
+  ScenarioPrepCard
 } from '@/components'
-import { NlAftercarePanel, NlAftercareEditor } from '@/components'
 import OrderFeeItems from '@/components/OrderFeeItems.vue'
 import {
   getOrder,
@@ -1317,6 +1319,10 @@ onBeforeUnmount(() => {
       >
         {{ order.serviceSummary }}
       </NlReceiptCard>
+
+      <!-- 场景准备清单（V8）：只有选了场景的订单才渲染（组件内部判空），
+           未选场景不占位 —— 它是可选增强，不该在详情页留一块空白。 -->
+      <ScenarioPrepCard :order-id="order.id" :scenario-code="order.scenarioCode || ''" />
 
       <!-- 诊后清单（ADR-0027）：检查报告 / 医嘱要点 / 复诊时间。
            家属与陪诊员可写、老人只读、ADMIN 完全不可见（后端 403 / 13004）。 -->
