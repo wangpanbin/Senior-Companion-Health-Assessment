@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
-import java.util.StringJoiner;
 
 /**
  * 通用文件上传。
@@ -62,7 +61,8 @@ public class FileController {
 
     @Operation(summary = "上传文件",
             description = "仅家属 / 陪诊员 / 管理员可上传。bizType 限 COMPANION_CERT / COMPLAINT / AVATAR / CHAT / FEEDBACK 五种"
-                    + "（CHAT 为 M13 订单聊天媒体专用：仅家属与陪诊员，单文件 ≤50MB，允许 jpg/png/webp/mp4；"
+                    + "（AFTERCARE_REPORT 诊后报告附件**不走本端点**，有专属入口；"
+                    + "CHAT 为 M13 订单聊天媒体专用：仅家属与陪诊员，单文件 ≤50MB，允许 jpg/png/webp/mp4；"
                     + "FEEDBACK 为 V6 产品反馈截图：与 COMPLAINT 同档，jpg/png/webp、≤10MB）；"
                     + "不接收 bizId（关联由业务侧持 url 自行完成）")
     @PreAuthorize("hasAnyRole('" + RoleConstants.FAMILY + "','" + RoleConstants.COMPANION + "','" + RoleConstants.ADMIN + "')")
@@ -70,9 +70,11 @@ public class FileController {
     public Result<FileUploadVO> upload(@RequestParam("file") MultipartFile file,
                                        @RequestParam("bizType") String bizType) {
         FileBizType type = FileBizType.of(bizType);
-        if (type == null) {
+        // 白名单真源是 FileBizType.isGenericUploadAllowed：CHECKIN / REVIEW / AFTERCARE_REPORT
+        // 都「查得到但不放行」，因此不能用 type == null 判（那样会把它们一起放进来）。
+        if (!FileBizType.isGenericUploadAllowed(type)) {
             throw new BusinessException(ResultCode.PARAM_ERROR,
-                    "不支持的业务类型 bizType，允许取值：" + allowedBizTypes());
+                    "不支持的业务类型 bizType，允许取值：" + FileBizType.genericUploadAllowedValues());
         }
         if (type == FileBizType.CHAT && RoleConstants.ADMIN.equals(SecurityUtils.currentRole())) {
             // 管理员仲裁只读（ADR-0011）：不能借通用端点往会话里塞媒体
@@ -84,15 +86,6 @@ public class FileController {
         return Result.success(vo);
     }
 
-    /** 把白名单枚举拼成可读字符串，供错误提示列出允许取值 */
-    private static String allowedBizTypes() {
-        StringJoiner joiner = new StringJoiner(" / ");
-        for (FileBizType t : FileBizType.values()) {
-            joiner.add(t.name());
-        }
-        return joiner.toString();
-    }
-
     @Operation(summary = "读取资质证件（受控）",
             description = "资质证件（bizType=COMPANION_CERT）的原始 URL 已被 /uploads 守卫拦截，"
                     + "只能经本端点读取。仅上传人本人或管理员可访问；其余业务类型（头像 / 打卡照片 / 聊天媒体）"
@@ -102,7 +95,7 @@ public class FileController {
     @GetMapping("/cert")
     public ResponseEntity<Resource> downloadCert(@RequestParam("url") String url) {
         boolean admin = RoleConstants.ADMIN.equals(SecurityUtils.currentRole());
-        FileStorageService.CertContent content =
+        FileStorageService.GuardedContent content =
                 fileStorageService.loadCert(url, SecurityUtils.currentUserId(), admin);
         // 存储后端可能是 OSS，拿不到磁盘 Path —— 统一走 InputStreamResource（ADR-0024 D3）
         Resource resource = new InputStreamResource(content.stream(), content.originName());

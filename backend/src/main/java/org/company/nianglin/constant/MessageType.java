@@ -172,6 +172,28 @@ public enum MessageType {
      * 挤在一个类型里就得靠占位符猜身份，而猜错的那一侧会读到一句不属于自己的话。</p>
      */
     ELDER_SOS_FAMILY("老人紧急求助", MessageBizType.ORDER),
+    /**
+     * 复诊提醒 · 家属侧（ADR-0027 §六）。{@code bizId=orderId}，点击跳订单详情。
+     *
+     * <p>接收人是<b>下单家属</b>。与 {@link #AFTERCARE_FOLLOWUP_REMIND_ELDER} 分开成两个类型，
+     * 而不是像 {@link #ORDER_EXAM_PREP} 那样靠 {@code audience} 占位符分流：
+     * {@code MessageTemplateUtil#linkUrl} 的签名只有 {@code (type, bizId)}，拿不到受众，
+     * 而两侧的跳转目标确实不同（家属跳订单详情、老人跳自己的健康页）——
+     * 挤在一个类型里就得让 linkUrl 猜身份。与 {@link #ELDER_SOS} /
+     * {@link #ELDER_SOS_FAMILY} 是同一套理由。</p>
+     *
+     * <p>文案只陈述「什么时候、在哪里有复诊安排」这个事实，不含任何医疗判断；
+     * 出站前过 {@code ComplianceCheckUtil} 词表，命中即拦（宁可不发）。</p>
+     */
+    AFTERCARE_FOLLOWUP_REMIND("复诊提醒", MessageBizType.AFTERCARE),
+    /**
+     * 复诊提醒 · 老人侧（ADR-0027 §六）。{@code bizId=orderId}，点击跳老人端健康页。
+     *
+     * <p>接收人是<b>就诊老人本人</b>（由家属代建、无登录账号的档案
+     * {@code MessageService#send} 对 null 静默跳过）。老人端没有订单详情路由，
+     * 所以不给一个进不去的入口；尾句落到「具体以就诊医院要求为准」。</p>
+     */
+    AFTERCARE_FOLLOWUP_REMIND_ELDER("复诊提醒", MessageBizType.AFTERCARE),
     SYSTEM_NOTICE("系统公告", MessageBizType.SYSTEM),
     ;
 

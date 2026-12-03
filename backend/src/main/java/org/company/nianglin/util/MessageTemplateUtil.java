@@ -68,6 +68,7 @@ public final class MessageTemplateUtil {
             case FEEDBACK_HANDLED -> "反馈处理结果";
             case ELDER_SOS -> "老人紧急求助";
             case ELDER_SOS_FAMILY -> "老人紧急求助";
+            case AFTERCARE_FOLLOWUP_REMIND, AFTERCARE_FOLLOWUP_REMIND_ELDER -> "复诊提醒";
             case SYSTEM_NOTICE -> "系统公告";
         };
     }
@@ -202,6 +203,13 @@ public final class MessageTemplateUtil {
                         ? "。出门前请按医院检查须知核对空腹、携带材料等准备，具体以就诊医院要求为准。"
                         : "。出门前请按医院检查须知核对空腹、携带材料等准备，可在智能助手中查询「检查准备」。");
             }
+            // ADR-0027 §六：只陈述「什么时候、在哪里有复诊安排」这个事实，
+            // 两侧尾句不同（家属去订单详情看清单，老人以医院要求为准）。
+            // 备注等用户自由文本**不进消息** —— 消息会长期留在消息中心。
+            case AFTERCARE_FOLLOWUP_REMIND ->
+                    aftercareFollowupContent(p, "可在订单详情查看诊后清单。");
+            case AFTERCARE_FOLLOWUP_REMIND_ELDER ->
+                    aftercareFollowupContent(p, "具体以就诊医院要求为准。");
             case SYSTEM_NOTICE -> value(p, "content");
             case FEEDBACK_HANDLED ->
                     // handleResult 已由 FeedbackServiceImpl 截到 100 字以内（含省略号），
@@ -284,6 +292,11 @@ public final class MessageTemplateUtil {
             // 提交人点进来就能看到刚刚被采纳 / 未采纳的那条与处理说明。
             // 不拼 bizId：页面上是一个列表，没有 /feedback/:id 详情路由。
             case FEEDBACK_HANDLED -> "/feedback";
+            // 复诊提醒两侧落点不同（ADR-0027 §六）：家属跳订单详情（family/order/:id，
+            // 诊后清单区块就在那里），老人跳自己的健康页 —— 老人端没有订单详情路由，
+            // 不给一个进不去的入口。老人侧刻意不拼 bizId。
+            case AFTERCARE_FOLLOWUP_REMIND -> "/family/order/" + bizId;
+            case AFTERCARE_FOLLOWUP_REMIND_ELDER -> "/elder/health";
             case SYSTEM_NOTICE, MEDICATION_ESCALATED -> null;
         };
     }
@@ -301,6 +314,33 @@ public final class MessageTemplateUtil {
             return null;
         }
         return text.length() <= maxLength ? text : text.substring(0, maxLength);
+    }
+
+    /**
+     * 复诊提醒正文（ADR-0027 §六）。
+     *
+     * <p>句式：{@code {when}（{followupDate}）{时段}在{医院}（{科室}）有复诊安排，{尾句}}。
+     * 医院 / 科室 / 时段都是可空列，缺失时整段省略而不是渲染成「—」——
+     * 与 {@code ORDER_PROGRESS} 的 remark 同一套「可选句式」规则：
+     * 「在 —（—）有复诊安排」这种正文，用户只会当成系统坏了。</p>
+     */
+    private static String aftercareFollowupContent(Map<String, ?> p, String tail) {
+        StringBuilder text = new StringBuilder(64);
+        text.append(value(p, "when")).append("（").append(value(p, "followupDate")).append("）");
+        String period = emptyIfMissing(p, "periodLabel");
+        if (!period.isEmpty()) {
+            text.append(period);
+        }
+        String hospital = emptyIfMissing(p, "hospital");
+        if (!hospital.isEmpty()) {
+            text.append("在").append(hospital);
+            String department = emptyIfMissing(p, "department");
+            if (!department.isEmpty()) {
+                text.append("（").append(department).append("）");
+            }
+        }
+        text.append("有复诊安排，").append(tail);
+        return text.toString();
     }
 
     private static String value(Map<String, ?> params, String key) {

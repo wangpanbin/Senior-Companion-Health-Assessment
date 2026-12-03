@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.company.nianglin.common.DateRange;
 import org.company.nianglin.common.ResultCode;
+import org.company.nianglin.constant.AftercareFollowupStatus;
 import org.company.nianglin.constant.CheckinNode;
 import org.company.nianglin.constant.Gender;
 import org.company.nianglin.constant.HealthTimelineCategory;
@@ -13,6 +14,10 @@ import org.company.nianglin.constant.MedicationBucket;
 import org.company.nianglin.constant.RelationType;
 import org.company.nianglin.dto.DateRangeQuery;
 import org.company.nianglin.dto.HealthTimelineQuery;
+import org.company.nianglin.entity.AftercareAdvice;
+import org.company.nianglin.entity.AftercareChecklist;
+import org.company.nianglin.entity.AftercareFollowup;
+import org.company.nianglin.entity.AftercareReport;
 import org.company.nianglin.entity.CompanionOrder;
 import org.company.nianglin.entity.ElderProfile;
 import org.company.nianglin.entity.InternalMessage;
@@ -21,6 +26,10 @@ import org.company.nianglin.entity.OrderCheckin;
 import org.company.nianglin.entity.OrderReview;
 import org.company.nianglin.entity.SysUser;
 import org.company.nianglin.exception.BusinessException;
+import org.company.nianglin.mapper.AftercareAdviceMapper;
+import org.company.nianglin.mapper.AftercareChecklistMapper;
+import org.company.nianglin.mapper.AftercareFollowupMapper;
+import org.company.nianglin.mapper.AftercareReportMapper;
 import org.company.nianglin.mapper.CompanionOrderMapper;
 import org.company.nianglin.mapper.ElderHealthReadMapper;
 import org.company.nianglin.mapper.InternalMessageMapper;
@@ -102,6 +111,9 @@ public class ElderHealthServiceImpl implements ElderHealthService {
     /** 游标里的时间格式 */
     private static final DateTimeFormatter CURSOR_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
+    /** 诊后清单 detail 里的复诊日期格式 */
+    private static final DateTimeFormatter MONTH_DAY = DateTimeFormatter.ofPattern("MM月dd日");
+
     /** 家属端可以看到的站内信类型 */
     private static final List<String> FAMILY_MESSAGE_TYPES = List.of("ORDER_PROGRESS", "MEDICATION_REMIND");
 
@@ -116,6 +128,12 @@ public class ElderHealthServiceImpl implements ElderHealthService {
     private final MedicationTaskMapper medicationTaskMapper;
     private final InternalMessageMapper internalMessageMapper;
     private final OrderReviewMapper orderReviewMapper;
+
+    /* 诊后清单（第 5 类，ADR-0027 §七）：清单 + 三类条目，四个 mapper 都是只读 */
+    private final AftercareChecklistMapper aftercareChecklistMapper;
+    private final AftercareReportMapper aftercareReportMapper;
+    private final AftercareAdviceMapper aftercareAdviceMapper;
+    private final AftercareFollowupMapper aftercareFollowupMapper;
 
     /* ================================================================== */
     /* 家庭健康协同首页摘要                                                */
@@ -313,7 +331,7 @@ public class ElderHealthServiceImpl implements ElderHealthService {
     }
 
     /**
-     * 收集四类事件。
+     * 收集五类事件。
      *
      * <p>订单是<b>唯一入口</b>：打卡与消息都靠订单 ID 集合定位到这位老人
      * （那两张表都没有老人 ID），所以只查一次订单。</p>
@@ -328,7 +346,7 @@ public class ElderHealthServiceImpl implements ElderHealthService {
     }
 
     /**
-     * 收集四类事件（取数上限可调）。
+     * 收集五类事件（取数上限可调）。
      *
      * <p>为什么上限要可调：概览页只想显示 5 条预览，却要为此把四类事件各 200 条
      * 拉进内存再排序（200 单 + 4 次分类查询 + 全量排序）。预览走小上限即可。
@@ -366,6 +384,9 @@ public class ElderHealthServiceImpl implements ElderHealthService {
         }
         if (categories.contains(HealthTimelineCategory.MESSAGE)) {
             truncated |= messageEvents(events, elder, orderIds, range, selfMode, perCategoryLimit) >= perCategoryLimit;
+        }
+        if (categories.contains(HealthTimelineCategory.AFTERCARE)) {
+            truncated |= aftercareEvents(events, elderId, range, selfMode, perCategoryLimit) >= perCategoryLimit;
         }
         return new CollectedEvents(events, truncated);
     }
@@ -541,6 +562,116 @@ public class ElderHealthServiceImpl implements ElderHealthService {
         return messages.size();
     }
 
+    /**
+     * 诊后清单事件（ADR-0027 §七）：一条清单一条事件。
+     *
+     * <p><b>只陈述事实</b>：标题是「诊后清单 · {医院}」，detail 只给三类条目的计数
+     * 与最近一次复诊的日期 / 状态 —— 不出现检查项目名、结果摘要、药名，
+     * 更不出现「偏高 / 异常 / 建议」这类判断（红线-1）。时间线同时给家属和老人本人看，
+     * 医疗内容不进这条公共视图。</p>
+     *
+     * <p>时间取清单<b>创建时间</b>而不是最后修改时间：条目被补录时事件在时间线上的
+     * 位置不该跳动，否则家属会以为「又发生了一次就诊」。</p>
+     *
+     * <p>取数只投影必要列（{@code checklist_id} / 复诊日期与状态），
+     * 不把结果正文与要点正文拉进内存。</p>
+     */
+    private int aftercareEvents(List<TimelineEvent> events, Long elderId, DateRange range,
+                                boolean selfMode, int limit) {
+        List<AftercareChecklist> checklists = aftercareChecklistMapper.selectList(
+                Wrappers.<AftercareChecklist>lambdaQuery()
+                        .eq(AftercareChecklist::getElderId, elderId)
+                        .ge(AftercareChecklist::getCreateTime, range.startTime())
+                        .lt(AftercareChecklist::getCreateTime, range.endExclusive())
+                        .orderByDesc(AftercareChecklist::getCreateTime)
+                        .last("LIMIT " + limit));
+        if (checklists.isEmpty()) {
+            return 0;
+        }
+
+        List<Long> checklistIds = checklists.stream().map(AftercareChecklist::getId).toList();
+        List<Long> orderIds = checklists.stream().map(AftercareChecklist::getOrderId)
+                .filter(java.util.Objects::nonNull).distinct().toList();
+        // 医院取自订单：清单本身不存医院；不复用 elderOrders 的结果 ——
+        // 那是按区间收窄过的，清单的订单可能建在区间之前
+        Map<Long, String> hospitals = orderIds.isEmpty() ? Map.of()
+                : companionOrderMapper.selectList(Wrappers.<CompanionOrder>lambdaQuery()
+                        .select(CompanionOrder::getId, CompanionOrder::getHospital)
+                        .in(CompanionOrder::getId, orderIds)).stream()
+                .collect(Collectors.toMap(CompanionOrder::getId,
+                        order -> order.getHospital() == null ? "" : order.getHospital(),
+                        (first, second) -> first));
+
+        Map<Long, Long> reportCounts = countByChecklist(aftercareReportMapper.selectList(
+                Wrappers.<AftercareReport>lambdaQuery()
+                        .select(AftercareReport::getChecklistId)
+                        .in(AftercareReport::getChecklistId, checklistIds)),
+                AftercareReport::getChecklistId);
+        Map<Long, Long> adviceCounts = countByChecklist(aftercareAdviceMapper.selectList(
+                Wrappers.<AftercareAdvice>lambdaQuery()
+                        .select(AftercareAdvice::getChecklistId)
+                        .in(AftercareAdvice::getChecklistId, checklistIds)),
+                AftercareAdvice::getChecklistId);
+        Map<Long, List<AftercareFollowup>> followupsByChecklist = aftercareFollowupMapper.selectList(
+                Wrappers.<AftercareFollowup>lambdaQuery()
+                        .select(AftercareFollowup::getChecklistId, AftercareFollowup::getFollowupDate,
+                                AftercareFollowup::getStatus)
+                        .in(AftercareFollowup::getChecklistId, checklistIds)
+                        .orderByAsc(AftercareFollowup::getFollowupDate)).stream()
+                .filter(followup -> followup.getChecklistId() != null)
+                .collect(Collectors.groupingBy(AftercareFollowup::getChecklistId));
+
+        for (AftercareChecklist checklist : checklists) {
+            Long orderId = checklist.getOrderId();
+            String hospital = orderId == null ? "" : hospitals.getOrDefault(orderId, "");
+            List<AftercareFollowup> followups =
+                    followupsByChecklist.getOrDefault(checklist.getId(), List.of());
+            events.add(new TimelineEvent(
+                    "AFTERCARE:" + checklist.getId(),
+                    checklist.getCreateTime(),
+                    HealthTimelineCategory.AFTERCARE.name(),
+                    "CHECKLIST",
+                    "诊后清单",
+                    hospital.isBlank() ? "诊后清单" : "诊后清单 · " + hospital,
+                    aftercareDetail(reportCounts.getOrDefault(checklist.getId(), 0L),
+                            adviceCounts.getOrDefault(checklist.getId(), 0L), followups),
+                    null,
+                    orderId,
+                    null,
+                    // 老人端没有订单详情路由：不给一个进不去的入口（与复诊提醒同一口径）
+                    selfMode ? "/elder/health" : (orderId == null ? null : "/family/order/" + orderId)));
+        }
+        return checklists.size();
+    }
+
+    /** 按清单 ID 统计条目数（入参是已投影到 {@code checklist_id} 的行） */
+    private static <T> Map<Long, Long> countByChecklist(List<T> rows, Function<T, Long> checklistId) {
+        return rows.stream().filter(row -> checklistId.apply(row) != null)
+                .collect(Collectors.groupingBy(checklistId, Collectors.counting()));
+    }
+
+    /**
+     * 诊后清单的补充说明：三类条目计数 + 最近一次复诊的日期 / 状态。
+     *
+     * <p>优先给「待复诊」里最早的那次 —— 那是家属真正要盯的事；
+     * 全部已复诊 / 已取消时退回首条，保留「去过没有」这个事实。</p>
+     */
+    private String aftercareDetail(long reports, long advices, List<AftercareFollowup> followups) {
+        StringBuilder detail = new StringBuilder(48);
+        detail.append("检查报告 ").append(reports).append(" 项")
+                .append(" · 医嘱要点 ").append(advices).append(" 条")
+                .append(" · 复诊 ").append(followups.size()).append(" 次");
+        AftercareFollowup nearest = followups.stream()
+                .filter(followup -> AftercareFollowupStatus.PENDING.name().equals(followup.getStatus()))
+                .findFirst()
+                .orElse(followups.isEmpty() ? null : followups.get(0));
+        if (nearest != null && nearest.getFollowupDate() != null) {
+            detail.append("（").append(nearest.getFollowupDate().format(MONTH_DAY))
+                    .append(" ").append(AftercareFollowupStatus.labelOf(nearest.getStatus())).append("）");
+        }
+        return detail.toString();
+    }
+
     /* ================================================================== */
     /* 待处理事项                                                          */
     /* ================================================================== */
@@ -625,13 +756,14 @@ public class ElderHealthServiceImpl implements ElderHealthService {
     /**
      * 时间线预览（概览里的「最近发生了什么」）。
      *
-     * <p>走<b>小取数上限</b>：预览只要 5 条，没必要为此把 200 条订单与四类各 200 条
+     * <p>走<b>小取数上限</b>：预览只要 5 条，没必要为此把 200 条订单与五类各 200 条
      * 事件拉进内存再排序。排序后取前 5 条的结果与全量口径一致。</p>
      */
     private List<HealthTimelineVO.Item> previewItems(ElderProfile elder, DateRange range, boolean selfMode) {
         CollectedEvents collected = collectEvents(elder, range,
                 Set.of(HealthTimelineCategory.ORDER, HealthTimelineCategory.CHECKIN,
-                        HealthTimelineCategory.MEDICATION, HealthTimelineCategory.MESSAGE),
+                        HealthTimelineCategory.MEDICATION, HealthTimelineCategory.MESSAGE,
+                        HealthTimelineCategory.AFTERCARE),
                 selfMode, PREVIEW_FETCH_LIMIT);
         List<TimelineEvent> events = collected.events();
         events.sort(EVENT_ORDER);

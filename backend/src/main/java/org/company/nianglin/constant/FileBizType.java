@@ -1,18 +1,23 @@
 package org.company.nianglin.constant;
 
 import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 文件上传业务类型（通用上传端点的白名单）。
  *
- * <p>{@code sys_file.biz_type} 列注释定义了 7 个取值：
+ * <p>{@code sys_file.biz_type} 列注释定义了 8 个取值：
  * {@code COMPANION_CERT}(资质证件) / {@code CHECKIN}(打卡照片) /
  * {@code COMPLAINT}(投诉证据) / {@code AVATAR}(头像) / {@code REVIEW}(评价图片) /
- * {@code CHAT}(订单聊天媒体，M13 · ADR-0011) / {@code FEEDBACK}(产品反馈截图，V6)。</p>
+ * {@code CHAT}(订单聊天媒体，M13 · ADR-0011) / {@code FEEDBACK}(产品反馈截图，V6) /
+ * {@code AFTERCARE_REPORT}(检查报告附件，ADR-0027)。</p>
  *
  * <p><b>本通用端点只放行其中 5 个</b>（{@code COMPANION_CERT} / {@code COMPLAINT} /
- * {@code AVATAR} / {@code CHAT} / {@code FEEDBACK}），刻意<b>不放行</b> {@code CHECKIN}
- * 与 {@code REVIEW}：</p>
+ * {@code AVATAR} / {@code CHAT} / {@code FEEDBACK}），刻意<b>不放行</b> {@code CHECKIN}、
+ * {@code REVIEW} 与 {@code AFTERCARE_REPORT}（白名单真源是
+ * {@link #isGenericUploadAllowed(FileBizType)}，<b>不是</b> {@code of(...) != null}）：</p>
  * <ul>
  *   <li>{@code CHECKIN}：打卡照片有专属入口
  *       {@code POST /api/execution/{orderId}/photo}，那里会校验「须为本单陪诊员」，
@@ -59,6 +64,20 @@ public enum FileBizType {
      * {@code UploadAccessGuardFilter} 只拦 {@link #COMPANION_CERT}。</p>
      */
     FEEDBACK("产品反馈截图"),
+    /**
+     * 检查报告附件（ADR-0027 · 诊后清单）。
+     *
+     * <p><b>刻意不进通用上传白名单</b>（照 {@link #CHECKIN} 先例）：附件归属某一条
+     * 检查报告，通用端点无从校验「谁能不能往哪条报告上挂附件」——
+     * 放开等于任何人都能往任意报告里塞文件。因此只走专属端点
+     * {@code POST /api/aftercare/report/{id}/attachment}。</p>
+     *
+     * <p><b>且必须进受控读取名单</b>：{@code UploadAccessGuardFilter} 拦掉
+     * {@code /uploads/**} 直连，读取走
+     * {@code GET /api/aftercare/report/{id}/attachment/{fileId}}（服务端转发字节流）。
+     * 漏了这条，「ADMIN 不可见」形同虚设。</p>
+     */
+    AFTERCARE_REPORT("检查报告附件"),
     ;
 
     private final String label;
@@ -71,7 +90,22 @@ public enum FileBizType {
         return label;
     }
 
-    /** 按枚举名反查（忽略大小写）；不在白名单内（含 CHECKIN / REVIEW 及任何非法值）返回 {@code null} */
+    /**
+     * 通用上传端点（{@code POST /api/file/upload}）放行的类型。
+     *
+     * <p>刻意<b>不含</b> {@link #CHECKIN} / {@link #REVIEW} / {@link #AFTERCARE_REPORT}：
+     * 三者都有专属入口或尚未开放，走通用端点会绕过归属校验。</p>
+     */
+    private static final Set<FileBizType> GENERIC_UPLOAD_ALLOWED = EnumSet.of(
+            COMPANION_CERT, COMPLAINT, AVATAR, CHAT, FEEDBACK);
+
+    /**
+     * 按枚举名反查（忽略大小写）；未知取值返回 {@code null}。
+     *
+     * <p>⚠️ <b>本方法不是白名单</b>：{@link #CHECKIN} / {@link #REVIEW} /
+     * {@link #AFTERCARE_REPORT} 都能查得到，但通用上传端点<b>不放行</b>。
+     * 判断「能不能走通用上传」请用 {@link #isGenericUploadAllowed(FileBizType)}。</p>
+     */
     public static FileBizType of(String value) {
         if (value == null) {
             return null;
@@ -80,5 +114,15 @@ public enum FileBizType {
                 .filter(t -> t.name().equalsIgnoreCase(value))
                 .findFirst()
                 .orElse(null);
+    }
+
+    /** 通用上传端点是否放行该类型（白名单的唯一判据） */
+    public static boolean isGenericUploadAllowed(FileBizType type) {
+        return type != null && GENERIC_UPLOAD_ALLOWED.contains(type);
+    }
+
+    /** 通用上传允许取值清单（错误提示用；只列真正放行的那几个） */
+    public static String genericUploadAllowedValues() {
+        return GENERIC_UPLOAD_ALLOWED.stream().map(Enum::name).collect(Collectors.joining(" / "));
     }
 }

@@ -130,7 +130,7 @@ public class FileStorageServiceImpl implements FileStorageService {
     }
 
     @Override
-    public CertContent loadCert(String url, Long requesterId, boolean isAdmin) {
+    public GuardedContent loadCert(String url, Long requesterId, boolean isAdmin) {
         if (url == null || !url.startsWith(UploadPathLayout.URL_PREFIX)) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "证件地址不合法");
         }
@@ -148,14 +148,39 @@ public class FileStorageServiceImpl implements FileStorageService {
         if (!isAdmin && !Objects.equals(requesterId, file.getUploaderId())) {
             throw new BusinessException(ResultCode.FORBIDDEN, "无权查看该证件");
         }
+        log.info("受控读取证件 | fileId={} | requesterId={} | admin={}", file.getFileId(), requesterId, isAdmin);
+        return openGuarded(file);
+    }
+
+    @Override
+    public GuardedContent loadGuarded(String url, String bizType) {
+        if (url == null || !url.startsWith(UploadPathLayout.URL_PREFIX)) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "文件地址不合法");
+        }
+        SysFile file = sysFileMapper.selectOne(new LambdaQueryWrapper<SysFile>()
+                .eq(SysFile::getUrl, url)
+                .last("limit 1"));
+        if (file == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "文件不存在");
+        }
+        // 登记行的类型必须与调用方声明的一致，否则「受控类型」这个参数就成了摆设：
+        // 拿一个头像的 URL 冒充报告附件也能读，等于绕开了调用方的归属判断前提。
+        if (bizType == null || !bizType.equals(file.getBizType())) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "该文件不属于该受控类型");
+        }
+        log.info("受控读取文件 | fileId={} | bizType={}", file.getFileId(), bizType);
+        return openGuarded(file);
+    }
+
+    /** 打开登记行对应的对象并组装响应元数据（证件与报告附件共用） */
+    private GuardedContent openGuarded(SysFile file) {
         ObjectStore.ObjectContent content = objectStore.open(objectKeyOf(file));
         String contentType = file.getContentType() == null ? content.contentType() : file.getContentType();
         if (contentType == null || contentType.isBlank()) {
             contentType = "application/octet-stream";
         }
         String originName = file.getOriginName() == null ? file.getStoredName() : file.getOriginName();
-        log.info("受控读取证件 | fileId={} | requesterId={} | admin={}", file.getFileId(), requesterId, isAdmin);
-        return new CertContent(content.stream(), contentType, content.length(), originName);
+        return new GuardedContent(content.stream(), contentType, content.length(), originName);
     }
 
     /**

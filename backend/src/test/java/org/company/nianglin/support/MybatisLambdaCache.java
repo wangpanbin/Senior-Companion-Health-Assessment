@@ -4,6 +4,10 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.company.nianglin.entity.AdminOperLog;
+import org.company.nianglin.entity.AftercareAdvice;
+import org.company.nianglin.entity.AftercareChecklist;
+import org.company.nianglin.entity.AftercareFollowup;
+import org.company.nianglin.entity.AftercareReport;
 import org.company.nianglin.entity.ChatMessage;
 import org.company.nianglin.entity.ChatReadCursor;
 import org.company.nianglin.entity.CompanionAuditRecord;
@@ -107,6 +111,9 @@ public final class MybatisLambdaCache {
             // V3.9 常用陪诊员收藏：同样不继承 BaseEntity（无 deleted 列），
             // 但仍需登记 —— warmer 走 TableInfoHelper，与 BaseEntity 无关
             FamilyElderFavoriteCompanion.class,
+            // ADR-0027 诊后清单：容器 + 三类条目（V23）
+            AftercareChecklist.class, AftercareReport.class,
+            AftercareAdvice.class, AftercareFollowup.class,
     };
 
     /** 进程级只做一次，TableInfoHelper 本身就是全局缓存 */

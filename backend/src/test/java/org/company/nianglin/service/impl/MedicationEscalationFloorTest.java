@@ -73,7 +73,9 @@ class MedicationEscalationFloorTest {
         MybatisLambdaCache.warmUp();
         service = spy(new MedicationServiceImpl(medicineMapper, planMapper, taskMapper, elderMapper,
                 orderMapper, sysUserMapper, elderService, reminderDispatcher,
-                new ObjectMapper(), orderService, stringRedisTemplate, smsReminderService));
+                new ObjectMapper(), orderService, stringRedisTemplate, smsReminderService,
+                // 诊后清单线索 mapper：只有转草稿路径读它，本类不覆盖该路径
+                null));
         ReflectionTestUtils.setField(service, "missThresholdMinutes", 60);
         ReflectionTestUtils.setField(service, "missScanBatch", 200);
         ReflectionTestUtils.setField(service, "escalationFloorDays", 30);

@@ -52,10 +52,27 @@ public interface FileStorageService {
      * @param isAdmin     当前请求人是否为管理员
      * @return 内容流与响应元数据
      */
-    CertContent loadCert(String url, Long requesterId, boolean isAdmin);
+    GuardedContent loadCert(String url, Long requesterId, boolean isAdmin);
 
     /**
-     * 资质证件的受控读取结果。
+     * 按业务类型受控读取一个已登记的上传文件（<b>不做归属判断</b>）。
+     *
+     * <p>与 {@link #loadCert} 的区别只有授权口径：证件是「上传人本人或管理员」，
+     * 而诊后报告附件（{@code AFTERCARE_REPORT}）的归属是「这一单的家属 / 陪诊员 / 老人」，
+     * 那个判断依赖订单与清单，存储层无从做 —— 因此由调用方（{@code AftercareService}）
+     * 先校验归属，再调本方法取字节。</p>
+     *
+     * <p>登记行的 {@code biz_type} 与传入类型不一致一律 403：
+     * 否则「受控类型」这个参数就成了摆设。</p>
+     *
+     * @param url     文件的可访问 URL（形如 {@code /uploads/202609/xxx.jpg}）
+     * @param bizType 期望的业务类型，如 {@code AFTERCARE_REPORT}
+     * @return 内容流与响应元数据
+     */
+    GuardedContent loadGuarded(String url, String bizType);
+
+    /**
+     * 受控读取结果（资质证件与诊后报告附件共用）。
      *
      * <p>{@code stream} 而不是 {@code Path}：存储后端可能是对象存储，
      * 「磁盘路径」这个中间表示在 OSS 上根本不存在（ADR-0024 D3）。
@@ -66,6 +83,6 @@ public interface FileStorageService {
      * @param length      字节数，{@code -1} 表示未知（此时不下发 Content-Length 响应头）
      * @param originName  原始文件名（仅用于下载响应头，避免以 UUID 名示人）
      */
-    record CertContent(InputStream stream, String contentType, long length, String originName) {
+    record GuardedContent(InputStream stream, String contentType, long length, String originName) {
     }
 }

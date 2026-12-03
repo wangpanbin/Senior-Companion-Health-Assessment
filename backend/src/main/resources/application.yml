@@ -323,6 +323,35 @@ nianglin:
     # 09:00 后新下单的次日就诊单、以及发送失败待补发的单，都要有同日重试机会；
     # 幂等键 exam-prep:remind:{orderId}:{visitDate} 保证高频重扫不重发）
     remind-cron: "0 0 * * * ?"
+  # 诊后清单（ADR-0027，docs/api/16-aftercare.md）
+  #
+  # 条目上限是「防误操作 / 防刷爆」，不是产品硬口径：真实家庭一次就诊录 3 条报告、
+  # 2 条医嘱、1 条复诊就满了，默认 20 / 20 / 10 留足余量。全部阈值必须 ≥ 1，
+  # 配成 0 等于功能下线，因此 AftercareProperties 在启动时直接拒绝（不静默生效）。
+  aftercare:
+    max-reports: 20
+    max-advices: 20
+    max-followups: 10
+    # 每条检查报告最多 3 个附件
+    max-attachments-per-report: 3
+    # 单个附件 10 MB（jpg / png / webp / pdf）
+    max-attachment-bytes: 10485760
+    # ---- 复诊提醒（ADR-0027 §六）----
+    # 定时任务总开关；关掉后 @Scheduled 不注册（压测 / 排障时用）。
+    # ⚠️ 与 remind-cron 一样只被 AftercareFollowupScheduler 的注解从 Environment 读，
+    #    不在 AftercareProperties 里再绑一份字段（同一开关两个真源必然漂移）。
+    scheduler-enabled: true
+    # 每小时扫一次「今天 + 明天」的待复诊条目：D1（前一天）全天可发，D0（当天）受窗口限制。
+    # 幂等键 aftercare:remind:{followupId}:{D1|D0}:{followupDate} 保证高频重扫不重发，
+    # 发送失败立即释放键 → 下一轮可补发（at-least-once）。
+    remind-cron: "0 0 * * * ?"
+    # D0 只在这个窗口内发（闭开区间 [start, end)）：不限时段的话每小时扫描会在
+    # 凌晨 3 点给老人发「今天要复诊」。start 必须早于 end，否则启动失败。
+    day-of-window-start: "08:00"
+    day-of-window-end: "10:00"
+    # 单轮扫描上限。⚠️ 走 selectList + last("LIMIT n") 绕开分页插件的 maxLimit=100，
+    #    走 selectPage 会被静默截断、超出部分直接丢失。
+    scan-batch: 500
   # 短信通道（V4 · P1-3 漏服站外提醒；找回密码已去短信化，见 ADR-0021）
   #
   # 这里只放与环境无关的默认值；凭证与签名 / 模板一律在 profile 或环境变量里，

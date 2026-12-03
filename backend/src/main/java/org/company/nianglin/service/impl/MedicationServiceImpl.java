@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.company.nianglin.common.PageResult;
 import org.company.nianglin.common.ResultCode;
+import org.company.nianglin.constant.AftercareAdviceType;
 import org.company.nianglin.constant.DosageForm;
 import org.company.nianglin.constant.MealRelation;
 import org.company.nianglin.constant.MedicationPlanStatus;
@@ -24,6 +25,7 @@ import org.company.nianglin.dto.MedicationPlanQuery;
 import org.company.nianglin.dto.MedicationPlanUpdateDTO;
 import org.company.nianglin.dto.MedicationTaskConfirmDTO;
 import org.company.nianglin.dto.MedicineQuery;
+import org.company.nianglin.entity.AftercareAdvice;
 import org.company.nianglin.entity.CompanionOrder;
 import org.company.nianglin.entity.ElderProfile;
 import org.company.nianglin.entity.MedicationPlan;
@@ -31,6 +33,7 @@ import org.company.nianglin.entity.MedicationTask;
 import org.company.nianglin.entity.MedicineDict;
 import org.company.nianglin.entity.SysUser;
 import org.company.nianglin.exception.BusinessException;
+import org.company.nianglin.mapper.AftercareAdviceMapper;
 import org.company.nianglin.mapper.CompanionOrderMapper;
 import org.company.nianglin.mapper.ElderProfileMapper;
 import org.company.nianglin.mapper.MedicationPlanMapper;
@@ -136,6 +139,13 @@ public class MedicationServiceImpl implements MedicationService {
 
     /** 删除 / 停用用药计划时，同步作废这些任务下未发送的短信回执 */
     private final SmsReminderService smsReminderService;
+
+    /**
+     * 诊后清单线索（ADR-0027 §十「清单优先、小结兜底」）。
+     *
+     * <p>只读：用药类医嘱要点作为转草稿的预填线索，本类不写任何清单数据。</p>
+     */
+    private final AftercareAdviceMapper aftercareAdviceMapper;
 
     /**
      * 运营参数服务（V4 · P2-3）。
@@ -506,14 +516,21 @@ public class MedicationServiceImpl implements MedicationService {
         //    V4 转化链依赖的是「订单已完成、家属想建计划」这个意愿，不依赖小结内容。
         //    注意：只放宽「为空」，不放宽「含违规词」——合规红线不受降级波及。
         String summary = order.getServiceSummary();
-        boolean summaryMissing = !StringUtils.hasText(summary);
-        if (!summaryMissing) {
+        boolean summaryBlank = !StringUtils.hasText(summary);
+        if (!summaryBlank) {
             String hit = ComplianceCheckUtil.firstHit(summary);
             if (hit != null) {
                 throw new BusinessException(ResultCode.ORDER_SUMMARY_ILLEGAL,
                         "服务小结不能包含「" + hit + "」这类诊断或用药建议");
             }
         }
+
+        // 3b) 诊后清单线索（ADR-0027 §十「清单优先、小结兜底」）：清单里的用药类医嘱要点
+        //     直接作为预填线索，summaryMissing 随之放宽为「小结与清单都空才 true」。
+        //     ⚠️ 清单内容是用户录入的医生原话，按 ADR-0027 §四 **不过** 医疗建议词表
+        //        （否则真实医嘱会被大面积误拒）；这里只是原样回显给录入它的家属。
+        List<MedicationPlanDraftVO.Hint> hints = loadChecklistHints(orderId);
+        boolean summaryMissing = summaryBlank && hints.isEmpty();
 
         // 4) 防止跨老人串档：草稿必须落在订单就诊老人名下
         if (!order.getElderId().equals(dto.getElderId())) {
@@ -549,9 +566,38 @@ public class MedicationServiceImpl implements MedicationService {
             log.warn("用药计划草稿判重缓存不可用，本次放行 | orderId={} | error={}", orderId, ex.getMessage());
         }
 
-        log.info("从订单生成用药计划草稿 | orderId={} | operator={} | items={} | summaryMissing={}",
-                orderId, me.userId(), items.size(), summaryMissing);
-        return new MedicationPlanDraftVO(orderId, items, DRAFT_TTL_MINUTES, summaryMissing);
+        log.info("从订单生成用药计划草稿 | orderId={} | operator={} | items={} | hints={} | summaryMissing={}",
+                orderId, me.userId(), items.size(), hints.size(), summaryMissing);
+        return new MedicationPlanDraftVO(orderId, items, DRAFT_TTL_MINUTES, summaryMissing, hints);
+    }
+
+    /**
+     * 读该订单诊后清单里的用药类医嘱要点，作为草稿预填线索。
+     *
+     * <p>走 {@code idx_advice_medication(order_id, advice_type)} 索引。</p>
+     *
+     * <p><b>只取三个结构化列，不取 {@code content}</b>：要点正文是自由文本，
+     * 可能带剂量，而草稿链路的既有契约是「响应不含 dosage」。</p>
+     *
+     * <p>没有药名的条目直接跳过 —— 用药计划必须落到具体药名，
+     * 一条只有注意事项的「用药」要点对预填没有价值。</p>
+     */
+    private List<MedicationPlanDraftVO.Hint> loadChecklistHints(Long orderId) {
+        List<AftercareAdvice> advices = aftercareAdviceMapper.selectList(
+                Wrappers.<AftercareAdvice>lambdaQuery()
+                        .eq(AftercareAdvice::getOrderId, orderId)
+                        .eq(AftercareAdvice::getAdviceType, AftercareAdviceType.MEDICATION.name())
+                        .orderByAsc(AftercareAdvice::getSortNo)
+                        .orderByAsc(AftercareAdvice::getId));
+        List<MedicationPlanDraftVO.Hint> hints = new ArrayList<>(advices.size());
+        for (AftercareAdvice advice : advices) {
+            if (!StringUtils.hasText(advice.getMedicineName())) {
+                continue;
+            }
+            hints.add(new MedicationPlanDraftVO.Hint(advice.getId(), advice.getMedicineName(),
+                    advice.getFrequency(), advice.getTimePoints()));
+        }
+        return hints;
     }
 
     /**

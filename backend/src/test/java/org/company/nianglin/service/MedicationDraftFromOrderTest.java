@@ -2,12 +2,15 @@ package org.company.nianglin.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.company.nianglin.common.ResultCode;
+import org.company.nianglin.constant.AftercareAdviceType;
 import org.company.nianglin.constant.OrderStatus;
 import org.company.nianglin.constant.RoleConstants;
 import org.company.nianglin.dto.MedicationPlanDraftFromOrderDTO;
+import org.company.nianglin.entity.AftercareAdvice;
 import org.company.nianglin.entity.CompanionOrder;
 import org.company.nianglin.entity.MedicineDict;
 import org.company.nianglin.exception.BusinessException;
+import org.company.nianglin.mapper.AftercareAdviceMapper;
 import org.company.nianglin.mapper.CompanionOrderMapper;
 import org.company.nianglin.mapper.ElderProfileMapper;
 import org.company.nianglin.mapper.MedicationPlanMapper;
@@ -45,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -95,6 +99,8 @@ class MedicationDraftFromOrderTest {
     private SmsReminderService smsReminderService;
     @Mock
     private ValueOperations<String, String> valueOperations;
+    @Mock
+    private AftercareAdviceMapper aftercareAdviceMapper;
 
     private MedicationServiceImpl service;
 
@@ -103,7 +109,10 @@ class MedicationDraftFromOrderTest {
         MybatisLambdaCache.warmUp();
         service = new MedicationServiceImpl(medicineMapper, planMapper, taskMapper, elderMapper,
                 orderMapper, sysUserMapper, elderService, reminderDispatcher,
-                new ObjectMapper(), orderService, stringRedisTemplate, smsReminderService);
+                new ObjectMapper(), orderService, stringRedisTemplate, smsReminderService,
+                aftercareAdviceMapper);
+        // 清单默认没有用药要点：既有「空小结 → summaryMissing」的用例才仍然成立
+        lenient().when(aftercareAdviceMapper.selectList(any())).thenReturn(List.of());
         loginAs(FAMILY_ID);
     }
 
@@ -223,6 +232,53 @@ class MedicationDraftFromOrderTest {
         assertEquals(ORDER_ID, draft.getOrderId());
         assertEquals(1, draft.getItems().size());
         assertTrue(draft.getSummaryMissing(), "空小结必须让前端知道没有预填线索");
+    }
+
+    /* ================================================================== */
+    /* 诊后清单线索（ADR-0027 §十：清单优先、小结兜底）                   */
+    /* ================================================================== */
+
+    @Test
+    @DisplayName("转草稿 · 清单有用药要点 → hints 预填，空小结也不再标记 summaryMissing")
+    void checklistHintsShouldFillAndClearSummaryMissing() {
+        given(orderService.requireInvolved(ORDER_ID)).willReturn(completedOrder("   "));
+        given(medicineMapper.selectList(any())).willReturn(List.of(dict(MEDICINE_ID, "苯磺酸氨氯地平片", null)));
+        given(aftercareAdviceMapper.selectList(any())).willReturn(List.of(
+                advice(9201L, "苯磺酸氨氯地平片", "每日两次", "08:00,20:00"),
+                advice(9202L, null, "每日一次", "08:00")));
+        given(stringRedisTemplate.opsForValue()).willReturn(valueOperations);
+        given(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).willReturn(true);
+
+        MedicationPlanDraftVO draft = service.buildDraftFromOrder(ORDER_ID, dto(
+                item("苯磺酸氨氯地平片", 1, "08:00")));
+
+        assertEquals(1, draft.getHints().size(), "没有药名的用药要点不该进线索");
+        assertEquals("苯磺酸氨氯地平片", draft.getHints().get(0).getMedicineName());
+        assertEquals("每日两次", draft.getHints().get(0).getFrequency());
+        assertEquals("08:00,20:00", draft.getHints().get(0).getTimePoints());
+        assertEquals(9201L, draft.getHints().get(0).getAdviceId());
+        assertFalse(draft.getSummaryMissing(), "清单已有线索时不该再让家属从头手填");
+    }
+
+    @Test
+    @DisplayName("转草稿 · 线索只带三个结构化列，不带要点正文（正文可能含剂量）")
+    void hintsShouldNotCarryAdviceContent() {
+        assertTrue(Arrays.stream(MedicationPlanDraftVO.Hint.class.getDeclaredFields())
+                        .map(Field::getName)
+                        .noneMatch(name -> name.contains("content") || name.contains("dosage")),
+                "线索不能带要点正文或剂量 —— 草稿链路的既有契约是响应不含 dosage");
+    }
+
+    private AftercareAdvice advice(Long id, String medicineName, String frequency, String timePoints) {
+        AftercareAdvice advice = new AftercareAdvice();
+        advice.setId(id);
+        advice.setOrderId(ORDER_ID);
+        advice.setAdviceType(AftercareAdviceType.MEDICATION.name());
+        advice.setMedicineName(medicineName);
+        advice.setFrequency(frequency);
+        advice.setTimePoints(timePoints);
+        advice.setContent("医生原话");
+        return advice;
     }
 
     @Test

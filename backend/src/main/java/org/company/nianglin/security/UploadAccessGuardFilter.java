@@ -66,6 +66,18 @@ public class UploadAccessGuardFilter extends OncePerRequestFilter {
 
     private static final String UPLOAD_PREFIX = UploadPathLayout.URL_PREFIX;
 
+    /**
+     * 受控读取的业务类型：命中即拒绝直连，只能走带鉴权的业务端点。
+     *
+     * <p>{@code COMPANION_CERT}（资质证件，强 PII）与 {@code AFTERCARE_REPORT}
+     * （诊后检查报告附件，医疗信息，ADR-0027）都在这里。
+     * <b>漏加后者的后果</b>：报告附件的原始 URL 重新变成免登录可直连，
+     * 「ADMIN 不可见」这条决策形同虚设 —— 而这不会有任何报错。</p>
+     */
+    private static final Set<String> GUARDED_BIZ_TYPES = Set.of(
+            FileBizType.COMPANION_CERT.name(),
+            FileBizType.AFTERCARE_REPORT.name());
+
     /** 仅静态资源读取方法需要守卫 */
     private static final Set<String> GUARDED_METHODS = Set.of("GET", "HEAD");
 
@@ -122,15 +134,15 @@ public class UploadAccessGuardFilter extends OncePerRequestFilter {
                 .eq(SysFile::getStoredName, storedName)
                 .last("limit 1"));
 
-        // 失败关闭：命中登记表且不是证件（头像 / 打卡照片 / 聊天媒体）才放行；
-        // 查不到登记（未登记 / 记录被逻辑删除）一律按证件同样拒绝 —— 否则只要把
-        // sys_file 记录删掉，证件原始 URL 就会重新变成公开可直连，收紧形同虚设。
-        if (file != null && !FileBizType.COMPANION_CERT.name().equals(file.getBizType())) {
+        // 失败关闭：命中登记表且不属于受控类型（头像 / 打卡照片 / 聊天媒体）才放行；
+        // 查不到登记（未登记 / 记录被逻辑删除）一律按受控文件同样拒绝 —— 否则只要把
+        // sys_file 记录删掉，证件 / 报告附件的原始 URL 就会重新变成公开可直连，收紧形同虚设。
+        if (file != null && !GUARDED_BIZ_TYPES.contains(file.getBizType())) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        log.warn("上传文件直连被拒（证件或未登记） | {}", uri);
+        log.warn("上传文件直连被拒（受控类型或未登记） | {}", uri);
         SecurityJsonWriter.write(response, objectMapper, HttpStatus.FORBIDDEN.value(),
                 Result.fail(ResultCode.FORBIDDEN, "该文件不可直接访问，需通过鉴权接口获取"));
     }

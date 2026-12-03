@@ -153,7 +153,9 @@ class MedicationServiceTest {
                         smsReminderService, sysUserMapper);
         service = new MedicationServiceImpl(medicineMapper, planMapper, taskMapper, elderMapper,
                 orderMapper, sysUserMapper, elderService, reminderDispatcher,
-                new ObjectMapper(), orderService, stringRedisTemplate, smsReminderService);
+                new ObjectMapper(), orderService, stringRedisTemplate, smsReminderService,
+                // 诊后清单线索 mapper：只有转草稿路径读它，本类不覆盖该路径
+                null);
         // @Value 字段在纯单测里不会被注入，不手动设就是 0：
         // 日历上限 0 会让「查一天」都被拒，阈值 0 会让所有 PENDING 任务都被判漏服
         ReflectionTestUtils.setField(service, "missThresholdMinutes", 60);

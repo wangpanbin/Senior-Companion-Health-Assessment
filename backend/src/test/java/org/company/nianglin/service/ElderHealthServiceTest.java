@@ -1,16 +1,26 @@
 package org.company.nianglin.service;
 
 import org.company.nianglin.common.ResultCode;
+import org.company.nianglin.constant.AftercareFollowupStatus;
 import org.company.nianglin.constant.HealthTimelineCategory;
 import org.company.nianglin.constant.RoleConstants;
 import org.company.nianglin.dto.DateRangeQuery;
 import org.company.nianglin.dto.HealthTimelineQuery;
+import org.company.nianglin.entity.AftercareAdvice;
+import org.company.nianglin.entity.AftercareChecklist;
+import org.company.nianglin.entity.AftercareFollowup;
+import org.company.nianglin.entity.AftercareReport;
 import org.company.nianglin.entity.CompanionOrder;
 import org.company.nianglin.entity.ElderProfile;
 import org.company.nianglin.entity.InternalMessage;
 import org.company.nianglin.entity.MedicationTask;
 import org.company.nianglin.entity.OrderCheckin;
+import org.company.nianglin.entity.SysUser;
 import org.company.nianglin.exception.BusinessException;
+import org.company.nianglin.mapper.AftercareAdviceMapper;
+import org.company.nianglin.mapper.AftercareChecklistMapper;
+import org.company.nianglin.mapper.AftercareFollowupMapper;
+import org.company.nianglin.mapper.AftercareReportMapper;
 import org.company.nianglin.mapper.CompanionOrderMapper;
 import org.company.nianglin.mapper.ElderHealthReadMapper;
 import org.company.nianglin.mapper.InternalMessageMapper;
@@ -74,6 +84,7 @@ class ElderHealthServiceTest {
 
     private static final Long ELDER_ID = 301L;
     private static final Long FAMILY_ID = 101L;
+    private static final Long ELDER_USER_ID = 225L;
 
     @Mock
     private ElderHealthReadMapper healthReadMapper;
@@ -91,6 +102,14 @@ class ElderHealthServiceTest {
     private InternalMessageMapper internalMessageMapper;
     @Mock
     private OrderReviewMapper orderReviewMapper;
+    @Mock
+    private AftercareChecklistMapper aftercareChecklistMapper;
+    @Mock
+    private AftercareReportMapper aftercareReportMapper;
+    @Mock
+    private AftercareAdviceMapper aftercareAdviceMapper;
+    @Mock
+    private AftercareFollowupMapper aftercareFollowupMapper;
 
     private ElderHealthService service;
 
@@ -99,7 +118,14 @@ class ElderHealthServiceTest {
         MybatisLambdaCache.warmUp();
         service = new ElderHealthServiceImpl(healthReadMapper, elderService, sysUserMapper,
                 companionOrderMapper, orderCheckinMapper, medicationTaskMapper,
-                internalMessageMapper, orderReviewMapper);
+                internalMessageMapper, orderReviewMapper,
+                aftercareChecklistMapper, aftercareReportMapper, aftercareAdviceMapper,
+                aftercareFollowupMapper);
+        // 第 5 类诊后清单默认空：与本用例无关的取数不能返回 null
+        lenient().when(aftercareChecklistMapper.selectList(any())).thenReturn(List.of());
+        lenient().when(aftercareReportMapper.selectList(any())).thenReturn(List.of());
+        lenient().when(aftercareAdviceMapper.selectList(any())).thenReturn(List.of());
+        lenient().when(aftercareFollowupMapper.selectList(any())).thenReturn(List.of());
         loginAsFamily();
     }
 
@@ -387,6 +413,103 @@ class ElderHealthServiceTest {
 
             assertFalse(timeline.getTruncated(), "没触顶就不该报截断");
         }
+
+        @Test
+        @DisplayName("诊后清单：一条清单一条事件，只给计数与复诊日期 / 状态，医疗内容不进时间线")
+        void aftercareShouldOnlyStateCountsAndFollowup() {
+            stubEverythingElseEmpty();
+            given(elderService.requireAccessible(ELDER_ID)).willReturn(elder());
+
+            // 订单只给 id 与医院、不给任何时间戳：既供清单取医院，又不产生 ORDER 事件
+            CompanionOrder order = new CompanionOrder();
+            order.setId(1025L);
+            order.setHospital("示例医院");
+            given(companionOrderMapper.selectList(any())).willReturn(List.of(order));
+
+            AftercareChecklist checklist = new AftercareChecklist();
+            checklist.setId(9001L);
+            checklist.setOrderId(1025L);
+            checklist.setElderId(ELDER_ID);
+            checklist.setCreateTime(LocalDateTime.now().minusHours(1));
+            given(aftercareChecklistMapper.selectList(any())).willReturn(List.of(checklist));
+
+            AftercareReport report = new AftercareReport();
+            report.setId(9101L);
+            report.setChecklistId(9001L);
+            report.setItemName("血常规");
+            given(aftercareReportMapper.selectList(any())).willReturn(List.of(report));
+
+            AftercareAdvice advice = new AftercareAdvice();
+            advice.setId(9201L);
+            advice.setChecklistId(9001L);
+            advice.setMedicineName("示例药名");
+            given(aftercareAdviceMapper.selectList(any())).willReturn(List.of(advice));
+
+            AftercareFollowup followup = new AftercareFollowup();
+            followup.setId(9301L);
+            followup.setChecklistId(9001L);
+            followup.setFollowupDate(LocalDate.now().plusDays(14));
+            followup.setStatus(AftercareFollowupStatus.PENDING.name());
+            given(aftercareFollowupMapper.selectList(any())).willReturn(List.of(followup));
+
+            HealthTimelineVO timeline = service.timeline(ELDER_ID, new HealthTimelineQuery());
+
+            List<HealthTimelineVO.Item> items = timeline.getItems();
+            assertEquals(1, items.size(), "订单没有时间戳，不该产生 ORDER 事件");
+            HealthTimelineVO.Item item = items.get(0);
+            assertEquals(HealthTimelineCategory.AFTERCARE.name(), item.getCategory());
+            assertEquals("诊后清单", item.getCategoryLabel());
+            assertEquals("诊后清单 · 示例医院", item.getTitle());
+            assertTrue(item.getDetail().contains("检查报告 1 项"), item.getDetail());
+            assertTrue(item.getDetail().contains("医嘱要点 1 条"), item.getDetail());
+            assertTrue(item.getDetail().contains("复诊 1 次"), item.getDetail());
+            assertTrue(item.getDetail().contains("待复诊"), item.getDetail());
+            assertEquals("/family/order/1025", item.getLinkUrl());
+            assertEquals(1025L, item.getOrderId());
+            // 红线-1：医疗内容与健康判断都不进这条公共视图
+            assertFalse(item.getDetail().contains("血常规"), item.getDetail());
+            assertFalse(item.getDetail().contains("示例药名"), item.getDetail());
+            assertFalse(item.getDetail().contains("偏高"), item.getDetail());
+            assertFalse(item.getDetail().contains("异常"), item.getDetail());
+            assertFalse(item.getDetail().contains("建议"), item.getDetail());
+        }
+
+        @Test
+        @DisplayName("分类过滤：只选 ORDER 时不查诊后清单")
+        void categoryFilterShouldSkipAftercareQueries() {
+            stubEverythingElseEmpty();
+            given(elderService.requireAccessible(ELDER_ID)).willReturn(elder());
+
+            HealthTimelineQuery query = new HealthTimelineQuery();
+            query.setCategories("ORDER");
+            service.timeline(ELDER_ID, query);
+
+            // 先证明时间线真的跑了，否则下面的 never() 是恒真的假绿
+            verify(companionOrderMapper).selectList(any());
+            verify(aftercareChecklistMapper, never()).selectList(any());
+        }
+
+        @Test
+        @DisplayName("老人端：诊后清单跳自己的健康页（老人端没有订单详情路由）")
+        void selfTimelineShouldLinkToElderHealth() {
+            stubEverythingElseEmpty();
+            loginAsElder();
+            given(sysUserMapper.selectById(ELDER_USER_ID)).willReturn(new SysUser());
+            given(elderService.elderIdOf(any())).willReturn(ELDER_ID);
+            given(elderService.requireAccessible(ELDER_ID)).willReturn(elder());
+
+            AftercareChecklist checklist = new AftercareChecklist();
+            checklist.setId(9001L);
+            checklist.setOrderId(1025L);
+            checklist.setElderId(ELDER_ID);
+            checklist.setCreateTime(LocalDateTime.now().minusHours(1));
+            given(aftercareChecklistMapper.selectList(any())).willReturn(List.of(checklist));
+
+            HealthTimelineVO timeline = service.selfTimeline(new HealthTimelineQuery());
+
+            assertEquals(1, timeline.getItems().size());
+            assertEquals("/elder/health", timeline.getItems().get(0).getLinkUrl());
+        }
     }
 
     /* ================================================================== */
@@ -497,6 +620,13 @@ class ElderHealthServiceTest {
     private void loginAsFamily() {
         LoginUser loginUser = new LoginUser(FAMILY_ID, "family101", RoleConstants.FAMILY, 0,
                 "jti-test", System.currentTimeMillis() + 60000);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(loginUser, null, loginUser.authorities()));
+    }
+
+    private void loginAsElder() {
+        LoginUser loginUser = new LoginUser(ELDER_USER_ID, "elder225", RoleConstants.ELDER, 0,
+                "jti-elder", System.currentTimeMillis() + 60000);
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(loginUser, null, loginUser.authorities()));
     }

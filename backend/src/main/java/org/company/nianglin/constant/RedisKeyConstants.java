@@ -1,5 +1,7 @@
 package org.company.nianglin.constant;
 
+import java.time.LocalDate;
+
 /**
  * Redis key 统一命名。
  *
@@ -83,6 +85,14 @@ public final class RedisKeyConstants {
      * <p>V5 · B：同订单同就诊日只提醒一次；改期后 visitDate 变化 → 键变化 → 允许再提醒。</p>
      */
     public static final String EXAM_PREP_REMIND_PREFIX = "exam-prep:remind:";
+
+    /**
+     * 复诊提醒的幂等标记：{@code aftercare:remind:{followupId}:{D1|D0}:{followupDate}} → 1，TTL 48 小时。
+     *
+     * <p>ADR-0027 §六：键按「条目 + 档位 + 复诊日」三元组，两档天然不互相干扰；
+     * 改期后 followupDate 变化 → 键变化 → 允许按新日期再提醒一轮。</p>
+     */
+    public static final String AFTERCARE_REMIND_PREFIX = "aftercare:remind:";
 
     /* ---------- V4 · P1-1 自助找回密码短信 ---------- */
 
@@ -252,5 +262,16 @@ public final class RedisKeyConstants {
      */
     public static String sosRate(Long elderUserId) {
         return SOS_RATE_PREFIX + elderUserId;
+    }
+
+    /**
+     * 某条复诊条目某一档的提醒幂等键。
+     *
+     * @param followupId   复诊条目 ID
+     * @param tier         档位：{@code D1}（前 1 天）/ {@code D0}（当天）
+     * @param followupDate 复诊日期（ISO 形态进键）
+     */
+    public static String aftercareRemind(Long followupId, String tier, LocalDate followupDate) {
+        return AFTERCARE_REMIND_PREFIX + followupId + ":" + tier + ":" + followupDate;
     }
 }
