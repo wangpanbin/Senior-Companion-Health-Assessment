@@ -17,6 +17,8 @@
 
 ### Added
 
+- **backend/ + frontend/**：**诊后清单结构化留存（ADR-0027）**。把「查了什么、医生说了什么、什么时候该去复查」做成挂在陪诊订单上的结构化卡片：一单一清单容器 + 检查报告 / 医嘱要点 / 复诊三类条目（`V23__aftercare_checklist.sql` 四张表），家属与陪诊员可写、老人只读、**管理员完全不可见（含读）**；订单处于待接单 / 已接单时不可写。报告附件走专属上传与受控读取端点（按文件头判类型），该业务类型的 `/uploads/**` 直连一律 403。复诊条目由定时任务按「前 1 天 + 当天早上」两档给下单家属与就诊老人本人各发一条站内信，按条目与档位幂等、发送失败可补发、提醒不改条目状态。清单汇入老人健康时间线第 5 类与就医过程存证凭证打印包；含药名的用药要点作为转入用药计划草稿的预填线索（后端 `summaryMissing` 随之放宽为「小结与清单都空才 true」）。**两套词表**：用户录入内容只过敏感词，平台自产文案过医疗建议词表。前端为家属端订单详情内嵌区块 + 弹窗编辑、老人端健康页只读弹层，未新增页面与路由。详见 `docs/adr/0027-aftercare-checklist.md`、`docs/api/16-aftercare.md`。
+
 - **backend/**：**常用陪诊员收藏 + 匹配「熟识度」第六维（ADR-0026）**。匹配引擎从五维升为六维，新增 `affinity`（权重 0.10，`skill` 0.15→0.10 与 `rating` 0.10→0.05 各切一半，区域/时间/距离不让位）。新表 `family_elder_favorite_companion`（V20，唯一键 `(family_id, elder_id, companion_id)`，**无 `deleted` 列**——取消收藏后必须能立刻重收藏，同先例 `service_sku`）；新增三个端点 `GET/POST/DELETE /api/user/elder/{elderId}/favorite-companions`（仅 FAMILY + `requireAccessible` 归属校验，`POST`/`DELETE` 均**幂等集合语义**，设新专属自动把原专属降级为收藏）；新增错误码 `2014`（上限 5 位/老人）。候选响应新增 `affinityScore`；`MatchTarget` 签名**不变**，`MatchingCandidate` 加 `favoriteLevel` / `servedElderOrderCount` 并在 `scoreOrders` 中**按订单重建**（熟识度是「(老人, 陪诊员) 对」的属性，跨订单复用会张冠李戴）。**不碰订单状态机、不新增派单路径、不改脱敏台账**：收藏只改排序，`companion_order.companion_id` 仍只由管理员改派写入。详见 `docs/adr/0026-favorite-companion-affinity.md`、`docs/api/02-elder-family.md` §14、`docs/api/03-order.md` §13。
 - **frontend/**：新增 `components/FavoriteCompanionCard.vue`（首页「我的常用陪诊员」卡片，移动端与桌面端两套壳各一处，**零新增路由**）；订单详情候选卡新增「收藏为常用 / 已收藏·取消」开关与「只看我的常用陪诊员」筛选，`SCORE_DIMS` 补第六项「熟识」。收藏只影响推荐排序，界面上不出现「已指派 / 已分配 / 自动派单」，并写明「最终仍由陪诊员本人确认接单」。
 

@@ -47,6 +47,7 @@
 | `constant/OrderStatus` | 状态机转移表 `TRANSITIONS` | [0010](../adr/0010-order-state-transition-single-entry.md) |
 | `common/ResultCode` | 错误码唯一真源 | —（`docs/api/README.md` 有总表） |
 | `util/MaskUtil` | 脱敏的唯一实现 | —（[`business-rules.md` §4.6](business-rules.md)） |
+| `constant/HealthTimelineCategory` | 健康时间线的事件分类（订单 / 打卡 / 用药 / 消息 / 诊后清单） | [0027](../adr/0027-aftercare-checklist.md)（第 5 类为诊后清单） |
 
 ---
 
@@ -62,6 +63,8 @@
 | `composables/usePagedList.js` | 后台列表的分页 / 筛选 / 加载态 | 管理端 10 个页面的列表骨架 |
 | `components/NlStatusChip.vue` | 枚举 → 色调 + 文案 | **色调的唯一真源**：`gate_check.py` 直接解析它的 `SCOPES` 与 `docs/design/design.md` §2.2 逐行比对，**不要迁移这张表** |
 | `utils/fulfillment.js` | 履约风险 → 色调键 | 风险等级的视觉映射 |
+| `utils/aftercare.js` | 「诊后清单的标签 / 上限 / 预校验」 | 医嘱类型、复诊时段与状态的中文兜底；条目与附件上限常量；三类表单的入参预校验；医嘱要点 → 用药草稿的频次与时间点解析（认不出就回落，不做推断） |
+| `components/NlAftercarePanel.vue` · `NlAftercareEditor.vue` | 诊后清单的只读面板与条目编辑弹窗 | 三类条目与备注的渲染；写入口由 `editable` 统一门控；终态复诊不再出编辑与状态按钮。**面板纯展示、不发请求**，写操作一律抛事件 |
 
 ### `NlStatusChip` 与 `labels.js` 的分工
 

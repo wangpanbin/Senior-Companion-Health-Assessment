@@ -112,6 +112,14 @@
 | `product_feedback` | `idx_status_create` | 普通 | `status`, `create_time` | 按状态 + 下单时间分页 |
 | `product_feedback` | `idx_submitter` | 普通 | `submitter_id` | 支撑业务查询条件 |
 | `product_feedback` | `idx_type` | 普通 | `type` | 支撑业务查询条件 |
+| `aftercare_checklist` | `uk_aftercare_order` | 唯一 | `order_id` | 支撑业务查询条件 |
+| `aftercare_checklist` | `idx_aftercare_elder_time` | 普通 | `elder_id`, `update_time` | 支撑业务查询条件 |
+| `aftercare_report` | `idx_report_checklist` | 普通 | `checklist_id`, `deleted` | 支撑业务查询条件 |
+| `aftercare_report` | `idx_report_order` | 普通 | `order_id` | 支撑业务查询条件 |
+| `aftercare_advice` | `idx_advice_checklist` | 普通 | `checklist_id`, `deleted` | 支撑业务查询条件 |
+| `aftercare_advice` | `idx_advice_medication` | 普通 | `order_id`, `advice_type` | 支撑业务查询条件 |
+| `aftercare_followup` | `idx_followup_scan` | 普通 | `followup_date`, `status`, `deleted` | 支撑业务查询条件 |
+| `aftercare_followup` | `idx_followup_checklist` | 普通 | `checklist_id`, `deleted` | 支撑业务查询条件 |
 
 ## 二、关键设计决策
 

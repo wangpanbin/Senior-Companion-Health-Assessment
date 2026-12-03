@@ -21,7 +21,7 @@
 | `typeLabel` | String | 中文类型名 |
 | `title` | String | 标题（≤ 50 字符） |
 | `content` | String | 正文（≤ 500 字符） |
-| `bizType` | String | 关联业务类型：`ORDER` / `AUDIT` / `MEDICATION` / `COMPLAINT` / `SYSTEM` |
+| `bizType` | String | 关联业务类型：`ORDER` / `AUDIT` / `MEDICATION` / `COMPLAINT` / `FEEDBACK` / `AFTERCARE` / `SYSTEM` |
 | `bizId` | Long | 关联业务 ID（用于点击跳转） |
 | `linkUrl` | String | 前端跳转路径，如 `/family?orderId=1001` |
 | `isRead` | Boolean | 是否已读 |
@@ -56,7 +56,9 @@
 | `ORDER_EXAM_PREP` | 检查准备提醒 | **每小时**扫描「明天有就诊安排」的在途订单（V5 · B；NX 幂等键保证同就诊日只发一次） | 下单家属 + 就诊老人本人（`bizId=orderId` → `/family/order/{id}`，老人侧无落地页不显示跳转） |
 | `HEALTH_CERT_EXPIRING` | 健康证到期提醒 | 每日 09:00 到期扫描，到期前 7 天内或已过期（V5 · C1） | 本人 + **全部管理员**（同一模板靠 `audience` 分流措辞，管理员侧姓名已脱敏） |
 | `ELDER_SOS` | 老人紧急求助 | 老人点「一键 SOS」（`POST /api/message/sos`，v1.7.0）；前端另有本机 Web Audio 铃声，站内信是「通知到人」的那一半 | 该老人当前 `IN_SERVICE` / `ACCEPTED` 订单的接单陪诊员（`bizId=orderId` → `/companion/execute/{orderId}`；同一陪诊员多单**去重**，`IN_SERVICE` 优先） |
-| `ELDER_SOS_FAMILY` | 老人紧急求助（家属） | 同一次 `POST /api/message/sos`（v1.7.2）；与 `ELDER_SOS` 是**同一事件的两侧收件人**，不是两次求助 | 该老人全部有效绑定家属（`family_elder_relation.status=BOUND`，`bizId=orderId` → `/family?orderId={orderId}`；已有在途订单时 `bizId` 取 `IN_SERVICE` 优先的首单，无在途订单时 `bizId=null` 且 `linkUrl=null`） |
+| `ELDER_SOS_FAMILY` | 老人紧急求助（家属） | 同一次 `POST /api/message/sos`（v1.7.2）；与 `ELDER_SOS` 是**同一事件的两侧收件人**，不是两次求助 | 该老人全部有效绑定家属（`family_elder_relation.status=BOUND`，`bizId=orderId` → `/family/order/{orderId}`；已有在途订单时 `bizId` 取 `IN_SERVICE` 优先的首单，无在途订单时 `bizId=null` 且 `linkUrl=null`） |
+| `AFTERCARE_FOLLOWUP_REMIND` | 复诊提醒 | **每小时**扫描诊后清单「今天 + 明天」的待复诊条目：`D1`（前 1 天）全天可发、`D0`（当天）仅 08:00–10:00 窗口（ADR-0027 §六；NX 幂等键 `aftercare:remind:{followupId}:{D1\|D0}:{followupDate}` TTL 48h，发送失败释放键可补发） | 下单家属（`bizId=orderId` → `/family/order/{id}`，诊后清单区块就在那里） |
+| `AFTERCARE_FOLLOWUP_REMIND_ELDER` | 复诊提醒 | 同一次扫描的**老人侧**，与上一行是同一事件的两侧收件人，不是两次提醒 | 就诊老人本人（档案无登录账号时静默跳过；`linkUrl` → `/elder/health` —— 老人端没有订单详情路由，不给进不去的入口） |
 | `SYSTEM_NOTICE` | 系统公告 | 管理员手动发布 | 全部用户 |
 
 ---
@@ -565,6 +567,8 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 | `SYSTEM_NOTICE` | 系统公告 | {content} |
 | `HEALTH_CERT_EXPIRING` | 健康证到期提醒 | `audience=COMPANION`：您的健康证有效期至 {expireDate}，到期后将无法接单，请及时更新证件并重新提交资质材料。<br>`audience=ADMIN`：陪诊员 {companionName} 的健康证有效期至 {expireDate}，请关注其证件更新情况。（姓名已脱敏） |
 | `ORDER_EXAM_PREP` | 检查准备提醒 | 固定事实句「明天（{visitDate}）{hospital}（{department}）有就诊安排」+ 分受众尾句：`audience=FAMILY` →「可在智能助手中查询「检查准备」」（助手仅 FAMILY 可用）；`audience=ELDER` →「具体以就诊医院要求为准」（不给死胡同）。两侧出站前各过 `ComplianceCheckUtil` 词表 |
+| `AFTERCARE_FOLLOWUP_REMIND` | 复诊提醒 | `{when}（{followupDate}）{时段}在{医院}（{科室}）有复诊安排，可在订单详情查看诊后清单。` `when` = `明天`（D1）/ `今天`（D0）；时段 / 医院 / 科室可空，缺失时整段省略而不是渲染成「—」；`remark` 等用户自由文本**不进消息**；出站前过 `ComplianceCheckUtil` 词表 |
+| `AFTERCARE_FOLLOWUP_REMIND_ELDER` | 复诊提醒 | 事实句同上，尾句换成「具体以就诊医院要求为准。」（老人端没有助手与订单详情入口）；同样出站前过 `ComplianceCheckUtil` 词表 |
 | `ELDER_SOS` | 老人紧急求助 | 您正在服务的老人 {elderName} 发起了紧急求助（订单 {orderNo}），请立即联系或前往现场协助。 |
 | `ELDER_SOS_FAMILY` | 老人紧急求助 | 有订单时：您绑定照护的老人 {elderName} 发起了紧急求助（订单 {orderNo}），请立即联系确认安全。<br>无订单时：您绑定照护的老人 {elderName} 发起了紧急求助，请立即联系确认安全。 |
 
@@ -634,4 +638,5 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 | v1.5.0 | 2026-11-14 | V5 · A2：新增 `MEDICATION_ESCALATED` 漏服三级升级 L3 类型（接收人=全部管理员，仅站内信，`linkUrl=null` 无落地页）；漏服触达口径改为三级阶梯（详见 05 §2.1）。V5 · A3：§9.3 `dedup_key` 插入 `level` 段（旧键按 L1 计），日上限改为按「收件人 + 级别」独立计数（不开新列，级别从键解析） | — |
 | v1.6.0 | 2026-11-14 | V5 · B：新增 `ORDER_EXAM_PREP` 检查准备提醒类型（接收人=下单家属 + 就诊老人本人，**每小时**扫描明天订单、NX 幂等键 `exam-prep:remind:{orderId}:{visitDate}` TTL 48h、发送失败释放键可补发，`linkUrl` → `/family/order/{id}`，文案按 audience 分流） | — |
 | v1.7.0 | 2026-12-02 | 新增 `ELDER_SOS` 老人紧急求助类型与 `POST /api/message/sos` 接口（仅 `ELDER`，`@AllowElderWrite` 放行）：复用站内信与 `/sse/message` 实时推送通知该老人当前 `IN_SERVICE` / `ACCEPTED` 订单的接单陪诊员，`linkUrl` → `/companion/execute/{orderId}`，SSE 负载补充 `bizId` 与 `linkUrl` | — |
+| v1.8.0 | 2026-12-03 | 诊后清单（ADR-0027）：新增业务域 `AFTERCARE` 与 `AFTERCARE_FOLLOWUP_REMIND` / `AFTERCARE_FOLLOWUP_REMIND_ELDER` 两个复诊提醒类型。**两侧是两个独立类型而非 `audience` 占位符分流**：`MessageTemplateUtil#linkUrl` 的签名只有 `(type, bizId)`，拿不到受众，而两侧落点确实不同（家属 `/family/order/{id}`、老人 `/elder/health`）—— 与 `ELDER_SOS` / `ELDER_SOS_FAMILY` 同一套理由。幂等键 `aftercare:remind:{followupId}:{D1\|D0}:{followupDate}` TTL 48h；提醒**不改**复诊状态；`bizType` 取值表补上此前漏写的 `FEEDBACK` | — |
 | v1.7.2 | 2026-12-02 | **SOS 家属触达（issue #71）**：新增 `ELDER_SOS_FAMILY` 类型，同一次 `POST /api/message/sos` 除陪诊员外还投递该老人全部有效绑定家属（`status=BOUND`，按 `familyId` 去重，排除已按陪诊员身份收到 `ELDER_SOS` 的人）；有在途订单时 `bizId` 取 `IN_SERVICE` 优先的首单，无在途订单时 `bizId=null` / `linkUrl=null`（家属是兜底接收人，不依赖订单存在）；出参新增 `notifiedFamilyCount`（纯增量）；前端新增 `NlFamilySosListener` 家属端全屏强提醒 + 响铃 | — |

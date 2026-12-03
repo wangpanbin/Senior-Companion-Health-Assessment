@@ -28,6 +28,7 @@
 | [13-assistant.md](./13-assistant.md) | 家属智能助手（问答 / 推荐解释 / 下单草稿回填） | M14 |
 | [14-exam-prep.md](./14-exam-prep.md) | 检查准备提醒（静态字典 + 就诊前一天站内信） | V5 · B |
 | [15-product-feedback.md](./15-product-feedback.md) | 产品反馈（客户端建议 → 管理端处理） | M2 / M9（V6） |
+| [16-aftercare.md](./16-aftercare.md) | 诊后清单（检查报告 / 医嘱要点 / 复诊时间 + 两档复诊提醒） | ADR-0027 |
 
 > **接口先行约定**：后端先按本文档出接口与 Mock 数据，前端用 Mock 开发，不等后端写完。
 > 接口一旦变更，必须在群内提前通知前端，并同步更新本文档与 Knife4j 注解。
@@ -402,6 +403,23 @@
 > `409`（状态不可流转 / 已处于该状态）、`6003`（正文命中敏感词，或处理说明命中敏感词 / 医疗红线词表）、
 > `403`（ELDER 调用写接口）。
 
+### 4.14 13xxx 诊后清单（ADR-0027）
+
+| code | 含义 | 触发条件 |
+|---|---|---|
+| 13001 | 诊后清单不存在 | `PUT /api/aftercare/order/{orderId}` 时该订单尚未创建清单。**读接口不报本码** —— 清单未创建返回 `data: null`，「还没建」是正常状态。见 [16-aftercare.md](./16-aftercare.md) |
+| 13002 | 当前订单状态不允许维护诊后清单 | 订单为 `PENDING` / `ACCEPTED`；允许写的状态是 `IN_SERVICE` / `COMPLETED` / `REVIEWED` / `CANCELLED`（取消保留下游数据，ADR-0023） |
+| 13003 | 诊后条目不存在或已删除 | 按条目 ID 找不到记录（**刻意不区分「不存在」与「不属于你」**，避免按 ID 枚举他人记录） |
+| 13004 | 无权访问该诊后清单 | 与该订单无关的家属 / 陪诊员，**以及 ADMIN（含读）** —— 清单含检查报告原件与医嘱转述，属医疗信息，比 ADR-0011 的「聊天仲裁只读」更严 |
+| 13005 | 复诊日期不能早于今天 | `followupDate` 早于当前日期；补录历史复诊请走「已复诊」标记 |
+| 13006 | 该复诊条目已结束，不可再修改 | `DONE` / `CANCELLED` 为终态，既不能改内容也不能改回 `PENDING` |
+| 13007 | 检查报告附件数量或格式超限 | 每条报告 ≤3 个附件、单文件 ≤10MB、仅 jpg / png / webp / pdf（按文件头判定）；或 `fileId` 不属于该条目 |
+| 13008 | 诊后清单条目数量已达上限 | 报告 ≤20 / 医嘱 ≤20 / 复诊 ≤10（`nianglin.aftercare.*` 可调） |
+
+> 12xxx 已被 V6 产品反馈占用，诊后清单顺延新开 **13xxx** 段。
+> 医嘱要点入参**只过 `SensitiveWordUtil`**（命中回 `6003`），**不过**医疗建议词表 —— 医嘱转述是用户数据，
+> 平台自产文案（提醒模板 / 页面标注 / 打印件）仍过 `ComplianceCheckUtil`（ADR-0027 §四）。
+
 ---
 
 ## 五、角色与权限矩阵
@@ -661,4 +679,5 @@ M4 继续追加**订单状态机与相关方边界**：
 | v0.11.0 | 2026-11-03 | **V4 · P1-1 自助找回密码（阿里云短信通道）**：新增 `POST /api/auth/sms-code`、`POST /api/auth/forgot-password`（公开，`@AllowElderWrite`）；新增错误码 `1008`（验证码错误 / 过期 / 已使用）/ `1009`（频控超限）；`01-auth-user.md` 新增 §10 – §11；防枚举口径、频控窗口、验证码规则与 `pwd:version` 踢全端行为已写入契约 | — |
 | v0.12.0 | 2026-11-13 | **找回密码去短信化**（[ADR-0021](../adr/0021-forgot-password-code-direct-return.md)）：`POST /api/auth/sms-code` 不再经短信通道下发，6 位验证码改为在 `data` 中明文回传（前端自动填充）；删除短信场景 `SmsScene.VERIFICATION` 与 `ALIYUN_SMS_TEMPLATE_CODE_VERIFICATION` 环境变量（漏服提醒 `missed-dose` 不变）；`01-auth-user.md` §10 响应体 / 同构口径 / 实现要点重写；错误码 `1008` / `1009` 语义与频控窗口不变 | — |
 | v0.13.0 | 2026-11-28 | **服务 SKU 商品化**（[ADR-0025](../adr/0025-service-sku-packaging.md)）：新增 `GET /api/order/skus`（已登录）、`GET /api/order/quote`（仅 FAMILY）与 `GET /api/order/hall/config`（COMPANION）；`03-order.md` 新增 §二·补二；`POST /api/order` 请求体新增 `serviceSkuId`，`hospital` / `department` 由 `@NotBlank` 改为**服务端按 SKU 判定**（代办类无科室、`DELIVER_DOC` 无医院）；`OrderVO` 三套口径新增 `serviceType` / `serviceTypeLabel`；新增错误码 `3013`（SKU 不存在或已停用）；`3012` 文案由「到院 / 完成两个节点」改为「该 SKU 的必填节点集」，含义变宽但码值不变 | — |
+| v0.15.0 | 2026-12-03 | **诊后清单结构化留存**（[ADR-0027](../adr/0027-aftercare-checklist.md)）：新增 [16-aftercare.md](./16-aftercare.md) 与 `/api/aftercare/**` 14 个端点 —— 清单容器（幂等创建 / 备注）+ 三类条目（检查报告 / 医嘱要点 / 复诊）CRUD + 复诊状态标记 + 报告附件专属上传与受控读取；新增 `AftercareFollowupScheduler` 两档复诊提醒（前 1 天 + 当天 08:00–10:00，仅站内信，发家属 + 老人；`07-message.md` v1.8.0 新增业务域 `AFTERCARE` 与两个复诊提醒类型）；健康时间线新增第 5 类 `AFTERCARE`；`from-order` 用药草稿线索扩展为「清单优先、小结兜底」；新开 13xxx 错误码段（13001–13008）；`UploadAccessGuardFilter` 受控读取名单 + `AFTERCARE_REPORT`（**安全必需**，否则附件可直连） | — |
 | v0.14.0 | 2026-12-02 | **老人一键 SOS**（`07-message.md` v1.7.0 / v1.7.1）：新增 `POST /api/message/sos`（仅 `ELDER`，`@AllowElderWrite` 放行）—— 历史上**第一条「老人主动发起写操作」的业务接口**，访问端点不写任何业务数据、只投递通知；新增消息类型 `ELDER_SOS` 与错误码 `7010`（冷却窗口内重复请求）；7xxx 段扩至 7001-7010；权限矩阵站内信行标注该例外；SSE `NEW_MESSAGE` 负载自 v1.7.0 起补 `bizId` / `linkUrl`（纯增量，向后兼容） | — |

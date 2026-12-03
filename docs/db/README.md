@@ -12,7 +12,7 @@
 |---|---|
 | `README.md` | 本文：设计约定、表清单、Flyway 用法 |
 | `01-ER图.md` | 分域 ER 图（mermaid）、核心关系说明、订单状态机 |
-| `02-数据字典.md` | 31 张表逐字段字典（类型 / 可空 / 默认值 / 说明） |
+| `02-数据字典.md` | 35 张表逐字段字典（类型 / 可空 / 默认值 / 说明） |
 | `03-索引设计与EXPLAIN.md` | 索引清单、设计理由、EXPLAIN 实测结论 |
 | `04-种子数据说明.md` | 数据规模、边界场景覆盖、内置账号、加密脱敏 |
 
@@ -43,7 +43,7 @@
 
 ## 三、表清单
 
-共 **31** 张表，当前运行库合计 **9,844** 行（行数为文档生成时的库内快照）。
+共 **35** 张表，当前运行库合计 **9,844** 行（行数为文档生成时的库内快照）。
 
 | # | 表名 | 中文名 | 模块 | 字段数 | 索引数 | 种子行数 |
 |---|---|---|---|---|---|---|
@@ -78,6 +78,10 @@
 | 29 | `sms_send_log` | 短信发送回执表（幂等 + 指数退避 + 死信，V4 P1-3，只存脱敏手机号） | V4 P1-3 | 17 | 3 | 815 |
 | 30 | `vital_sign_record` | 体征记录表（血压 / 血糖 / 体重，V4 P2-2） | V4 P2-2 | 16 | 6 | 261 |
 | 31 | `product_feedback` | 产品反馈表（与订单解耦的用户建议通道，V6） | V6 | 13 | 4 | 120 |
+| 32 | `aftercare_checklist` | 诊后清单容器（一单一清单，ADR-0027） | ADR-0027 | 11 | 3 | 0 |
+| 33 | `aftercare_report` | 诊后清单 · 检查报告条目（ADR-0027） | ADR-0027 | 16 | 3 | 0 |
+| 34 | `aftercare_advice` | 诊后清单 · 医嘱要点条目（用户转述，只过敏感词，ADR-0027） | ADR-0027 | 14 | 3 | 0 |
+| 35 | `aftercare_followup` | 诊后清单 · 复诊条目（两档提醒的数据源，ADR-0027） | ADR-0027 | 16 | 3 | 0 |
 
 > 索引数含主键索引。
 
@@ -116,6 +120,7 @@ classpath 的 `db/migration/`：
 | V19 | `V19__service_sku.sql` | 服务 SKU 商品化（ADR-0025）：新建 `service_sku`（价格与履约规则真源）+ 6 条种子；`companion_order` 增 `service_sku_id` / `service_type` 与索引；`hospital` / `department` 放宽为可空；停用 `sys_dict.SERVICE_TYPE` 三条旧项 | 纯增量建表 + 增列 + 可空放宽；种子为固定 id 的 `INSERT` |
 | V20 | `V20__favorite_companion.sql` | 常用陪诊员收藏（V3.9 · ADR-0026 affinity 维度数据源）：新建 `family_elder_favorite_companion`，唯一键 `(family_id, elder_id, companion_id)`；**无 `deleted` 列**，取消收藏为物理删除；`level` 加 CHECK | 纯增量建表；**刻意不预置种子** |
 | V21 | `V21__service_sku_backfill_terminal_only.sql` | 修正 V19 的存量回填口径（ADR-0025）：`service_sku_id` 只回填已终态订单（COMPLETED / REVIEWED / CANCELLED），在途单退回 NULL —— 避免「部署瞬间把在途单的必填打卡集从 2 个扩到 5 个」而永远完不了结 | 以 `flyway_schema_history` 中 V19 的 `installed_on` 为边界做条件 UPDATE；查不到则不动数据 |
+| V23 | `V23__aftercare_checklist.sql` | 诊后清单（ADR-0027）：新建 `aftercare_checklist`（一单一清单，唯一键 `order_id`）+ `aftercare_report` / `aftercare_advice` / `aftercare_followup` 三类条目表；枚举列加 CHECK；同时刷新 `sys_file.biz_type` 列注释纳入 `AFTERCARE_REPORT` | 纯增量建表（`CREATE TABLE IF NOT EXISTS`）；`ALTER TABLE ... MODIFY COLUMN` 只改注释元数据，可重复执行；**刻意不预置种子**（诊后记录是用户产出） |
 | V22 | `V22__demo_seed_refresh.sql` | 演示数据滚动刷新：把业务窗口从 V2 钉死的 2026-08~09 滚到「近 30 天 + 未来 5 天」，补齐订单大厅 / 工作台 / 收入 / 聊天 / 体征 / 排班 / 通知偏好 / 短信回执。由 `backend/sql/tools/gen_demo_refresh.py` 生成 | 纯追加：id 走 `9xxxxxxx` 大号段，时间全部相对 `CURDATE()/NOW()`，`ON DUPLICATE KEY UPDATE id = id` + `NOT EXISTS` 守卫，可反复重跑 |
 
 > **V22 不造附件**：一行 `sys_file` 都不插，`service_photos` / `order_checkin.photos` 一律 NULL，
