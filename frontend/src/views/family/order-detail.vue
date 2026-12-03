@@ -36,7 +36,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { NlPageShell, NlCard, NlStatusChip, NlTimeline, NlReceiptCard, NlAvatar, NlNoticeBar, NlSkeleton, NlEmpty, NlMapPanel, NlVisitVoucherDialog } from '@/components'
+import { NlPageShell, NlCard, NlStatusChip, NlTimeline, NlReceiptCard, NlAvatar, NlNoticeBar, NlSkeleton, NlEmpty, NlMapPanel, NlVisitVoucherDialog, ScenarioPrepCard } from '@/components'
 import OrderFeeItems from '@/components/OrderFeeItems.vue'
 import {
   getOrder, getOrderTimeline, getOrderFulfillment, cancelOrder, urgeOrder, recommendCompanions
@@ -996,6 +996,10 @@ onBeforeUnmount(() => {
       >
         {{ order.serviceSummary }}
       </NlReceiptCard>
+
+      <!-- 场景准备清单（V8）：只有选了场景的订单才渲染（组件内部判空），
+           未选场景不占位 —— 它是可选增强，不该在详情页留一块空白。 -->
+      <ScenarioPrepCard :order-id="order.id" :scenario-code="order.scenarioCode || ''" />
 
       <!-- 订单信息 -->
       <NlCard title="订单信息" plain>
