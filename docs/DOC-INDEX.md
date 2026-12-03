@@ -54,6 +54,7 @@
 | `docs/adr/NNNN-*.md` | 单条架构决策的背景 / 决策 / 后果；编号只增不改 | 手写 | 架构 | 2026-12-03 |
 | `docs/design/design.md` | 视觉规范、设计令牌、页面编号 M-xx / W-xx | 手写 | 前端 | 2026-12-03 |
 | `docs/spec/metric-dictionary.md` | 指标字典人读面（与机器面 CI 比对） | 手写 | 后端 | 2026-12-03 |
+| `docs/spec/已实现功能汇总.md` | 功能条目与实现落点的对应关系（功能 ↔ 端点 / 页面 / 契约）；不复制阈值、金额、错误码、页面编号 | 手写 | 文档维护 | 2026-12-03 |
 | `docs/agents/backend-conventions.md` | 后端分层与编码规范 | 手写 | 后端 | 2026-12-03 |
 | `docs/agents/frontend-conventions.md` | 前端分层与编码规范 | 手写 | 前端 | 2026-12-03 |
 | `docs/agents/business-rules.md` | 订单状态机、打卡、老人账号、脱敏豁免台账 | 手写 | 后端 | 2026-12-03 |
