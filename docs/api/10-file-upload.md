@@ -18,9 +18,11 @@
    避免路径穿越与同名覆盖。
 5. **老人账号（ELDER）不能上传**：本端点是写接口，`ElderReadOnlyInterceptor` 对 `/api/**` 的非 GET 请求
    默认拒绝 ELDER。因此**不需要**再写一道 ELDER 专属拦截。
-6. **证件类原始 URL 禁止直连**：`bizType=COMPANION_CERT` 的 `/uploads` 原始 URL 已被
-   服务端守卫（`UploadAccessGuardFilter`）禁止直连，预览 / 下载改走受控端点
-   `GET /api/file/cert`（见 §2）。照片 / 头像 / 聊天媒体不受影响，仍可 `<img>` 直连。
+6. **敏感原件禁止直连**：`COMPANION_CERT`（资质证件）、`AFTERCARE_REPORT`（诊后报告附件）、
+   `EXAM_REPORT`（报告资料库）的 `/uploads` 原始 URL 已被服务端守卫
+   （`UploadAccessGuardFilter`）禁止直连，预览 / 下载改走各自的受控端点
+   （`GET /api/file/cert`、`GET /api/aftercare/report/{id}/attachment/{fileId}`、
+   `GET /api/exam-report/{id}/file`）。照片 / 头像 / 聊天媒体不受影响，仍可 `<img>` 直连。
 
 ---
 
@@ -33,18 +35,20 @@
 | `AVATAR` | 用户头像 | 全部角色 | 由业务侧持 `url` 关联 |
 | `CHAT` | 订单聊天媒体 | 家属 / 陪诊员（**ADMIN 被拒**） | 由 `ChatService` 校验 `uploader_id`，见 [11-order-chat.md](./11-order-chat.md) |
 | `FEEDBACK` | 产品反馈截图 | 家属 / 陪诊员（V6） | 由业务侧持 `url` 关联，见 [15-product-feedback.md](./15-product-feedback.md)。**类型收窄为 jpg/png/webp**（pdf 被类型闸门拒绝） |
+| `EXAM_REPORT` | 检查报告 / 化验单 | 家属（V7 报告资料库） | 由业务侧持 `fileId` 建归档，见 [18-exam-report.md](./18-exam-report.md)。**类型收窄为 pdf/jpg/png**；`/uploads` 原始 URL 被 `UploadAccessGuardFilter` 禁直连，读取走 `GET /api/exam-report/{id}/file` |
 
-### 为什么 `CHECKIN` 与 `REVIEW` **不放行**
+### 为什么 `CHECKIN` / `REVIEW` / `AFTERCARE_REPORT` **不放行**
 
-`sys_file.biz_type` 列注释定义的取值里，本通用端点**刻意不放行其中 2 个**
-（其余全部放行；`CHAT` 为 M13 追加、`FEEDBACK` 为 V6 追加）：
+`sys_file.biz_type` 列注释定义的取值里，本通用端点**刻意不放行其中 3 个**
+（其余全部放行；`CHAT` 为 M13 追加、`FEEDBACK` 为 V6 追加、`EXAM_REPORT` 为 V7 追加）：
 
 | 未放行的取值 | 原因 |
 |---|---|
 | `CHECKIN`（打卡照片） | 打卡照片有**专属入口** `POST /api/execution/{orderId}/photo`，那里会校验「须为本单陪诊员」，否则返回 `4003`。若通用端点也收 `CHECKIN`，任何人都能往任意订单塞打卡照片，**直接绕过归属校验**。 |
 | `REVIEW`（评价图片） | 一期评价无图片字段，放开等于凭空造出一条无法关联的业务数据。 |
+| `AFTERCARE_REPORT`（诊后报告附件） | 附件归属某一条诊后检查报告，通用端点无从校验「能不能往哪条报告上挂」，只走专属入口 `POST /api/aftercare/report/{id}/attachment`（ADR-0027）。 |
 
-> 结论：**需要归属校验的文件走专属端点；没有归属校验需求的（证件 / 投诉证据 / 头像 / 聊天媒体 / 产品反馈截图）才走本通用端点。**
+> 结论：**需要归属校验的文件走专属端点；没有归属校验需求的（证件 / 投诉证据 / 头像 / 聊天媒体 / 产品反馈截图 / 报告归档原件）才走本通用端点。**
 
 ---
 

@@ -17,6 +17,7 @@ import org.company.nianglin.entity.CompanionProfile;
 import org.company.nianglin.entity.CompanionTrack;
 import org.company.nianglin.entity.Complaint;
 import org.company.nianglin.entity.ElderProfile;
+import org.company.nianglin.entity.ExamReport;
 import org.company.nianglin.entity.FamilyElderFavoriteCompanion;
 import org.company.nianglin.entity.FamilyElderRelation;
 import org.company.nianglin.entity.InternalMessage;
@@ -119,6 +120,9 @@ public final class MybatisLambdaCache {
             // V8 场景包：两表都不继承 BaseEntity（无 create_time / deleted），
             // 但 ScenarioServiceTest 用 LambdaQueryWrapper 查场景与事项，不登记会「单独跑红」
             ServiceScenario.class, ScenarioPrepItem.class,
+            // V7 报告资料库：继承 BaseEntity，但 ExamReportServiceTest 的纯 Mockito
+            // 单测会用 LambdaQueryWrapper 查 fileId / elderId，不登记就会「单独跑红」
+            ExamReport.class,
     };
 
     /** 进程级只做一次，TableInfoHelper 本身就是全局缓存 */

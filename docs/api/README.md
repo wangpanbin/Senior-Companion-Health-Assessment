@@ -30,6 +30,7 @@
 | [15-product-feedback.md](./15-product-feedback.md) | 产品反馈（客户端建议 → 管理端处理） | M2 / M9（V6） |
 | [16-aftercare.md](./16-aftercare.md) | 诊后清单（检查报告 / 医嘱要点 / 复诊时间 + 两档复诊提醒） | ADR-0027 |
 | [17-service-scenario.md](./17-service-scenario.md) | 细分人群场景包（异地就医 / 孕产 / 术后复查的准备与提醒模板） | V8 |
+| [18-exam-report.md](./18-exam-report.md) | 报告资料库（既往检查报告 / 化验单归档与受控出示） | V7 |
 
 > **接口先行约定**：后端先按本文档出接口与 Mock 数据，前端用 Mock 开发，不等后端写完。
 > 接口一旦变更，必须在群内提前通知前端，并同步更新本文档与 Knife4j 注解。
@@ -683,3 +684,4 @@ M4 继续追加**订单状态机与相关方边界**：
 | v0.15.0 | 2026-12-03 | **诊后清单结构化留存**（[ADR-0027](../adr/0027-aftercare-checklist.md)）：新增 [16-aftercare.md](./16-aftercare.md) 与 `/api/aftercare/**` 14 个端点 —— 清单容器（幂等创建 / 备注）+ 三类条目（检查报告 / 医嘱要点 / 复诊）CRUD + 复诊状态标记 + 报告附件专属上传与受控读取；新增 `AftercareFollowupScheduler` 两档复诊提醒（前 1 天 + 当天 08:00–10:00，仅站内信，发家属 + 老人；`07-message.md` v1.8.0 新增业务域 `AFTERCARE` 与两个复诊提醒类型）；健康时间线新增第 5 类 `AFTERCARE`；`from-order` 用药草稿线索扩展为「清单优先、小结兜底」；新开 13xxx 错误码段（13001–13008）；`UploadAccessGuardFilter` 受控读取名单 + `AFTERCARE_REPORT`（**安全必需**，否则附件可直连） | — |
 | v0.14.0 | 2026-12-02 | **老人一键 SOS**（`07-message.md` v1.7.0 / v1.7.1）：新增 `POST /api/message/sos`（仅 `ELDER`，`@AllowElderWrite` 放行）—— 历史上**第一条「老人主动发起写操作」的业务接口**，访问端点不写任何业务数据、只投递通知；新增消息类型 `ELDER_SOS` 与错误码 `7010`（冷却窗口内重复请求）；7xxx 段扩至 7001-7010；权限矩阵站内信行标注该例外；SSE `NEW_MESSAGE` 负载自 v1.7.0 起补 `bizId` / `linkUrl`（纯增量，向后兼容） | — |
 | v0.16.0 | 2026-12-03 | **V8 细分人群场景包**：新增 [17-service-scenario.md](./17-service-scenario.md) 与 `GET /api/scenario`、`GET /api/scenario/{code}`（已登录可读；只返回 `enabled = 1`，编码不存在或停用统一 404）；`POST /api/order` 请求体新增可选 `scenarioCode`（传了必须是已启用场景，否则 `400`），`OrderVO` 三套口径新增 `scenarioCode`；迁移 `V24__service_scenario.sql` 新建 `service_scenario` / `scenario_prep_item` 并给 `companion_order` 加可空列。**场景不影响价格、状态流转与结算，也不返回场景名**（名称由前端从目录解析） | — |
+| v0.17.0 | 2026-12-03 | **V7 报告资料库**：新增 [18-exam-report.md](./18-exam-report.md) 与 `/api/exam-report/**` 5 个端点 —— 建归档（仅 FAMILY，文件须本人以 `EXAM_REPORT` 上传）/ 分页列表 / 详情 / 逻辑删除 / 受控读取原件；迁移 `V25__exam_report.sql` 新建 `exam_report`（**不设任何结论类列**）；`FileBizType` 新增 `EXAM_REPORT`（收窄 pdf/jpg/png，纳入通用白名单与类型闸门），`UploadAccessGuardFilter` 受控读取名单 + `EXAM_REPORT`；`fileUrl` 恒为受控端点而非 `/uploads` 原始路径；陪诊员可见性为**订单驱动**（仅 `ACCEPTED` / `IN_SERVICE`，列表 / 详情 / 读取三入口同口径）；详情响应带 `disclaimer` | — |

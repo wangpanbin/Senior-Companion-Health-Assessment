@@ -69,14 +69,16 @@ public class UploadAccessGuardFilter extends OncePerRequestFilter {
     /**
      * 受控读取的业务类型：命中即拒绝直连，只能走带鉴权的业务端点。
      *
-     * <p>{@code COMPANION_CERT}（资质证件，强 PII）与 {@code AFTERCARE_REPORT}
-     * （诊后检查报告附件，医疗信息，ADR-0027）都在这里。
-     * <b>漏加后者的后果</b>：报告附件的原始 URL 重新变成免登录可直连，
-     * 「ADMIN 不可见」这条决策形同虚设 —— 而这不会有任何报错。</p>
+     * <p>{@code COMPANION_CERT}（资质证件，强 PII）、{@code AFTERCARE_REPORT}
+     * （诊后检查报告附件，医疗信息，ADR-0027）与 {@code EXAM_REPORT}
+     * （报告资料库归档，个人医疗资料）都在这里。
+     * <b>漏加后的后果</b>：报告原件的原始 URL 重新变成免登录可直连，
+     * 「ADMIN 不可见 / 订单结束即失效」这些决策形同虚设 —— 而这不会有任何报错。</p>
      */
     private static final Set<String> GUARDED_BIZ_TYPES = Set.of(
             FileBizType.COMPANION_CERT.name(),
-            FileBizType.AFTERCARE_REPORT.name());
+            FileBizType.AFTERCARE_REPORT.name(),
+            FileBizType.EXAM_REPORT.name());
 
     /** 仅静态资源读取方法需要守卫 */
     private static final Set<String> GUARDED_METHODS = Set.of("GET", "HEAD");

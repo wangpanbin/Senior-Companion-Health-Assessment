@@ -8,15 +8,15 @@ import java.util.stream.Collectors;
 /**
  * 文件上传业务类型（通用上传端点的白名单）。
  *
- * <p>{@code sys_file.biz_type} 列注释定义了 8 个取值：
+ * <p>{@code sys_file.biz_type} 列注释定义了 9 个取值：
  * {@code COMPANION_CERT}(资质证件) / {@code CHECKIN}(打卡照片) /
  * {@code COMPLAINT}(投诉证据) / {@code AVATAR}(头像) / {@code REVIEW}(评价图片) /
  * {@code CHAT}(订单聊天媒体，M13 · ADR-0011) / {@code FEEDBACK}(产品反馈截图，V6) /
- * {@code AFTERCARE_REPORT}(检查报告附件，ADR-0027)。</p>
+ * {@code AFTERCARE_REPORT}(检查报告附件，ADR-0027) / {@code EXAM_REPORT}(报告资料库归档)。</p>
  *
- * <p><b>本通用端点只放行其中 5 个</b>（{@code COMPANION_CERT} / {@code COMPLAINT} /
- * {@code AVATAR} / {@code CHAT} / {@code FEEDBACK}），刻意<b>不放行</b> {@code CHECKIN}、
- * {@code REVIEW} 与 {@code AFTERCARE_REPORT}（白名单真源是
+ * <p><b>本通用端点只放行其中 6 个</b>（{@code COMPANION_CERT} / {@code COMPLAINT} /
+ * {@code AVATAR} / {@code CHAT} / {@code FEEDBACK} / {@code EXAM_REPORT}），刻意<b>不放行</b>
+ * {@code CHECKIN}、{@code REVIEW} 与 {@code AFTERCARE_REPORT}（白名单真源是
  * {@link #isGenericUploadAllowed(FileBizType)}，<b>不是</b> {@code of(...) != null}）：</p>
  * <ul>
  *   <li>{@code CHECKIN}：打卡照片有专属入口
@@ -78,6 +78,23 @@ public enum FileBizType {
      * 漏了这条，「ADMIN 不可见」形同虚设。</p>
      */
     AFTERCARE_REPORT("检查报告附件"),
+    /**
+     * 检查报告 / 化验单（V7 · 报告资料库，见 {@code docs/api/18-exam-report.md}）。
+     *
+     * <p>允许的扩展名收窄为 <b>pdf / jpg / png</b>：报告原件只有这两种形态 ——
+     * 电子版是 pdf，翻拍件是图片。刻意不收 webp / mp4 ——
+     * 报告是「要出示给医生看的原件」，不是聊天媒体，格式越窄越好核对。</p>
+     *
+     * <p>⚠️ <b>本类型承载个人医疗资料，属最敏感的一类</b>：
+     * 与 {@link #COMPANION_CERT} 同级别，必须由 {@code UploadAccessGuardFilter}
+     * 兜住「直接拼 URL 读取」的路径 —— 只靠 {@code ExamReportController} 的
+     * 归属校验是不够的，文件本身的静态路径不经过控制器。
+     * 归档记录的访问权限见接口文档 §3（陪诊员为订单驱动、订单结束即失效）。</p>
+     *
+     * <p>与 {@link #AVATAR} / {@link #FEEDBACK} 的区别：那两类落盘后可
+     * {@code <img>} 直连渲染；本类型不允许直连，读取须走受控通道。</p>
+     */
+    EXAM_REPORT("检查报告"),
     ;
 
     private final String label;
@@ -97,7 +114,7 @@ public enum FileBizType {
      * 三者都有专属入口或尚未开放，走通用端点会绕过归属校验。</p>
      */
     private static final Set<FileBizType> GENERIC_UPLOAD_ALLOWED = EnumSet.of(
-            COMPANION_CERT, COMPLAINT, AVATAR, CHAT, FEEDBACK);
+            COMPANION_CERT, COMPLAINT, AVATAR, CHAT, FEEDBACK, EXAM_REPORT);
 
     /**
      * 按枚举名反查（忽略大小写）；未知取值返回 {@code null}。
