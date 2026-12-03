@@ -20,13 +20,19 @@ import {
  */
 describe('elderHealth 展示口径', () => {
   describe('timelineCategoryTone', () => {
-    it('四类事件都有各自的视觉配置', () => {
+    it('五类事件都有各自的视觉配置（诊后清单为 ADR-0027 · T6 新增的第 5 类）', () => {
       expect(Object.keys(TIMELINE_CATEGORIES)).toEqual([
         'ORDER',
         'CHECKIN',
         'MEDICATION',
-        'MESSAGE'
+        'MESSAGE',
+        'AFTERCARE'
       ])
+    })
+
+    it('诊后清单类目落到 aftercare 色调，不与其它四类撞 key', () => {
+      expect(timelineCategoryTone('AFTERCARE').key).toBe('aftercare')
+      expect(timelineCategoryTone('AFTERCARE').label).toBe('诊后清单')
     })
 
     it('每个分类都有 key / icon / label 三件套，缺一不可', () => {
@@ -78,12 +84,7 @@ describe('elderHealth 展示口径', () => {
     })
 
     it('结论式文案必须被拦下', () => {
-      const conclusions = [
-        '老人今天健康状况较差',
-        '建议服用 2 片',
-        '诊断为高血压',
-        '病情可能恶化'
-      ]
+      const conclusions = ['老人今天健康状况较差', '建议服用 2 片', '诊断为高血压', '病情可能恶化']
       conclusions.forEach((text) => {
         expect(containsJudgment(text), `「${text}」没被拦下`).toBe(true)
       })

@@ -9,6 +9,12 @@
  * - 不写入 localStorage，不输出敏感日志，所有文本写入打印 HTML 前均做实体转义。
  */
 import { CHECKIN_NODE_ORDER, formatDateTime, formatMoney } from '@/utils/format'
+import {
+  AFTERCARE_DISCLAIMER,
+  adviceTypeText,
+  followupPeriodText,
+  followupStatusText
+} from '@/utils/aftercare'
 
 const NODE_LABELS = {
   DEPART: '陪诊员已出发',
@@ -89,6 +95,7 @@ export function computeVoucherDigest(source) {
  * @param {Array}  [params.checkins]  6 节点打卡记录（CheckinVO[]）
  * @param {Array}  [params.statusLogs] 状态流转日志
  * @param {object} [params.review]    订单评价
+ * @param {object} [params.aftercare] 诊后清单（AftercareChecklistVO，可空）
  * @param {Date|string} [params.generatedAt] 凭证生成时间，默认当前本地时间
  */
 export function buildVisitVoucher({
@@ -96,6 +103,7 @@ export function buildVisitVoucher({
   checkins = [],
   statusLogs = [],
   review = null,
+  aftercare = null,
   generatedAt = new Date()
 } = {}) {
   const safeOrder = order || {}
@@ -149,12 +157,32 @@ export function buildVisitVoucher({
     ? `EV-${safeOrder.orderNo}`
     : `EV-ORDER-${safeOrder.id ?? 'DRAFT'}`
 
+  const aftercareSection = buildAftercareSection(aftercare)
+
+  // 摘要种子只在清单有内容时才追加：没有清单的订单必须算出与改造前完全一致的指纹，
+  // 否则家属手里已打印的旧凭证会对不上号。
+  const aftercareSeed = aftercareSection
+    ? [
+        'aftercare',
+        aftercareSection.remark,
+        aftercareSection.reports.length +
+          ':' +
+          aftercareSection.advices.length +
+          ':' +
+          aftercareSection.followups.length,
+        ...aftercareSection.reports.map((r) => r.itemName + '@' + r.examDate),
+        ...aftercareSection.advices.map((a) => a.typeLabel + '@' + a.medicineName),
+        ...aftercareSection.followups.map((f) => f.date + '@' + f.statusLabel)
+      ].join(',')
+    : ''
+
   const digestSeed = [
     safeOrder.orderNo || '',
     safeOrder.status || '',
     safeOrder.visitTime || '',
     safeOrder.serviceSummary || '',
-    ...nodes.map((n) => `${n.node}:${n.checkinTime}:${n.coordsText}:${n.photos.length}`)
+    ...nodes.map((n) => `${n.node}:${n.checkinTime}:${n.coordsText}:${n.photos.length}`),
+    ...(aftercareSeed ? [aftercareSeed] : [])
   ].join('|')
 
   const generatedTimeText =
@@ -205,6 +233,7 @@ export function buildVisitVoucher({
       photoCount: totalPhotoCount
     },
     nodes,
+    aftercare: aftercareSection,
     servicePhotos,
     statusLogs: safeLogs.map((log) => ({
       operateTime: formatDateTime(log.operateTime, '—'),
@@ -225,7 +254,126 @@ export function buildVisitVoucher({
   }
 }
 
-const CN_SECTION_INDEX = ['一', '二', '三', '四', '五', '六']
+/**
+ * 归一诊后清单，供凭证预览与 A4 打印使用（ADR-0027）。
+ *
+ * ## 附件为什么只打个数、不打图
+ *
+ * 检查报告附件走受控端点（`/uploads/**` 对 AFTERCARE_REPORT 一律 403），
+ * 打印件里嵌 blob URL 既会随窗口关闭失效，也会把受控内容复制到一份可随意转发的
+ * PDF 上 —— 那等于绕开「ADMIN 不可见」。所以这里只留个数，并注明要在订单详情内查看。
+ *
+ * ## 全空返回 null
+ *
+ * 清单存在但三类条目与备注全空时不渲染任何段落：给打印件加一个空标题只会让人误以为漏印。
+ *
+ * @param {object|null} raw AftercareChecklistVO
+ * @returns {object|null}
+ */
+export function buildAftercareSection(raw) {
+  if (!raw) return null
+  const reports = Array.isArray(raw.reports) ? raw.reports : []
+  const advices = Array.isArray(raw.advices) ? raw.advices : []
+  const followups = Array.isArray(raw.followups) ? raw.followups : []
+  const remark = String(raw.remark || '').trim()
+  if (!remark && !reports.length && !advices.length && !followups.length) return null
+
+  const place = (row) => [row?.hospital, row?.department].filter(Boolean).join(' · ')
+
+  return {
+    remark,
+    reports: reports.map((r) => ({
+      itemName: String(r?.itemName || '').trim(),
+      examDate: r?.examDate || '',
+      place: place(r),
+      resultText: String(r?.resultText || '').trim(),
+      referenceRange: String(r?.referenceRange || '').trim(),
+      attachmentCount: Array.isArray(r?.attachments) ? r.attachments.length : 0
+    })),
+    advices: advices.map((a) => ({
+      typeLabel: adviceTypeText(a?.adviceType, a?.adviceTypeLabel),
+      medicineName: String(a?.medicineName || '').trim(),
+      doseText: [a?.frequency, a?.timePoints].filter(Boolean).join(' · '),
+      content: String(a?.content || '').trim()
+    })),
+    followups: followups.map((f) => ({
+      date: f?.followupDate || '',
+      periodLabel: followupPeriodText(f?.period, f?.periodLabel),
+      place: place(f),
+      statusLabel: followupStatusText(f?.status, f?.statusLabel),
+      remark: String(f?.remark || '').trim()
+    })),
+    disclaimer: AFTERCARE_DISCLAIMER + '。'
+  }
+}
+
+/** 诊后清单的打印片段：三张表各按需出现 */
+function aftercarePrintHtml(ac) {
+  const cell = (value) => escapeHtml(value || '—')
+
+  const reportRows = ac.reports.length
+    ? `<h3>检查报告（${ac.reports.length} 项）</h3>
+      <table class="log-table">
+        <thead><tr><th>项目</th><th>日期</th><th>医院 / 科室</th><th>结果摘要</th><th>参考范围</th><th>附件</th></tr></thead>
+        <tbody>${ac.reports
+          .map(
+            (r) => `<tr>
+              <td>${cell(r.itemName)}</td>
+              <td>${cell(r.examDate)}</td>
+              <td>${cell(r.place)}</td>
+              <td>${cell(r.resultText)}</td>
+              <td>${cell(r.referenceRange)}</td>
+              <td>${r.attachmentCount ? r.attachmentCount + ' 个' : '—'}</td>
+            </tr>`
+          )
+          .join('')}</tbody>
+      </table>`
+    : ''
+
+  const adviceRows = ac.advices.length
+    ? `<h3>医嘱要点（${ac.advices.length} 条）</h3>
+      <table class="log-table">
+        <thead><tr><th>类型</th><th>药品名</th><th>频次 / 时间点</th><th>要点正文</th></tr></thead>
+        <tbody>${ac.advices
+          .map(
+            (a) => `<tr>
+              <td>${cell(a.typeLabel)}</td>
+              <td>${cell(a.medicineName)}</td>
+              <td>${cell(a.doseText)}</td>
+              <td>${cell(a.content)}</td>
+            </tr>`
+          )
+          .join('')}</tbody>
+      </table>`
+    : ''
+
+  const followupRows = ac.followups.length
+    ? `<h3>复诊（${ac.followups.length} 次）</h3>
+      <table class="log-table">
+        <thead><tr><th>日期</th><th>时段</th><th>医院 / 科室</th><th>状态</th><th>备注</th></tr></thead>
+        <tbody>${ac.followups
+          .map(
+            (f) => `<tr>
+              <td>${cell(f.date)}</td>
+              <td>${cell(f.periodLabel)}</td>
+              <td>${cell(f.place)}</td>
+              <td>${cell(f.statusLabel)}</td>
+              <td>${cell(f.remark)}</td>
+            </tr>`
+          )
+          .join('')}</tbody>
+      </table>`
+    : ''
+
+  const remarkHtml = ac.remark
+    ? `<h3>整体备注</h3><div class="summary-box">${escapeHtml(ac.remark)}</div>`
+    : ''
+
+  return remarkHtml + reportRows + adviceRows + followupRows
+}
+
+// 打印件的章节序号：前三章固定（一 / 二 / 三），其后按需递增，故多留几档
+const CN_SECTION_INDEX = ['一', '二', '三', '四', '五', '六', '七', '八']
 
 /** 生成独立的 A4 打印 HTML 文档 */
 export function buildVoucherPrintHtml(voucher) {
@@ -237,15 +385,14 @@ export function buildVoucherPrintHtml(voucher) {
 
   const nodeRowsHtml = voucher.nodes
     .map((n) => {
-      const badgeClass = !n.done
-        ? 'badge--muted'
-        : n.isAbnormal
-          ? 'badge--warn'
-          : 'badge--ok'
+      const badgeClass = !n.done ? 'badge--muted' : n.isAbnormal ? 'badge--warn' : 'badge--ok'
       const badgeText = !n.done ? '未打卡' : n.isAbnormal ? '异常打卡' : '已留痕'
       const photosHtml = n.photos.length
         ? `<div class="photo-row">${n.photos
-            .map((src, i) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(n.label)}照片${i + 1}" />`)
+            .map(
+              (src, i) =>
+                `<img src="${escapeHtml(src)}" alt="${escapeHtml(n.label)}照片${i + 1}" />`
+            )
             .join('')}</div>`
         : ''
       const metaParts = []
@@ -277,6 +424,14 @@ export function buildVoucherPrintHtml(voucher) {
     secIdx += 1
     return `${label}、${title}`
   }
+
+  const aftercareHtml = voucher.aftercare
+    ? `<div class="section">
+        <h2>${nextSecTitle('诊后清单（家属 / 陪诊员转述）')}</h2>
+        ${aftercarePrintHtml(voucher.aftercare)}
+        <div class="note">${escapeHtml(voucher.aftercare.disclaimer)}</div>
+      </div>`
+    : ''
 
   const servicePhotosHtml = voucher.servicePhotos.length
     ? `<div class="section">
@@ -454,6 +609,16 @@ export function buildVoucherPrintHtml(voucher) {
       border: 1px solid #d1d5db;
       border-radius: 4px;
     }
+    h3 {
+      font-size: 12px;
+      color: #334155;
+      margin: 8px 0 4px;
+    }
+    .note {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #8a5a00;
+    }
     .summary-box {
       border: 1px solid #cbd5e1;
       border-radius: 6px;
@@ -532,9 +697,7 @@ export function buildVoucherPrintHtml(voucher) {
           </tr>
           ${extraTimeRow}
           ${
-            o.remark
-              ? `<tr><th>家属备注</th><td colspan="3">${escapeHtml(o.remark)}</td></tr>`
-              : ''
+            o.remark ? `<tr><th>家属备注</th><td colspan="3">${escapeHtml(o.remark)}</td></tr>` : ''
           }
           ${
             o.cancelReason
@@ -559,6 +722,7 @@ export function buildVoucherPrintHtml(voucher) {
       }</div>
     </div>
 
+    ${aftercareHtml}
     ${servicePhotosHtml}
     ${reviewHtml}
     ${logsHtml}

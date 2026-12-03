@@ -13,7 +13,9 @@ export const TIMELINE_CATEGORIES = {
   ORDER: { key: 'order', icon: 'Tickets', label: '订单' },
   CHECKIN: { key: 'checkin', icon: 'Location', label: '陪诊打卡' },
   MEDICATION: { key: 'medication', icon: 'FirstAidKit', label: '用药' },
-  MESSAGE: { key: 'message', icon: 'Bell', label: '消息提醒' }
+  MESSAGE: { key: 'message', icon: 'Bell', label: '消息提醒' },
+  // 诊后清单（ADR-0027 · T6）：一条清单一条事件，只陈述计数与复诊状态
+  AFTERCARE: { key: 'aftercare', icon: 'Document', label: '诊后清单' }
 }
 
 const DEFAULT_CATEGORY = { key: 'default', icon: 'Document', label: '其他' }

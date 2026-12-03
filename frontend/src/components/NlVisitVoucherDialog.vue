@@ -29,6 +29,11 @@ const props = defineProps({
   review: {
     type: Object,
     default: null
+  },
+  /** 诊后清单（AftercareChecklistVO）；未创建传 null */
+  aftercare: {
+    type: Object,
+    default: null
   }
 })
 
@@ -56,11 +61,13 @@ const voucher = computed(() =>
     checkins: props.checkins,
     statusLogs: props.statusLogs,
     review: props.review,
+    aftercare: props.aftercare,
     generatedAt: generatedAt.value
   })
 )
 
-const CN_INDEX = ['一', '二', '三', '四', '五', '六']
+// 与 utils/visitVoucher.js 的 CN_SECTION_INDEX 同口径：前三个序号固定，其后按需递增
+const CN_INDEX = ['一', '二', '三', '四', '五', '六', '七', '八']
 
 const sectionNumbers = computed(() => {
   let idx = 3
@@ -70,6 +77,7 @@ const sectionNumbers = computed(() => {
     return label
   }
   return {
+    aftercare: voucher.value.aftercare ? next() : '',
     photos: voucher.value.servicePhotos.length ? next() : '',
     review: voucher.value.review ? next() : '',
     logs: voucher.value.statusLogs.length ? next() : ''
@@ -108,7 +116,16 @@ function handlePrint() {
       <header class="voucher__head">
         <div class="voucher__brand">
           <span class="voucher__shield" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z" />
               <path d="M9 12l2 2 4-4" />
             </svg>
@@ -184,7 +201,7 @@ function handlePrint() {
             <dt>就诊医院</dt>
             <dd>
               {{ voucher.order.hospital }}
-              <template v-if="voucher.order.department"> · {{ voucher.order.department }}</template>
+              <template v-if="voucher.order.department">· {{ voucher.order.department }}</template>
             </dd>
           </div>
           <div class="voucher__field">
@@ -242,13 +259,7 @@ function handlePrint() {
               <span class="voucher__node-title">{{ node.index }}. {{ node.label }}</span>
               <span
                 class="voucher__badge"
-                :class="
-                  !node.done
-                    ? 'is-muted'
-                    : node.isAbnormal
-                      ? 'is-warn'
-                      : 'is-ok'
-                "
+                :class="!node.done ? 'is-muted' : node.isAbnormal ? 'is-warn' : 'is-ok'"
               >
                 {{ !node.done ? '未打卡' : node.isAbnormal ? '异常打卡' : '已留痕' }}
               </span>
@@ -257,8 +268,12 @@ function handlePrint() {
               <div class="voucher__node-meta">
                 <span v-if="node.checkinTime" class="is-num">时间：{{ node.checkinTime }}</span>
                 <span v-if="node.address">地点：{{ node.address }}</span>
-                <span v-if="node.coordsText" class="is-num">坐标(WGS84)：{{ node.coordsText }}</span>
-                <span v-if="node.distance != null" class="is-num">距目标点：{{ node.distance }} 米</span>
+                <span v-if="node.coordsText" class="is-num">
+                  坐标(WGS84)：{{ node.coordsText }}
+                </span>
+                <span v-if="node.distance != null" class="is-num">
+                  距目标点：{{ node.distance }} 米
+                </span>
                 <span v-if="node.operatorName">记录人：{{ node.operatorName }}</span>
               </div>
               <div v-if="node.photos.length" class="voucher__photos">
@@ -283,17 +298,81 @@ function handlePrint() {
       <section class="voucher__section">
         <h4 class="voucher__sec-title">三、医嘱转述与服务小结</h4>
         <div class="voucher__summary">
-          {{
-            voucher.order.serviceSummary ||
-            '暂无服务小结记录（服务完成后由陪诊员补充提交）。'
-          }}
+          {{ voucher.order.serviceSummary || '暂无服务小结记录（服务完成后由陪诊员补充提交）。' }}
         </div>
+      </section>
+
+      <!-- 诊后清单（ADR-0027）：附件只给个数，查看走订单详情里的受控端点 -->
+      <section v-if="voucher.aftercare" class="voucher__section">
+        <h4 class="voucher__sec-title">
+          {{ sectionNumbers.aftercare }}、诊后清单（家属 / 陪诊员转述）
+        </h4>
+
+        <div v-if="voucher.aftercare.remark" class="voucher__summary">
+          {{ voucher.aftercare.remark }}
+        </div>
+
+        <div v-if="voucher.aftercare.reports.length" class="voucher__ac">
+          <span class="voucher__ac-title">
+            检查报告（{{ voucher.aftercare.reports.length }} 项）
+          </span>
+          <ul class="voucher__ac-list">
+            <li v-for="(r, i) in voucher.aftercare.reports" :key="`ac-report-${i}`">
+              <div class="voucher__ac-head">
+                <strong>{{ r.itemName || '—' }}</strong>
+                <span v-if="r.examDate" class="is-num">{{ r.examDate }}</span>
+                <span v-if="r.place">{{ r.place }}</span>
+              </div>
+              <p v-if="r.resultText" class="voucher__ac-text">{{ r.resultText }}</p>
+              <p v-if="r.referenceRange" class="voucher__ac-meta">
+                参考范围：{{ r.referenceRange }}
+              </p>
+              <p v-if="r.attachmentCount" class="voucher__ac-meta">
+                附件 {{ r.attachmentCount }} 个（需在订单详情内查看）
+              </p>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="voucher.aftercare.advices.length" class="voucher__ac">
+          <span class="voucher__ac-title">
+            医嘱要点（{{ voucher.aftercare.advices.length }} 条）
+          </span>
+          <ul class="voucher__ac-list">
+            <li v-for="(a, i) in voucher.aftercare.advices" :key="`ac-advice-${i}`">
+              <div class="voucher__ac-head">
+                <span class="voucher__badge is-muted">{{ a.typeLabel }}</span>
+                <strong v-if="a.medicineName">{{ a.medicineName }}</strong>
+                <span v-if="a.doseText">{{ a.doseText }}</span>
+              </div>
+              <p class="voucher__ac-text">{{ a.content }}</p>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="voucher.aftercare.followups.length" class="voucher__ac">
+          <span class="voucher__ac-title">复诊（{{ voucher.aftercare.followups.length }} 次）</span>
+          <ul class="voucher__ac-list">
+            <li v-for="(f, i) in voucher.aftercare.followups" :key="`ac-followup-${i}`">
+              <div class="voucher__ac-head">
+                <strong class="is-num">{{ f.date || '—' }}</strong>
+                <span v-if="f.periodLabel">{{ f.periodLabel }}</span>
+                <span v-if="f.place">{{ f.place }}</span>
+                <span class="voucher__badge is-muted">{{ f.statusLabel }}</span>
+              </div>
+              <p v-if="f.remark" class="voucher__ac-text">{{ f.remark }}</p>
+            </li>
+          </ul>
+        </div>
+
+        <p class="voucher__ac-note">{{ voucher.aftercare.disclaimer }}</p>
       </section>
 
       <!-- 服务现场与取药凭证照片 -->
       <section v-if="voucher.servicePhotos.length" class="voucher__section">
         <h4 class="voucher__sec-title">
-          {{ sectionNumbers.photos }}、服务现场与取药凭证照片（{{ voucher.servicePhotos.length }} 张）
+          {{ sectionNumbers.photos }}、服务现场与取药凭证照片（{{ voucher.servicePhotos.length }}
+          张）
         </h4>
         <div class="voucher__photos">
           <el-image
@@ -334,7 +413,7 @@ function handlePrint() {
             <span class="voucher__log-time is-num">{{ log.operateTime }}</span>
             <span class="voucher__log-main">
               <strong>{{ log.statusLabel }}</strong>
-              <template v-if="log.operatorName"> · {{ log.operatorName }}</template>
+              <template v-if="log.operatorName">· {{ log.operatorName }}</template>
             </span>
             <span v-if="log.remark" class="voucher__log-remark">{{ log.remark }}</span>
           </li>
@@ -352,9 +431,20 @@ function handlePrint() {
         <el-button @click="visible = false">关闭</el-button>
         <el-button type="primary" :loading="printing" @click="handlePrint">
           <span class="voucher__btn-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M6 9V3h12v6" />
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path
+                d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+              />
               <rect x="6" y="14" width="12" height="7" />
             </svg>
           </span>
@@ -611,6 +701,64 @@ function handlePrint() {
     border-radius: var(--nl-radius-sm);
     border: 1px solid var(--nl-border);
     overflow: hidden;
+  }
+
+  &__ac {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-space-1);
+  }
+
+  &__ac-title {
+    font-size: var(--nl-font-caption);
+    font-weight: 600;
+    color: var(--nl-text-2);
+  }
+
+  &__ac-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+      padding: var(--nl-space-2) var(--nl-space-3);
+      background: var(--nl-bg-sunken);
+      border: 1px solid var(--nl-border);
+      border-radius: var(--nl-radius-sm);
+    }
+  }
+
+  &__ac-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--nl-space-2);
+    font-size: var(--nl-font-body);
+    color: var(--nl-text-1);
+  }
+
+  &__ac-text {
+    margin: 2px 0 0;
+    font-size: var(--nl-font-body);
+    line-height: var(--nl-lh-body);
+    color: var(--nl-text-1);
+    white-space: pre-wrap;
+  }
+
+  &__ac-meta {
+    margin: 2px 0 0;
+    font-size: var(--nl-font-caption);
+    color: var(--nl-text-2);
+  }
+
+  &__ac-note {
+    margin: 0;
+    font-size: var(--nl-font-caption);
+    line-height: var(--nl-lh-caption);
+    color: var(--nl-state-warn);
   }
 
   &__summary {

@@ -36,16 +36,59 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { NlPageShell, NlCard, NlStatusChip, NlTimeline, NlReceiptCard, NlAvatar, NlNoticeBar, NlSkeleton, NlEmpty, NlMapPanel, NlVisitVoucherDialog } from '@/components'
+import {
+  NlPageShell,
+  NlCard,
+  NlStatusChip,
+  NlTimeline,
+  NlReceiptCard,
+  NlAvatar,
+  NlNoticeBar,
+  NlSkeleton,
+  NlEmpty,
+  NlMapPanel,
+  NlVisitVoucherDialog
+} from '@/components'
+import { NlAftercarePanel, NlAftercareEditor } from '@/components'
 import OrderFeeItems from '@/components/OrderFeeItems.vue'
 import {
-  getOrder, getOrderTimeline, getOrderFulfillment, cancelOrder, urgeOrder, recommendCompanions
+  getOrder,
+  getOrderTimeline,
+  getOrderFulfillment,
+  cancelOrder,
+  urgeOrder,
+  recommendCompanions
 } from '@/api/order'
 import { listCheckins, getTrack, getLocation, connectProgressSocket } from '@/api/execution'
 import { listFavoriteCompanions, addFavoriteCompanion, removeFavoriteCompanion } from '@/api/user'
 import { getReviewByOrder } from '@/api/review'
 import { buildDraftFromOrder } from '@/api/medication'
 import { listExamPrep } from '@/api/examPrep'
+import {
+  getAftercare,
+  createAftercare,
+  updateAftercareRemark,
+  createReport,
+  updateReport,
+  deleteReport,
+  uploadReportAttachment,
+  fetchReportAttachmentUrl,
+  createAdvice,
+  updateAdvice,
+  deleteAdvice,
+  createFollowup,
+  updateFollowup,
+  deleteFollowup,
+  updateFollowupStatus
+} from '@/api/aftercare'
+import {
+  ATTACHMENT_ACCEPT,
+  medicationHintsFromChecklist,
+  normalizeChecklist,
+  parseFirstTimePoint,
+  parseFrequencyCount,
+  validateAttachmentFile
+} from '@/utils/aftercare'
 import { getUserInfo } from '@/utils/auth'
 import { saveMedicationDraft } from '@/utils/medicationDraft'
 import { formatDateTime, CHECKIN_NODE_ORDER } from '@/utils/format'
@@ -56,7 +99,7 @@ import {
   waitMinutesText,
   canUrgeOrder
 } from '@/utils/fulfillment'
-import { promptThen } from '@/utils/confirm'
+import { promptThen, confirmThen } from '@/utils/confirm'
 import { useOrderGuard } from '@/composables/useOrderGuard'
 
 const route = useRoute()
@@ -319,7 +362,7 @@ function openVoucher() {
 
 async function openExamPrep() {
   examPrepVisible.value = true
-  if (examPrepItems.value.length) return   // 已拉过就不重复请求
+  if (examPrepItems.value.length) return // 已拉过就不重复请求
   await loadExamPrep()
 }
 
@@ -333,6 +376,213 @@ async function loadExamPrep() {
     examPrepError.value = true
   } finally {
     examPrepLoading.value = false
+  }
+}
+
+/* ================================================================== */
+/* 诊后清单（ADR-0027 · docs/api/16-aftercare.md）                     */
+/* ================================================================== */
+
+/**
+ * 清单单独拉、失败只降级这一块：它是「诊后」的补充信息，
+ * 不该让订单主体因为一次 403 / 网络抖动整页白屏。
+ *
+ * ⚠️ 三态必须分清：
+ *   · aftercare === null 且未报错 → 这一单还没建清单（正常状态，给「开始记录」入口）
+ *   · aftercareError              → 加载失败，给重试
+ *   · 清单存在但三类条目全空        → 面板自己给「未记录」
+ */
+const aftercare = ref(null)
+const aftercareLoading = ref(false)
+const aftercareError = ref(false)
+/** 所有诊后写操作共用一把锁：连点「保存 / 删除 / 标记」只发一次请求 */
+const aftercareSaving = ref(false)
+
+const editorVisible = ref(false)
+const editorMode = ref('report')
+const editorInitial = ref(null)
+
+/** 附件上传：隐藏 input 触发文件选择，target 记下是哪条报告 */
+const uploadInput = ref(null)
+const uploadTarget = ref(null)
+
+async function loadAftercare() {
+  const target = orderId.value
+  if (!target) return
+  aftercareLoading.value = true
+  aftercareError.value = false
+  try {
+    const data = await getAftercare(target)
+    if (String(target) !== String(orderId.value)) return
+    aftercare.value = normalizeChecklist(data)
+  } catch {
+    if (String(target) !== String(orderId.value)) return
+    aftercare.value = null
+    aftercareError.value = true
+  } finally {
+    if (String(target) === String(orderId.value)) aftercareLoading.value = false
+  }
+}
+
+/**
+ * 能否写：一律以后端下发的 editable 为准（订单状态门禁 + 角色）。
+ * 前端自己再判一遍状态，就会和后端 13002 的口径分叉。
+ */
+const aftercareEditable = computed(() => aftercare.value?.editable === true)
+
+function openEditor(mode, item = null) {
+  if (!isDisplayedOrderCurrent()) {
+    ElMessage.warning('页面已切换到其它订单，请刷新后重试')
+    return
+  }
+  editorMode.value = mode
+  // 浅拷贝：编辑器里改的是副本，不能污染列表里的对象
+  editorInitial.value = item ? { ...item } : null
+  editorVisible.value = true
+}
+
+async function createChecklist() {
+  if (aftercareSaving.value) return
+  aftercareSaving.value = true
+  try {
+    await createAftercare(orderId.value)
+    ElMessage.success('已创建诊后清单')
+    await loadAftercare()
+  } catch {
+    // 13002（订单状态不允许）/ 13004 由拦截器统一提示
+  } finally {
+    aftercareSaving.value = false
+  }
+}
+
+async function handleEditorSubmit(payload) {
+  if (aftercareSaving.value) return
+  aftercareSaving.value = true
+  try {
+    const editingId = editorInitial.value?.id
+    if (editorMode.value === 'report') {
+      if (editingId) await updateReport(editingId, payload)
+      else await createReport(orderId.value, payload)
+    } else if (editorMode.value === 'advice') {
+      if (editingId) await updateAdvice(editingId, payload)
+      else await createAdvice(orderId.value, payload)
+    } else if (editorMode.value === 'followup') {
+      if (editingId) await updateFollowup(editingId, payload)
+      else await createFollowup(orderId.value, payload)
+    } else {
+      await updateAftercareRemark(orderId.value, { remark: payload.remark })
+    }
+    editorVisible.value = false
+    ElMessage.success('已保存')
+    await loadAftercare()
+  } catch {
+    // 后端 message 已由拦截器统一弹出；弹窗保持打开让家属改
+  } finally {
+    aftercareSaving.value = false
+  }
+}
+
+const ENTRY_LABEL = { report: '检查报告', advice: '医嘱要点', followup: '复诊' }
+
+async function removeEntry(kind, item) {
+  if (!isDisplayedOrderCurrent()) {
+    ElMessage.warning('页面已切换到其它订单，请刷新后重试')
+    return
+  }
+  const ok = await confirmThen(() =>
+    ElMessageBox.confirm('删除后无法恢复，确认删除这条' + ENTRY_LABEL[kind] + '？', '删除确认', {
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+  )
+  if (!ok) return
+  if (aftercareSaving.value) return
+  aftercareSaving.value = true
+  try {
+    if (kind === 'report') await deleteReport(item.id)
+    else if (kind === 'advice') await deleteAdvice(item.id)
+    else await deleteFollowup(item.id)
+    ElMessage.success('已删除')
+    await loadAftercare()
+  } catch {
+    // 13003 / 13004 由拦截器提示
+  } finally {
+    aftercareSaving.value = false
+  }
+}
+
+async function markFollowup(item, status) {
+  if (!isDisplayedOrderCurrent()) {
+    ElMessage.warning('页面已切换到其它订单，请刷新后重试')
+    return
+  }
+  const done = status === 'DONE'
+  // DONE / CANCELLED 都是终态，改不回来 —— 必须二次确认
+  const ok = await confirmThen(() =>
+    ElMessageBox.confirm(
+      done
+        ? '标记后这条复诊不再提醒，且不能改回待复诊，确认？'
+        : '取消后这条复诊不再提醒，且不能恢复，确认？',
+      done ? '标记为已复诊' : '取消复诊',
+      { confirmButtonText: '确认', cancelButtonText: '再想想', type: 'warning' }
+    )
+  )
+  if (!ok) return
+  if (aftercareSaving.value) return
+  aftercareSaving.value = true
+  try {
+    await updateFollowupStatus(item.id, { status })
+    ElMessage.success(done ? '已标记为已复诊' : '已取消这次复诊')
+    await loadAftercare()
+  } catch {
+    // 13006（终态不可改）由拦截器提示
+  } finally {
+    aftercareSaving.value = false
+  }
+}
+
+function pickAttachment(report) {
+  uploadTarget.value = report
+  uploadInput.value?.click()
+}
+
+async function onAttachmentPicked(event) {
+  const file = event.target.files?.[0]
+  // 清空 value：同一个文件连选两次也要能再次触发 change
+  event.target.value = ''
+  const report = uploadTarget.value
+  uploadTarget.value = null
+  if (!file || !report) return
+  const err = validateAttachmentFile(file, report.attachments?.length || 0)
+  if (err) {
+    ElMessage.warning(err)
+    return
+  }
+  if (aftercareSaving.value) return
+  aftercareSaving.value = true
+  try {
+    await uploadReportAttachment(report.id, file)
+    ElMessage.success('附件已上传')
+    await loadAftercare()
+  } catch {
+    // 13007（数量或格式超限）由拦截器提示
+  } finally {
+    aftercareSaving.value = false
+  }
+}
+
+async function openAttachment(report, attachment) {
+  try {
+    const url = await fetchReportAttachmentUrl(report.id, attachment.fileId)
+    const win = window.open(url, '_blank', 'noopener')
+    if (!win) {
+      ElMessage.warning('浏览器拦截了新窗口，请允许弹窗后重试')
+    }
+    // blob URL 交给新标签页后不能立刻回收，否则新窗口读到空白
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch {
+    // 13003 / 13004 / 13007 由拦截器提示
   }
 }
 
@@ -367,6 +617,10 @@ async function loadAll() {
   } finally {
     if (String(target) === String(orderId.value)) loading.value = false
   }
+  // 诊后清单（ADR-0027）：**刻意不 await** —— 它是诊后的补充信息，
+  // 排在候选推荐之前会把「待接单」页的匹配结果往后拖一整轮请求；
+  // 失败也只降级清单这一块（与 loadLiveLocation 同一处理）。
+  loadAftercare()
   // 候选推荐依赖详情里的订单状态（只有「待接单」才需要），
   // 故放在详情之后单独拉；它失败只降级候选区，不牵连页面其余部分。
   await loadCandidates()
@@ -521,8 +775,8 @@ function nodeLabel(node) {
 }
 
 /** 是否有进行中的服务（决定要不要开实时推送） */
-const isLive = computed(() =>
-  order.value && (order.value.status === 'ACCEPTED' || order.value.status === 'IN_SERVICE')
+const isLive = computed(
+  () => order.value && (order.value.status === 'ACCEPTED' || order.value.status === 'IN_SERVICE')
 )
 
 /** 是否处于「待接单」（决定候选推荐区是否渲染） */
@@ -530,19 +784,32 @@ const isPending = computed(() => order.value?.status === 'PENDING')
 
 const canCancel = computed(() => isPending.value)
 const canReview = computed(() => order.value?.status === 'COMPLETED')
-const canComplaint = computed(() =>
-  order.value && ['COMPLETED', 'REVIEWED'].includes(order.value.status)
+const canComplaint = computed(
+  () => order.value && ['COMPLETED', 'REVIEWED'].includes(order.value.status)
 )
 
 /**
- * V4 · P1-2：只有「下单家属本人 + 订单 COMPLETED/REVIEWED + 服务小结非空」才出现「转入用药计划」。
- * 后端还会再校验一遍（非本人 3004、状态/小结 409），前端隐藏只是减少无效点击。
+ * 清单里的用药要点（ADR-0027 · T6）：后端 loadChecklistHints 的同口径前端版，
+ * 用于预填草稿弹窗。
  */
-const canBuildMedicationDraft = computed(() =>
-  ['COMPLETED', 'REVIEWED'].includes(order.value?.status) &&
-  !!String(order.value?.serviceSummary || '').trim() &&
-  currentUser?.role === 'FAMILY' &&
-  String(currentUser?.id) === String(order.value?.familyId)
+const checklistMedicationHints = computed(() => medicationHintsFromChecklist(aftercare.value))
+
+/**
+ * V4 · P1-2：只有「下单家属本人 + 订单 COMPLETED/REVIEWED」才出现「转入用药计划」。
+ *
+ * 可用线索是「服务小结」**或**「诊后清单里的用药要点」—— 后端 summaryMissing 已放宽为
+ * 「两者都空才 true」（MedicationServiceImpl#buildDraftFromOrder），前端门禁必须同口径，
+ * 否则小结为空但清单有药名的订单会被前端藏起入口、家属根本点不到。
+ *
+ * 后端还会再校验一遍（非本人 3004、状态 409），前端隐藏只是减少无效点击。
+ */
+const canBuildMedicationDraft = computed(
+  () =>
+    ['COMPLETED', 'REVIEWED'].includes(order.value?.status) &&
+    (!!String(order.value?.serviceSummary || '').trim() ||
+      checklistMedicationHints.value.length > 0) &&
+    currentUser?.role === 'FAMILY' &&
+    String(currentUser?.id) === String(order.value?.familyId)
 )
 
 /* ==================== 实时推送 ==================== */
@@ -663,7 +930,15 @@ function openDraftDialog() {
     ElMessage.warning('页面已切换到其它订单，请刷新后重试')
     return
   }
-  draftRows.value = [{ drugName: '', frequency: 1, timePoint: '08:00' }]
+  // 按诊后清单里的用药要点预填；频次 / 时间点认不出就回落到默认值，由家属自己改
+  const hints = checklistMedicationHints.value
+  draftRows.value = hints.length
+    ? hints.map((h) => ({
+        drugName: h.drugName,
+        frequency: parseFrequencyCount(h.frequency) ?? 1,
+        timePoint: parseFirstTimePoint(h.timePoints) ?? '08:00'
+      }))
+    : [{ drugName: '', frequency: 1, timePoint: '08:00' }]
   draftDialog.value = true
 }
 
@@ -711,6 +986,8 @@ async function submitDraft() {
       orderId: data?.orderId ?? Number(orderId.value),
       elderId: order.value.elderId,
       items: data?.items || [],
+      // 后端从清单挑出的用药要点线索：用药计划页当参考展示（不含正文，故不含剂量）
+      hints: data?.hints || [],
       ttlMinutes: data?.draftTtlMinutes
     })
     draftDialog.value = false
@@ -738,6 +1015,8 @@ async function loadAndConnect() {
   // 此时既不重拉也不重连（V4V5 联调 DEF-1）
   if (!orderId.value) return
   voucherVisible.value = false
+  editorVisible.value = false
+  aftercare.value = null
   closeSocket()
   // 换订单时重新点亮骨架：旧订单的内容不能继续挂在新的 URL 下
   loading.value = true
@@ -773,15 +1052,30 @@ onBeforeUnmount(() => {
     <template v-else>
       <NlNoticeBar :tone="liveConnected ? 'primary' : 'warning'">
         <template v-if="liveConnected">进度实时推送中 · 陪诊员每完成一个节点会即时通知</template>
-        <template v-else-if="isLive">实时推送未连接 · 进度更新可能有延迟，请稍后重新进入页面查看</template>
+        <template v-else-if="isLive">
+          实时推送未连接 · 进度更新可能有延迟，请稍后重新进入页面查看
+        </template>
         <template v-else>本服务为线下结算，平台不代收费用</template>
       </NlNoticeBar>
 
       <!-- 履约状态条：图标 + 文案 + 左侧色条。不用纯红 alarming 底色（老人模式下情绪负担过重） -->
-      <div v-if="fulfillment.visible" class="fulfillment" :class="`is-${fulfillment.toneKey}`" role="status">
+      <div
+        v-if="fulfillment.visible"
+        class="fulfillment"
+        :class="`is-${fulfillment.toneKey}`"
+        role="status"
+      >
         <span class="fulfillment__bar" aria-hidden="true" />
         <span class="fulfillment__icon" aria-hidden="true">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <svg
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
             <circle cx="10" cy="10" r="7.5" />
             <template v-if="fulfillment.toneRank >= 1">
               <path d="M10 5.6v4.8" />
@@ -791,7 +1085,9 @@ onBeforeUnmount(() => {
         </span>
         <div class="fulfillment__body">
           <div class="fulfillment__label">{{ order.fulfillmentRiskLabel }}</div>
-          <div v-if="fulfillment.waitText" class="fulfillment__wait">{{ fulfillment.waitText }}</div>
+          <div v-if="fulfillment.waitText" class="fulfillment__wait">
+            {{ fulfillment.waitText }}
+          </div>
         </div>
         <el-button
           v-if="fulfillment.canUrge"
@@ -811,19 +1107,29 @@ onBeforeUnmount(() => {
       <NlCard v-if="hasFulfillmentRecord" title="履约记录" plain>
         <div class="fulfil__summary">
           <span v-if="fulfillmentDetail?.waitMinutes != null" class="nl-caption">
-            当前等待 <b class="is-num">{{ fulfillmentDetail.waitMinutes }}</b> 分钟
+            当前等待
+            <b class="is-num">{{ fulfillmentDetail.waitMinutes }}</b>
+            分钟
           </span>
           <span v-if="fulfillmentDetail?.urgeCount != null" class="nl-caption">
-            累计催单 <b class="is-num">{{ fulfillmentDetail.urgeCount }}</b> 次
+            累计催单
+            <b class="is-num">{{ fulfillmentDetail.urgeCount }}</b>
+            次
           </span>
         </div>
         <ol v-if="fulfillmentDetail?.events?.length" class="fulfil__events">
-          <li v-for="(e, i) in fulfillmentDetail.events" :key="`${e.operateTime}-${i}`" class="fulfil__event">
+          <li
+            v-for="(e, i) in fulfillmentDetail.events"
+            :key="`${e.operateTime}-${i}`"
+            class="fulfil__event"
+          >
             <span class="fulfil__dot" aria-hidden="true" />
             <div class="fulfil__body">
               <div class="fulfil__label">
                 {{ e.eventLabel || e.eventType }}
-                <span v-if="e.toRiskLabel" class="nl-caption nl-text-muted">→ {{ e.toRiskLabel }}</span>
+                <span v-if="e.toRiskLabel" class="nl-caption nl-text-muted">
+                  → {{ e.toRiskLabel }}
+                </span>
               </div>
               <div v-if="e.remark" class="nl-caption nl-text-weak">{{ e.remark }}</div>
               <div class="nl-caption nl-text-weak is-num">{{ formatDateTime(e.operateTime) }}</div>
@@ -838,16 +1144,29 @@ onBeforeUnmount(() => {
         <div class="overview">
           <div>
             <div class="nl-h2 is-num">{{ order.orderNo }}</div>
-            <div class="nl-caption nl-text-muted">下单时间 {{ formatDateTime(order.createTime) }}</div>
+            <div class="nl-caption nl-text-muted">
+              下单时间 {{ formatDateTime(order.createTime) }}
+            </div>
           </div>
           <NlStatusChip :status="order.status" :text="order.statusLabel" />
         </div>
         <div class="overview-actions">
-          <el-button v-if="order.companionId" type="primary" plain @click="router.push(`/chat/${orderId}`)">联系对方</el-button>
+          <el-button
+            v-if="order.companionId"
+            type="primary"
+            plain
+            @click="router.push(`/chat/${orderId}`)"
+          >
+            联系对方
+          </el-button>
           <!-- V3.7 智能助手：带上本单 ID 进去，助手才能解释这一单的候选陪诊员
                （匹配结果是订单锚定的 —— 没有 orderId 就只能讲平台规则）。
                ⚠️ 助手只解释、不改排序，也不产生任何订单状态变更。 -->
-          <el-button type="primary" plain @click="router.push(`/family/assistant?orderId=${orderId}`)">
+          <el-button
+            type="primary"
+            plain
+            @click="router.push(`/family/assistant?orderId=${orderId}`)"
+          >
             问助手
           </el-button>
           <!-- FE-01：V5 的「检查准备须知」此前前端零入口，整块已交付功能在 UI 上不存在 -->
@@ -952,7 +1271,9 @@ onBeforeUnmount(() => {
           <div class="comp__body">
             <div class="comp__name">{{ order.companionName }}</div>
             <div class="nl-caption nl-text-muted">
-              <template v-if="order.acceptTime">接单时间 {{ formatDateTime(order.acceptTime) }}</template>
+              <template v-if="order.acceptTime">
+                接单时间 {{ formatDateTime(order.acceptTime) }}
+              </template>
               <template v-else>已接单</template>
             </div>
           </div>
@@ -997,22 +1318,60 @@ onBeforeUnmount(() => {
         {{ order.serviceSummary }}
       </NlReceiptCard>
 
+      <!-- 诊后清单（ADR-0027）：检查报告 / 医嘱要点 / 复诊时间。
+           家属与陪诊员可写、老人只读、ADMIN 完全不可见（后端 403 / 13004）。 -->
+      <NlCard title="诊后清单">
+        <NlAftercarePanel
+          :checklist="aftercare"
+          :editable="aftercareEditable"
+          :loading="aftercareLoading"
+          :error="aftercareError"
+          @create="createChecklist"
+          @retry="loadAftercare"
+          @add="(kind) => openEditor(kind)"
+          @edit="openEditor"
+          @remove="removeEntry"
+          @mark="markFollowup"
+          @upload="pickAttachment"
+          @open="openAttachment"
+          @edit-remark="openEditor('remark', { remark: aftercare?.remark || '' })"
+        />
+      </NlCard>
+
       <!-- 订单信息 -->
       <NlCard title="订单信息" plain>
         <ul class="info">
           <li>
             <span>就诊人</span>
-            <span>{{ order.elderName }}<template v-if="order.elderAge != null"> · {{ order.elderAge }} 岁</template></span>
+            <span>
+              {{ order.elderName }}
+              <template v-if="order.elderAge != null">· {{ order.elderAge }} 岁</template>
+            </span>
           </li>
-          <li><span>服务类型</span><span>{{ order.serviceTypeLabel || '—' }}</span></li>
+          <li>
+            <span>服务类型</span>
+            <span>{{ order.serviceTypeLabel || '—' }}</span>
+          </li>
           <!-- ADR-0025：代办类没有医院 / 科室；「地址」对代办类是取送地点 -->
           <li v-if="order.hospital">
             <span>医院</span>
-            <span>{{ order.hospital }}<template v-if="order.department"> · {{ order.department }}</template></span>
+            <span>
+              {{ order.hospital }}
+              <template v-if="order.department">· {{ order.department }}</template>
+            </span>
           </li>
-          <li><span>就诊时间</span><span class="is-num">{{ formatDateTime(order.visitTime) }}</span></li>
-          <li><span>服务地址</span><span class="info__addr">{{ order.address }}</span></li>
-          <li v-if="order.remark"><span>备注</span><span class="info__addr">{{ order.remark }}</span></li>
+          <li>
+            <span>就诊时间</span>
+            <span class="is-num">{{ formatDateTime(order.visitTime) }}</span>
+          </li>
+          <li>
+            <span>服务地址</span>
+            <span class="info__addr">{{ order.address }}</span>
+          </li>
+          <li v-if="order.remark">
+            <span>备注</span>
+            <span class="info__addr">{{ order.remark }}</span>
+          </li>
           <li class="info__fee">
             <span>服务费</span>
             <span class="is-num info__fee-val">¥{{ order.fee }}</span>
@@ -1075,9 +1434,11 @@ onBeforeUnmount(() => {
             <span class="logs__time is-num">{{ formatDateTime(l.operateTime) }}</span>
             <span class="logs__main">
               <strong>{{ l.statusLabel }}</strong>
-              <template v-if="l.operatorName"> · {{ l.operatorName }}</template>
+              <template v-if="l.operatorName">· {{ l.operatorName }}</template>
             </span>
-            <span v-if="l.remark" class="nl-caption nl-text-muted logs__remark">{{ l.remark }}</span>
+            <span v-if="l.remark" class="nl-caption nl-text-muted logs__remark">
+              {{ l.remark }}
+            </span>
           </li>
         </ul>
       </NlCard>
@@ -1090,32 +1451,28 @@ onBeforeUnmount(() => {
       <section class="actions">
         <el-button v-if="canCancel" type="danger" round @click="doCancel">取消订单</el-button>
         <el-button v-if="canComplaint" plain round @click="goComplaint">我要投诉</el-button>
-        <el-button v-if="canBuildMedicationDraft" plain round @click="openDraftDialog">转入用药计划</el-button>
+        <el-button v-if="canBuildMedicationDraft" plain round @click="openDraftDialog">
+          转入用药计划
+        </el-button>
         <el-button v-if="canReview" type="primary" round @click="goReview">去评价</el-button>
       </section>
 
       <!-- 转入用药计划（V4 · P1-2）：只填药名 / 次数 / 时间点，弹窗内刻意没有剂量输入框 -->
-      <el-dialog
-        v-model="draftDialog"
-        title="转入用药计划"
-        width="92%"
-        top="5vh"
-        append-to-body
-      >
+      <el-dialog v-model="draftDialog" title="转入用药计划" width="92%" top="5vh" append-to-body>
         <NlNoticeBar tone="info" icon>
           请自行填写药品名、每日次数与时间点；用量请按医嘱在用药计划页自行填写，系统不生成也不提供剂量建议。
         </NlNoticeBar>
 
-        <div class="draft-summary">
+        <div v-if="order?.serviceSummary" class="draft-summary">
           <p class="draft-summary__label">服务小结（只读）</p>
-          <p class="draft-summary__text">{{ order?.serviceSummary }}</p>
+          <p class="draft-summary__text">{{ order.serviceSummary }}</p>
         </div>
+        <p v-if="checklistMedicationHints.length" class="draft-hint nl-caption nl-text-muted">
+          已按诊后清单里的
+          {{ checklistMedicationHints.length }} 条用药要点预填，请核对后再生成草稿。
+        </p>
 
-        <div
-          v-for="(row, i) in draftRows"
-          :key="i"
-          class="draft-row"
-        >
+        <div v-for="(row, i) in draftRows" :key="i" class="draft-row">
           <el-input
             v-model="row.drugName"
             placeholder="药品名，如「苯磺酸氨氯地平片」"
@@ -1161,36 +1518,55 @@ onBeforeUnmount(() => {
         :checkins="checkins"
         :status-logs="statusLogs"
         :review="review"
+        :aftercare="aftercare"
+      />
+
+      <!-- 诊后清单条目编辑弹窗（report / advice / followup / remark 四种模式） -->
+      <NlAftercareEditor
+        v-model="editorVisible"
+        :mode="editorMode"
+        :initial="editorInitial"
+        :submitting="aftercareSaving"
+        @submit="handleEditorSubmit"
+      />
+
+      <!-- 附件选择：隐藏 input，由面板的「上传附件」触发 -->
+      <input
+        ref="uploadInput"
+        type="file"
+        class="aftercare-upload"
+        :accept="ATTACHMENT_ACCEPT"
+        @change="onAttachmentPicked"
       />
     </template>
 
-      <!-- 检查准备须知（GET /api/exam-prep）：静态字典，每条 remark 自带来源与免责声明。
+    <!-- 检查准备须知（GET /api/exam-prep）：静态字典，每条 remark 自带来源与免责声明。
            ⚠️ 原样展示，不得截掉免责段 —— 这是本模块的合规要求（docs/api/14-exam-prep.md）。 -->
-      <el-dialog v-model="examPrepVisible" title="检查准备须知" width="92%">
-        <NlSkeleton v-if="examPrepLoading" :count="3" />
+    <el-dialog v-model="examPrepVisible" title="检查准备须知" width="92%">
+      <NlSkeleton v-if="examPrepLoading" :count="3" />
+      <NlEmpty
+        v-else-if="examPrepError"
+        type="network"
+        title="须知加载失败"
+        description="请检查网络后重试"
+        action-text="重试"
+        @action="loadExamPrep"
+      />
+      <template v-else>
         <NlEmpty
-          v-else-if="examPrepError"
-          type="network"
-          title="须知加载失败"
-          description="请检查网络后重试"
-          action-text="重试"
-          @action="loadExamPrep"
+          v-if="!examPrepItems.length"
+          title="暂无检查准备条目"
+          description="当前没有可展示的检查须知"
         />
-        <template v-else>
-          <NlEmpty
-            v-if="!examPrepItems.length"
-            title="暂无检查准备条目"
-            description="当前没有可展示的检查须知"
-          />
-          <ul v-else class="prep">
-            <li v-for="item in examPrepItems" :key="item.code" class="prep__item">
-              <div class="prep__name">{{ item.name }}</div>
-              <div v-if="item.requirement" class="prep__req">{{ item.requirement }}</div>
-              <p v-if="item.remark" class="prep__remark">{{ item.remark }}</p>
-            </li>
-          </ul>
-        </template>
-      </el-dialog>
+        <ul v-else class="prep">
+          <li v-for="item in examPrepItems" :key="item.code" class="prep__item">
+            <div class="prep__name">{{ item.name }}</div>
+            <div v-if="item.requirement" class="prep__req">{{ item.requirement }}</div>
+            <p v-if="item.remark" class="prep__remark">{{ item.remark }}</p>
+          </li>
+        </ul>
+      </template>
+    </el-dialog>
   </NlPageShell>
 </template>
 
@@ -1233,6 +1609,15 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 附件选择的隐藏 input：由面板按钮触发 click，不占布局 */
+.aftercare-upload {
+  display: none;
+}
+
+.draft-hint {
+  margin: var(--nl-space-2) 0 0;
+}
+
 .draft-row {
   display: flex;
   flex-wrap: wrap;
@@ -1255,9 +1640,15 @@ onBeforeUnmount(() => {
   border: 1px solid var(--nl-border);
   border-radius: var(--nl-radius-card);
 
-  &.is-warning { --tone: var(--nl-warning-text); }
-  &.is-urgent { --tone: var(--nl-danger-text); }
-  &.is-manual { --tone: var(--nl-purple-text); }
+  &.is-warning {
+    --tone: var(--nl-warning-text);
+  }
+  &.is-urgent {
+    --tone: var(--nl-danger-text);
+  }
+  &.is-manual {
+    --tone: var(--nl-purple-text);
+  }
 
   &__bar {
     align-self: stretch;

@@ -98,6 +98,60 @@ describe('NlVisitVoucherDialog 一次就医过程存证凭证弹窗', () => {
     expect(wrapper.findAll('.el-image-stub')).toHaveLength(2)
   })
 
+  it('传入诊后清单时渲染该段与免责句，且不嵌任何附件图片', () => {
+    const wrapper = mountDialog({
+      aftercare: {
+        id: 9001,
+        remark: '老人当天精神不错',
+        reports: [
+          {
+            itemName: '血常规',
+            examDate: '2026-12-01',
+            hospital: '海口市人民医院',
+            department: '呼吸内科',
+            resultText: '已出报告',
+            attachments: [{ fileId: 'f_1', url: '/uploads/202612/a.pdf' }]
+          }
+        ],
+        advices: [
+          {
+            adviceType: 'MEDICATION',
+            adviceTypeLabel: '用药',
+            medicineName: '示例药名',
+            frequency: '每日两次',
+            timePoints: '08:00,20:00',
+            content: '按就诊医院交代的用法服用'
+          }
+        ],
+        followups: [
+          { followupDate: '2026-12-17', period: 'AM', periodLabel: '上午', status: 'PENDING' }
+        ]
+      }
+    })
+    const text = wrapper.text()
+    expect(text).toContain('诊后清单（家属 / 陪诊员转述）')
+    expect(text).toContain('四、诊后清单')
+    expect(text).toContain('老人当天精神不错')
+    expect(text).toContain('血常规')
+    expect(text).toContain('海口市人民医院 · 呼吸内科')
+    expect(text).toContain('附件 1 个（需在订单详情内查看）')
+    expect(text).toContain('示例药名')
+    expect(text).toContain('每日两次 · 08:00,20:00')
+    expect(text).toContain('2026-12-17')
+    expect(text).toContain('待复诊')
+    expect(text).toContain('不构成医疗建议')
+    // 附件只给个数：整份 DOM 里不能出现 /uploads 直链
+    expect(wrapper.html()).not.toContain('/uploads/202612/a.pdf')
+  })
+
+  it('不传诊后清单时不渲染该段，其余段落编号保持不变', () => {
+    const wrapper = mountDialog()
+    expect(wrapper.text()).not.toContain('诊后清单（家属 / 陪诊员转述）')
+    // 默认夹具带 1 张服务照片：不传清单时照片是第一个可选段（「四」），评价顺延到「五」
+    expect(wrapper.text()).toContain('四、服务现场与取药凭证照片')
+    expect(wrapper.text()).toContain('五、服务评价记录')
+  })
+
   it('点击打印按钮调用 printVisitVoucher', async () => {
     const spy = vi.spyOn(voucherUtils, 'printVisitVoucher').mockReturnValue(true)
     const wrapper = mountDialog()

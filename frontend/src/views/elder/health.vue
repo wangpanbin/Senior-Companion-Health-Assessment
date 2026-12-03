@@ -17,9 +17,12 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { NlPageShell, NlEmpty, NlSkeleton, NlCard, NlComplianceBar } from '@/components'
+import NlAftercarePanel from '@/components/NlAftercarePanel.vue'
 import VitalTrendChart from '@/components/health/VitalTrendChart.vue'
 import { getMyHealthOverview, getMyHealthTimeline } from '@/api/elderHealth'
 import { getMyVitals, getMyVitalTrend } from '@/api/vitalSign'
+import { getAftercare } from '@/api/aftercare'
+import { normalizeChecklist } from '@/utils/aftercare'
 import { timelineCategoryTone, eventTimeText } from '@/utils/elderHealth'
 
 const router = useRouter()
@@ -172,6 +175,48 @@ function go(linkUrl) {
   }
 }
 
+/* ==================== 诊后清单（ADR-0027 · 老人端只读） ==================== */
+
+const aftercareVisible = ref(false)
+const aftercareOrderId = ref(null)
+const aftercare = ref(null)
+const aftercareLoading = ref(false)
+const aftercareError = ref(false)
+
+async function loadAftercare(orderId) {
+  aftercareLoading.value = true
+  aftercareError.value = false
+  aftercare.value = null
+  try {
+    aftercare.value = normalizeChecklist(await getAftercare(orderId))
+  } catch {
+    aftercareError.value = true
+  } finally {
+    aftercareLoading.value = false
+  }
+}
+
+function retryAftercare() {
+  if (aftercareOrderId.value) loadAftercare(aftercareOrderId.value)
+}
+
+/**
+ * 时间线事件点击。
+ *
+ * 诊后清单必须单独处理：后端给老人端的 linkUrl 是 /elder/health（老人端没有订单详情路由），
+ * 直接 router.push 等于原地跳一下、什么都不会发生。这里改成弹只读面板，
+ * 用事件自带的 orderId 去 GET /api/aftercare/order/{orderId}（ELDER 有读权限）。
+ */
+function openEvent(event) {
+  if (event?.category === 'AFTERCARE' && event.orderId) {
+    aftercareOrderId.value = event.orderId
+    aftercareVisible.value = true
+    loadAftercare(event.orderId)
+    return
+  }
+  go(event?.linkUrl)
+}
+
 /**
  * 空态也要给出路（P2-18）：「还没有记录」之后如果无路可走，老人就只能干等。
  * 导向用药页 —— 那是老人端信息密度最高、也确实可能已有内容的地方。
@@ -205,7 +250,9 @@ onMounted(() => {
       <section class="pad">
         <div class="today">
           <span class="today__v is-num">
-            {{ (overview.todayMedication?.taken ?? 0) + (overview.todayMedication?.lateTaken ?? 0) }}
+            {{
+              (overview.todayMedication?.taken ?? 0) + (overview.todayMedication?.lateTaken ?? 0)
+            }}
           </span>
           <span class="today__k">今日已服药</span>
           <span v-if="(overview.todayMedication?.lateTaken ?? 0) > 0" class="today__pending">
@@ -279,7 +326,9 @@ onMounted(() => {
             <span class="vital-latest__k">最近一次 · {{ trend?.vitalTypeLabel || '' }}</span>
             <div class="vital-latest__row">
               <span class="vital-latest__v is-num">{{ latestReading.value }}</span>
-              <span v-if="latestReading.suffix" class="vital-latest__u">{{ latestReading.suffix }}</span>
+              <span v-if="latestReading.suffix" class="vital-latest__u">
+                {{ latestReading.suffix }}
+              </span>
             </div>
             <span class="vital-latest__t">{{ eventTimeText(latestReading.measuredAt) }}</span>
           </div>
@@ -345,18 +394,18 @@ onMounted(() => {
               :class="`is-${timelineCategoryTone(e.category).key}`"
               role="button"
               tabindex="0"
-              @click="go(e.linkUrl)"
-              @keydown.enter.prevent="go(e.linkUrl)"
+              @click="openEvent(e)"
+              @keydown.enter.prevent="openEvent(e)"
             >
               <span class="event__dot" aria-hidden="true" />
               <span class="event__title">{{ e.title }}</span>
-              <span class="event__time is-num" :title="e.occurredAt">{{ eventTimeText(e.occurredAt) }}</span>
+              <span class="event__time is-num" :title="e.occurredAt">
+                {{ eventTimeText(e.occurredAt) }}
+              </span>
             </li>
           </ul>
 
-          <p v-if="truncated" class="event__detail trunc-note">
-            记录较多，仅显示最近部分
-          </p>
+          <p v-if="truncated" class="event__detail trunc-note">记录较多，仅显示最近部分</p>
 
           <div v-if="hasMore" class="more">
             <el-button plain round size="small" :loading="timelineLoading" @click="loadMore">
@@ -368,7 +417,27 @@ onMounted(() => {
     </template>
     <!-- 合规声明（最终复盘 FE-03）：本页展示/录入血压、血糖、体重这类医疗相邻数据，
          必须明确「只记录数值、不做判断」。全站合规条只出现在用药页是漏挂，不是设计。 -->
-    <NlComplianceBar text="本页仅记录您录入的体征数值，不做任何健康判断，也不构成医疗建议；数值异常请及时就医。" />
+    <!-- 诊后清单只读面板（ADR-0027）：老人端只读，刻意不接任何写事件 ——
+         后端对 ELDER 的写请求一律 403，界面给入口只会让人点出错误。 -->
+    <el-dialog
+      v-model="aftercareVisible"
+      title="诊后清单"
+      width="min(94vw, 560px)"
+      append-to-body
+      destroy-on-close
+    >
+      <NlAftercarePanel
+        :checklist="aftercare"
+        :editable="false"
+        :loading="aftercareLoading"
+        :error="aftercareError"
+        @retry="retryAftercare"
+      />
+    </el-dialog>
+
+    <NlComplianceBar
+      text="本页仅记录您录入的体征数值，不做任何健康判断，也不构成医疗建议；数值异常请及时就医。"
+    />
   </NlPageShell>
 </template>
 
@@ -507,6 +576,11 @@ onMounted(() => {
 
 .event.is-medication .event__dot {
   background: var(--nl-success);
+}
+
+/* 诊后清单（ADR-0027 · T6）：与家属端同色 */
+.event.is-aftercare .event__dot {
+  background: var(--nl-purple);
 }
 
 .event__title {
@@ -649,5 +723,4 @@ onMounted(() => {
   margin-left: auto;
   color: var(--nl-text-3);
 }
-
 </style>

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
+  buildAftercareSection,
   buildVisitVoucher,
   buildVoucherPrintHtml,
   computeVoucherDigest,
@@ -177,6 +178,141 @@ describe('visitVoucher 工具函数', () => {
     expect(html).toContain('临时改期')
     expect(html).toContain('服务评价记录')
     expect(html).toContain('平台已裁定为无效评价')
+  })
+
+  const sampleAftercare = {
+    id: 9001,
+    remark: '老人当天精神不错',
+    reports: [
+      {
+        itemName: '血常规',
+        examDate: '2026-12-01',
+        hospital: '海南省人民医院',
+        department: '心血管内科',
+        resultText: '已出报告',
+        referenceRange: '3.5-9.5',
+        attachments: [{ fileId: 'f_1' }, { fileId: 'f_2' }]
+      }
+    ],
+    advices: [
+      {
+        adviceType: 'MEDICATION',
+        adviceTypeLabel: '用药',
+        medicineName: '示例药名',
+        frequency: '每日两次',
+        timePoints: '08:00,20:00',
+        content: '按就诊医院交代的用法服用'
+      }
+    ],
+    followups: [
+      {
+        followupDate: '2026-12-17',
+        period: 'AM',
+        periodLabel: '上午',
+        hospital: '海南省人民医院',
+        status: 'PENDING',
+        statusLabel: '待复诊'
+      }
+    ]
+  }
+
+  describe('诊后清单段落（ADR-0027）', () => {
+    it('buildAftercareSection 归一三类条目并带上免责句', () => {
+      const ac = buildAftercareSection(sampleAftercare)
+      expect(ac.remark).toBe('老人当天精神不错')
+      expect(ac.reports).toHaveLength(1)
+      expect(ac.reports[0].place).toBe('海南省人民医院 · 心血管内科')
+      expect(ac.reports[0].attachmentCount).toBe(2)
+      expect(ac.advices[0].typeLabel).toBe('用药')
+      expect(ac.advices[0].doseText).toBe('每日两次 · 08:00,20:00')
+      expect(ac.followups[0].statusLabel).toBe('待复诊')
+      expect(ac.disclaimer).toContain('不构成医疗建议')
+    })
+
+    it('未创建或全空的清单返回 null（打印件不加空标题）', () => {
+      expect(buildAftercareSection(null)).toBeNull()
+      expect(buildAftercareSection({})).toBeNull()
+      expect(
+        buildAftercareSection({ remark: '   ', reports: [], advices: [], followups: [] })
+      ).toBeNull()
+    })
+
+    it('附件只保留个数，不把 url 带进凭证模型', () => {
+      const ac = buildAftercareSection({
+        reports: [
+          { itemName: '血常规', attachments: [{ fileId: 'f_1', url: '/uploads/202612/a.pdf' }] }
+        ]
+      })
+      expect(ac.reports[0].attachmentCount).toBe(1)
+      expect(JSON.stringify(ac)).not.toContain('/uploads/')
+    })
+
+    it('没有清单时摘要指纹与改造前一致（已打印的旧凭证仍对得上）', () => {
+      const args = {
+        order: { orderNo: 'NL001', status: 'COMPLETED', visitTime: '2026-12-01 09:00:00' },
+        generatedAt: '2026-12-01 20:00:00'
+      }
+      const withoutProp = buildVisitVoucher(args)
+      const withNull = buildVisitVoucher({ ...args, aftercare: null })
+      const withBlank = buildVisitVoucher({ ...args, aftercare: { remark: '  ' } })
+      expect(withNull.digest).toBe(withoutProp.digest)
+      expect(withBlank.digest).toBe(withoutProp.digest)
+      expect(withoutProp.aftercare).toBeNull()
+    })
+
+    it('有清单时指纹改变，且内容不同指纹不同', () => {
+      const base = {
+        order: { orderNo: 'NL001', status: 'COMPLETED' },
+        generatedAt: '2026-12-01 20:00:00'
+      }
+      const plain = buildVisitVoucher(base)
+      const withAc = buildVisitVoucher({ ...base, aftercare: sampleAftercare })
+      const other = buildVisitVoucher({
+        ...base,
+        aftercare: { ...sampleAftercare, remark: '换一句备注' }
+      })
+      expect(withAc.digest).not.toBe(plain.digest)
+      expect(other.digest).not.toBe(withAc.digest)
+    })
+
+    it('打印件含诊后清单段、免责句，并对用户内容做实体转义', () => {
+      const voucher = buildVisitVoucher({
+        order: { id: 2001, orderNo: 'NL202612010088', statusLabel: '已完成' },
+        aftercare: {
+          ...sampleAftercare,
+          remark: '<script>evil()</script>',
+          // 追加一条带标签的要点，而不是覆盖原 advices ——
+          // 覆盖掉就没有「示例药名」可断言了
+          advices: [...sampleAftercare.advices, { adviceType: 'OTHER', content: '注意<b>休息</b>' }]
+        },
+        generatedAt: '2026-12-01 20:00:00'
+      })
+      const html = buildVoucherPrintHtml(voucher)
+      expect(html).toContain('诊后清单（家属 / 陪诊员转述）')
+      expect(html).toContain('血常规')
+      expect(html).toContain('示例药名')
+      expect(html).toContain('2026-12-17')
+      expect(html).toContain('不构成医疗建议')
+      expect(html).not.toContain('<script>evil()</script>')
+      expect(html).toContain('&lt;b&gt;休息&lt;/b&gt;')
+      // 附件只打个数，不嵌任何图片
+      expect(html).toContain('2 个')
+      expect(html).not.toContain('/uploads/')
+    })
+
+    it('诊后清单排在可选段之首：编号为「四」，后续段落顺延', () => {
+      const voucher = buildVisitVoucher({
+        order: { id: 2002, orderNo: 'NL202612010089', statusLabel: '已评价' },
+        aftercare: sampleAftercare,
+        review: { score: 5, content: '好', createTime: '2026-12-01 13:00:00', isValid: true },
+        statusLogs: [{ operateTime: '2026-12-01 08:00:00', statusLabel: '已接单' }],
+        generatedAt: '2026-12-01 20:00:00'
+      })
+      const html = buildVoucherPrintHtml(voucher)
+      expect(html).toContain('四、诊后清单')
+      expect(html).toContain('五、服务评价记录')
+      expect(html).toContain('六、订单状态流转记录')
+    })
   })
 
   describe('printVisitVoucher iframe 打印触发与 afterprint 清理', () => {

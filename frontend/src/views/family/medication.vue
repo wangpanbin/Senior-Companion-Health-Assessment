@@ -26,17 +26,33 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  NlPageShell, NlAppTabBar, NlCard, NlStatusChip, NlComplianceBar, NlNoticeBar, NlEmpty, NlSkeleton
+  NlPageShell,
+  NlAppTabBar,
+  NlCard,
+  NlStatusChip,
+  NlComplianceBar,
+  NlNoticeBar,
+  NlEmpty,
+  NlSkeleton
 } from '@/components'
 import { useResponsive } from '@/composables/useResponsive'
 import { useMonthCalendar } from '@/composables/useMonthCalendar'
-import { readMedicationDraft, saveMedicationDraft, clearMedicationDraft } from '@/utils/medicationDraft'
+import {
+  readMedicationDraft,
+  saveMedicationDraft,
+  clearMedicationDraft
+} from '@/utils/medicationDraft'
 import { listElder } from '@/api/user'
 import { getNotificationPreference, updateNotificationPreference } from '@/api/message'
 import {
-  getTodayTasks, getMedicationCalendar, listMedicationPlans,
-  createMedicationPlan, updateMedicationPlan, disableMedicationPlan,
-  confirmMedication, listMedicineDict
+  getTodayTasks,
+  getMedicationCalendar,
+  listMedicationPlans,
+  createMedicationPlan,
+  updateMedicationPlan,
+  disableMedicationPlan,
+  confirmMedication,
+  listMedicineDict
 } from '@/api/medication'
 import { today, formatDate, formatTime, MEAL_RELATION_TEXT, labelOf } from '@/utils/format'
 import { bucketFlags, bucketText, countsAsMissed } from '@/utils/medicationBucket'
@@ -231,7 +247,8 @@ const planRules = {
   timePoints: [
     {
       validator: (_rule, value, cb) => {
-        if (!Array.isArray(value) || value.length < 1 || value.length > 4) cb(new Error('每日次数须为 1–4 次'))
+        if (!Array.isArray(value) || value.length < 1 || value.length > 4)
+          cb(new Error('每日次数须为 1–4 次'))
         else cb()
       },
       trigger: 'change'
@@ -402,7 +419,7 @@ let tickTimer = null
  */
 const REMIND_LEVELS = {
   1: { title: '该服药了', desc: '到时间了，记得提醒老人服药' },
-  2: { title: '还未确认服药', desc: '已超过计划时间 30 分钟，家属已收到提醒' },
+  2: { title: '还未确认服药', desc: '已超过计划时间 30 分钟，家属已收到提醒' }
 }
 
 function remindText(m) {
@@ -579,7 +596,7 @@ async function loadMedicineOptions(preselectId) {
 
 function onMedicineChange(id) {
   const opt = medicineOptions.value.find((x) => x.id === id)
-  selectedDisclaimer.value = opt ? (opt.disclaimer || '') : ''
+  selectedDisclaimer.value = opt ? opt.disclaimer || '' : ''
 }
 
 function addTimePoint() {
@@ -658,7 +675,7 @@ onMounted(async () => {
         :class="['elder-tabs__btn', { 'is-active': e.id === currentElderId }]"
         @click="currentElderId = e.id"
       >
-        {{ e.name || e.elderName || ('老人' + e.id) }}
+        {{ e.name || e.elderName || '老人' + e.id }}
       </button>
     </section>
 
@@ -690,13 +707,31 @@ onMounted(async () => {
     <NlCard v-if="tab === 'calendar'" class="calendar-card">
       <div class="cal-head">
         <button class="cal-head__nav" aria-label="上个月" @click="prev">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M10 4L6 8l4 4" />
           </svg>
         </button>
         <span class="nl-h2 is-num cal-head__title">{{ monthName }}</span>
         <button class="cal-head__nav" aria-label="下个月" @click="next">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M6 4l4 4-4 4" />
           </svg>
         </button>
@@ -729,18 +764,32 @@ onMounted(async () => {
       </div>
 
       <div v-if="!calendarLoading && calendarSummary" class="cal-summary nl-caption nl-text-muted">
-        本区间 按时已服 {{ calendarSummary.takenCount != null ? calendarSummary.takenCount : 0 }}
-        · 补记 {{ calendarSummary.lateTakenCount != null ? calendarSummary.lateTakenCount : 0 }}
-        · 待服 {{ calendarSummary.pendingCount != null ? calendarSummary.pendingCount : 0 }}
-        · 漏服 {{ calendarSummary.missedCount != null ? calendarSummary.missedCount : 0 }}
-        <template v-if="calendarSummary.missedRate">（漏服含补记，{{ calendarSummary.missedRate }}）</template>
+        本区间 按时已服 {{ calendarSummary.takenCount != null ? calendarSummary.takenCount : 0 }} ·
+        补记 {{ calendarSummary.lateTakenCount != null ? calendarSummary.lateTakenCount : 0 }} ·
+        待服 {{ calendarSummary.pendingCount != null ? calendarSummary.pendingCount : 0 }} · 漏服
+        {{ calendarSummary.missedCount != null ? calendarSummary.missedCount : 0 }}
+        <template v-if="calendarSummary.missedRate">
+          （漏服含补记，{{ calendarSummary.missedRate }}）
+        </template>
       </div>
 
       <div class="cal-legend">
-        <span><i class="dot is-taken" />按时已服</span>
-        <span><i class="dot is-late-taken" />补记</span>
-        <span><i class="dot is-pending" />待服</span>
-        <span><i class="dot is-missed" />漏服</span>
+        <span>
+          <i class="dot is-taken" />
+          按时已服
+        </span>
+        <span>
+          <i class="dot is-late-taken" />
+          补记
+        </span>
+        <span>
+          <i class="dot is-pending" />
+          待服
+        </span>
+        <span>
+          <i class="dot is-missed" />
+          漏服
+        </span>
       </div>
     </NlCard>
 
@@ -772,25 +821,30 @@ onMounted(async () => {
             <div>
               <div class="nl-h3">{{ m.medicineName }}</div>
               <div class="nl-caption nl-text-muted">
-                {{ m.dosage }} · {{ m.mealRelationLabel || labelOf(MEAL_RELATION_TEXT, m.mealRelation) }}<template v-if="m.planTime"> · {{ formatTime(m.planTime) }}</template>
+                {{ m.dosage }} ·
+                {{ m.mealRelationLabel || labelOf(MEAL_RELATION_TEXT, m.mealRelation) }}
+                <template v-if="m.planTime">· {{ formatTime(m.planTime) }}</template>
               </div>
             </div>
             <!-- 保留 main 的「补记」文案（漏服后补记 ≠ 普通已服），
                  但去掉 :dot —— 本分支的 Chip 已改为前置状态图标，dot 会顶掉图标 -->
-            <NlStatusChip
-              scope="task"
-              :status="m.status"
-              :text="bucketText(m)"
-            />
+            <NlStatusChip scope="task" :status="m.status" :text="bucketText(m)" />
           </div>
 
           <!-- 漏服三级触达（§5.3）：颜色 + 图标 + 文案成套，三者都随等级切换 -->
-          <p
-            v-if="remindLevel(m)"
-            :class="['med-banner', `is-lv${remindLevel(m)}`]"
-            role="status"
-          >
-            <svg class="med-banner__icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <p v-if="remindLevel(m)" :class="['med-banner', `is-lv${remindLevel(m)}`]" role="status">
+            <svg
+              class="med-banner__icon"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
               <template v-if="remindLevel(m) === 3">
                 <path d="M8 2.2l5.6 9.8H2.4L8 2.2z" />
                 <path d="M8 6.4v2.4" />
@@ -811,10 +865,13 @@ onMounted(async () => {
               {{ remindText(m).desc }}
             </span>
           </p>
-          <p v-if="m.confirmRemark" class="nl-caption nl-text-muted med-item__desc">备注：{{ m.confirmRemark }}</p>
+          <p v-if="m.confirmRemark" class="nl-caption nl-text-muted med-item__desc">
+            备注：{{ m.confirmRemark }}
+          </p>
           <div class="med-item__row">
             <span v-if="m.status === 'TAKEN'" class="nl-caption nl-text-muted">
-              {{ formatTime(m.confirmTime) }}<template v-if="m.confirmByName"> · {{ m.confirmByName }}</template>
+              {{ formatTime(m.confirmTime) }}
+              <template v-if="m.confirmByName">· {{ m.confirmByName }}</template>
             </span>
             <span v-else-if="isSnoozed(m)" class="nl-caption nl-text-muted">
               已稍后，{{ SNOOZE_MINUTES }} 分钟内不再提醒
@@ -845,7 +902,8 @@ onMounted(async () => {
         <span class="nl-h2">用药计划</span>
       </template>
       <p class="nl-caption nl-text-muted plan-tip">
-        剂量字段为家属录入，仅作提醒用途，不构成任何用药建议。<br>
+        剂量字段为家属录入，仅作提醒用途，不构成任何用药建议。
+        <br />
         提醒方式：漏服后系统将通过站内信通知所有绑定家属；若老人当天有进行中的陪诊订单，会同步提醒该单陪诊员。
       </p>
 
@@ -889,20 +947,39 @@ onMounted(async () => {
           <div class="draft-item__body">
             <div class="nl-h3">
               {{ it.medicineName }}
-              <span v-if="it.matched === false" class="draft-item__unmatched">（未匹配到药品字典）</span>
+              <span v-if="it.matched === false" class="draft-item__unmatched">
+                （未匹配到药品字典）
+              </span>
             </div>
-            <div class="nl-caption nl-text-muted">每日 {{ it.frequency }} 次 · {{ it.timePoint }}</div>
+            <div class="nl-caption nl-text-muted">
+              每日 {{ it.frequency }} 次 · {{ it.timePoint }}
+            </div>
           </div>
-          <el-button text type="primary" size="small" @click="openCreatePlan(it, i)">填入</el-button>
+          <el-button text type="primary" size="small" @click="openCreatePlan(it, i)">
+            填入
+          </el-button>
         </li>
       </ul>
-      <el-button
-        v-if="pendingDraft"
-        text
-        size="small"
-        class="draft-discard"
-        @click="discardDraft"
-      >
+      <!-- 诊后清单里的用药要点线索（ADR-0027 · T6）。
+           为什么和上面的草稿列表并存：草稿行的「每日 N 次 · HH:mm」是**解析结果**，
+           解析不出时回落到「1 次 / 08:00」；这里给的是医嘱原文，家属照着它填用量
+           才不会把默认值当成医嘱。线索只带药名 / 频次 / 时间点，刻意不含正文 ——
+           正文可能含剂量，而本页的剂量必须由家属按医嘱自行填写。 -->
+      <ul v-if="pendingDraft?.hints?.length" class="draft-hints">
+        <li class="draft-hints__title">医嘱要点里的用药记录</li>
+        <li
+          v-for="(h, i) in pendingDraft.hints"
+          :key="h.adviceId || `hint-${i}`"
+          class="draft-hints__row"
+        >
+          <span class="nl-h3">{{ h.medicineName }}</span>
+          <span v-if="h.frequency || h.timePoints" class="nl-caption nl-text-muted">
+            {{ [h.frequency, h.timePoints].filter(Boolean).join(' · ') }}
+          </span>
+        </li>
+      </ul>
+
+      <el-button v-if="pendingDraft" text size="small" class="draft-discard" @click="discardDraft">
         放弃剩余草稿
       </el-button>
 
@@ -926,11 +1003,25 @@ onMounted(async () => {
             <NlStatusChip scope="plan" :status="p.status" :text="p.statusLabel" />
           </div>
           <dl class="plan-item__dl">
-            <dt>剂量</dt><dd>{{ p.dosage }}<small v-if="p.remark">（{{ p.remark }}）</small></dd>
+            <dt>剂量</dt>
+            <dd>
+              {{ p.dosage }}
+              <small v-if="p.remark">（{{ p.remark }}）</small>
+            </dd>
             <dt>频次</dt>
-            <dd>每日 {{ p.frequency }} 次<template v-if="p.timePoints && p.timePoints.length"> · {{ p.timePoints.join('、') }}</template></dd>
-            <dt>饭点</dt><dd>{{ p.mealRelationLabel || labelOf(MEAL_RELATION_TEXT, p.mealRelation) }}</dd>
-            <dt>起止</dt><dd class="is-num">{{ formatDate(p.startDate) }} ~ {{ p.endDate != null ? formatDate(p.endDate) : '长期' }}</dd>
+            <dd>
+              每日 {{ p.frequency }} 次
+              <template v-if="p.timePoints && p.timePoints.length">
+                · {{ p.timePoints.join('、') }}
+              </template>
+            </dd>
+            <dt>饭点</dt>
+            <dd>{{ p.mealRelationLabel || labelOf(MEAL_RELATION_TEXT, p.mealRelation) }}</dd>
+            <dt>起止</dt>
+            <dd class="is-num">
+              {{ formatDate(p.startDate) }} ~
+              {{ p.endDate != null ? formatDate(p.endDate) : '长期' }}
+            </dd>
           </dl>
           <div class="plan-item__ops">
             <el-button text size="small" @click="openEditPlan(p)">编辑</el-button>
@@ -963,7 +1054,13 @@ onMounted(async () => {
       <NlNoticeBar tone="warning" icon>
         剂量由家属按医嘱录入，系统不生成也不校验剂量是否合理。
       </NlNoticeBar>
-      <el-form ref="planFormRef" :model="planForm" :rules="planRules" label-position="top" class="plan-form">
+      <el-form
+        ref="planFormRef"
+        :model="planForm"
+        :rules="planRules"
+        label-position="top"
+        class="plan-form"
+      >
         <el-form-item v-if="medicineError" label="药品" prop="medicineId">
           <!-- 药品字典拉取失败：下拉会静默变空，这里显式给错误态 + 就地重试 -->
           <NlEmpty
@@ -994,7 +1091,11 @@ onMounted(async () => {
           {{ selectedDisclaimer }}
         </NlNoticeBar>
         <el-form-item label="家属录入剂量" prop="dosage">
-          <el-input v-model="planForm.dosage" placeholder="如「1 片」「5mg」，按医嘱填写" maxlength="50" />
+          <el-input
+            v-model="planForm.dosage"
+            placeholder="如「1 片」「5mg」，按医嘱填写"
+            maxlength="50"
+          />
         </el-form-item>
         <el-form-item label="每日次数与时间点" prop="timePoints">
           <div class="time-points">
@@ -1013,13 +1114,17 @@ onMounted(async () => {
               type="primary"
               size="small"
               @click="addTimePoint"
-            >+ 添加时间点</el-button>
+            >
+              + 添加时间点
+            </el-button>
             <el-button
               v-if="planForm.timePoints.length > 1"
               text
               size="small"
               @click="removeTimePoint(planForm.timePoints.length - 1)"
-            >删除最后一个</el-button>
+            >
+              删除最后一个
+            </el-button>
           </div>
         </el-form-item>
         <el-form-item label="与饭点关系" prop="mealRelation">
@@ -1028,13 +1133,32 @@ onMounted(async () => {
           </el-select>
         </el-form-item>
         <el-form-item label="开始日期" prop="startDate">
-          <el-date-picker v-model="planForm.startDate" value-format="YYYY-MM-DD" type="date" placeholder="开始日期" style="width: 100%" />
+          <el-date-picker
+            v-model="planForm.startDate"
+            value-format="YYYY-MM-DD"
+            type="date"
+            placeholder="开始日期"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="结束日期（留空表示长期）" prop="endDate">
-          <el-date-picker v-model="planForm.endDate" value-format="YYYY-MM-DD" type="date" placeholder="留空 = 长期用药" style="width: 100%" />
+          <el-date-picker
+            v-model="planForm.endDate"
+            value-format="YYYY-MM-DD"
+            type="date"
+            placeholder="留空 = 长期用药"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="planForm.remark" type="textarea" :rows="2" placeholder="如「医生让每天早饭吃一片」" maxlength="200" show-word-limit />
+          <el-input
+            v-model="planForm.remark"
+            type="textarea"
+            :rows="2"
+            placeholder="如「医生让每天早饭吃一片」"
+            maxlength="200"
+            show-word-limit
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -1191,10 +1315,18 @@ onMounted(async () => {
       border-radius: 50%;
       background: var(--nl-success);
 
-      &.is-taken { background: var(--nl-success); }
-      &.is-late-taken { background: var(--nl-info); }
-      &.is-pending { background: var(--nl-warning); }
-      &.is-missed { background: var(--nl-danger); }
+      &.is-taken {
+        background: var(--nl-success);
+      }
+      &.is-late-taken {
+        background: var(--nl-info);
+      }
+      &.is-pending {
+        background: var(--nl-warning);
+      }
+      &.is-missed {
+        background: var(--nl-danger);
+      }
     }
   }
 }
@@ -1218,10 +1350,18 @@ onMounted(async () => {
     margin-right: 4px;
     border-radius: 50%;
   }
-  .is-taken { background: var(--nl-success); }
-  .is-late-taken { background: var(--nl-info); }
-  .is-pending { background: var(--nl-warning); }
-  .is-missed { background: var(--nl-danger); }
+  .is-taken {
+    background: var(--nl-success);
+  }
+  .is-late-taken {
+    background: var(--nl-info);
+  }
+  .is-pending {
+    background: var(--nl-warning);
+  }
+  .is-missed {
+    background: var(--nl-danger);
+  }
 }
 
 .med-list {
@@ -1441,6 +1581,31 @@ onMounted(async () => {
     font-size: var(--nl-font-caption);
     font-weight: 400;
     color: var(--nl-warning-text);
+  }
+}
+
+.draft-hints {
+  padding: 0;
+  margin: var(--nl-space-3) 0 0;
+  list-style: none;
+
+  &__title {
+    font-size: var(--nl-font-caption);
+    font-weight: 600;
+    color: var(--nl-text-2);
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--nl-space-2);
+    padding: var(--nl-space-2) 0;
+    border-bottom: 1px dashed var(--nl-divider);
+
+    &:last-child {
+      border-bottom: none;
+    }
   }
 }
 

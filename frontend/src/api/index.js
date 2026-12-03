@@ -24,3 +24,5 @@ export * as fileApi from './file'
 export * as chatApi from './chat'
 export * as assistantApi from './assistant'
 export * as examPrepApi from './examPrep'
+// 诊后清单（ADR-0027）：家属端订单详情与老人端健康页共用
+export * as aftercareApi from './aftercare'

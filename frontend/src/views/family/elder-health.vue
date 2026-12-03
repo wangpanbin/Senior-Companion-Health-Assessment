@@ -22,11 +22,7 @@ import VitalTrendChart from '@/components/health/VitalTrendChart.vue'
 import VitalTimeline from '@/components/health/VitalTimeline.vue'
 import { getElderHealthOverview, getElderHealthTimeline } from '@/api/elderHealth'
 import { getElderVitals, getElderVitalTrend, withdrawElderVital } from '@/api/vitalSign'
-import {
-  timelineCategoryTone,
-  completionRateText,
-  eventTimeText
-} from '@/utils/elderHealth'
+import { timelineCategoryTone, completionRateText, eventTimeText } from '@/utils/elderHealth'
 import { confirmThen } from '@/utils/confirm'
 
 const route = useRoute()
@@ -127,11 +123,11 @@ function canWithdrawVital(record) {
 /** 撤回需二次确认：撤回后行不留展示，但可重新录入 */
 async function handleWithdrawVital(record) {
   const ok = await confirmThen(() =>
-    ElMessageBox.confirm(
-      '撤回后这条记录将不再显示，可重新录入。确认撤回？',
-      '撤回体征记录',
-      { confirmButtonText: '撤回', cancelButtonText: '取消', type: 'warning' }
-    )
+    ElMessageBox.confirm('撤回后这条记录将不再显示，可重新录入。确认撤回？', '撤回体征记录', {
+      confirmButtonText: '撤回',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
   )
   if (!ok) return
   withdrawingVitalId.value = record.id
@@ -236,8 +232,11 @@ watch(elderId, () => {
         <div class="who">
           <b class="who__name">{{ overview.elder?.name }}</b>
           <span class="nl-caption nl-text-muted">
-            {{ overview.elder?.genderLabel }}<template v-if="overview.elder?.age != null"> · {{ overview.elder.age }} 岁</template>
-            <template v-if="overview.elder?.relationLabel"> · {{ overview.elder.relationLabel }}</template>
+            {{ overview.elder?.genderLabel }}
+            <template v-if="overview.elder?.age != null">· {{ overview.elder.age }} 岁</template>
+            <template v-if="overview.elder?.relationLabel">
+              · {{ overview.elder.relationLabel }}
+            </template>
           </span>
         </div>
       </section>
@@ -254,7 +253,9 @@ watch(elderId, () => {
             <span class="metric__k">陪诊人数</span>
           </li>
           <li class="metric">
-            <span class="metric__v is-num">{{ completionRateText(overview.medication?.completionRate) }}</span>
+            <span class="metric__v is-num">
+              {{ completionRateText(overview.medication?.completionRate) }}
+            </span>
             <span class="metric__k">用药完成率</span>
           </li>
           <li class="metric">
@@ -368,10 +369,17 @@ watch(elderId, () => {
           />
 
           <ul v-else role="list" class="events">
-            <li v-for="e in items" :key="e.eventId" class="event" :class="`is-${timelineCategoryTone(e.category).key}`">
+            <li
+              v-for="e in items"
+              :key="e.eventId"
+              class="event"
+              :class="`is-${timelineCategoryTone(e.category).key}`"
+            >
               <div class="event__head">
                 <span class="event__cat">{{ e.categoryLabel }}</span>
-                <span class="event__time is-num" :title="e.occurredAt">{{ eventTimeText(e.occurredAt) }}</span>
+                <span class="event__time is-num" :title="e.occurredAt">
+                  {{ eventTimeText(e.occurredAt) }}
+                </span>
               </div>
               <div class="event__title">
                 {{ e.title }}
@@ -395,7 +403,9 @@ watch(elderId, () => {
     </template>
     <!-- 合规声明（最终复盘 FE-03）：本页展示/录入血压、血糖、体重这类医疗相邻数据，
          必须明确「只记录数值、不做判断」。全站合规条只出现在用药页是漏挂，不是设计。 -->
-    <NlComplianceBar text="本页仅记录您录入的体征数值，不做任何健康判断，也不构成医疗建议；数值异常请及时就医。" />
+    <NlComplianceBar
+      text="本页仅记录您录入的体征数值，不做任何健康判断，也不构成医疗建议；数值异常请及时就医。"
+    />
   </NlPageShell>
 </template>
 
@@ -506,6 +516,11 @@ watch(elderId, () => {
 
   &.is-message {
     border-left-color: var(--nl-text-2);
+  }
+
+  /* 诊后清单（ADR-0027 · T6）：与老人端同色，点击走 linkUrl 进订单详情看完整清单 */
+  &.is-aftercare {
+    border-left-color: var(--nl-purple);
   }
 }
 
