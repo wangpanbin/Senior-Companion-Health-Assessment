@@ -151,13 +151,14 @@ public class MessageController {
     /* ==================== 老人一键 SOS ==================== */
 
     @Operation(summary = "老人一键紧急求助",
-            description = "仅老人可用。向该老人当前处于 IN_SERVICE / ACCEPTED 状态的接单陪诊员"
-                    + "发送 ELDER_SOS 站内信并通过 SSE 实时推送提醒。"
-                    + "出参 `{notifiedCount, orderNo, triggeredAt}`；无人可通知时仍回 200 + notifiedCount=0（不报错），"
-                    + "由前端如实告知「仅本设备响铃」。冷却窗口（默认 60 秒，`nianglin.sos.cooldown-seconds`）内"
-                    + "重复请求返回 7010。")
+            description = "仅老人可用。向该老人当前处于 IN_SERVICE / ACCEPTED 状态的接单陪诊员发送 ELDER_SOS 站内信，"
+                    + "并向该老人全部有效绑定家属发送 ELDER_SOS_FAMILY 站内信，两者均通过 SSE 实时推送提醒。"
+                    + "出参 `{notifiedCount, notifiedFamilyCount, orderNo, triggeredAt}`；无人可通知时仍回 200（不报错），"
+                    + "由前端如实告知「仅本设备响铃」。家属侧不依赖在途订单存在：无订单时 `orderNo` 为 null、"
+                    + "家属消息 `linkUrl` 也为 null（仅消息中心内展示）。冷却窗口（默认 60 秒，"
+                    + "`nianglin.sos.cooldown-seconds`）内重复请求返回 7010。")
     @PreAuthorize("hasRole('ELDER')")
-    @org.company.nianglin.security.AllowElderWrite("老人发起一键紧急求助通知在途陪诊员，属于安全兜底操作")
+    @org.company.nianglin.security.AllowElderWrite("老人发起一键紧急求助通知在途陪诊员与绑定家属，属于安全兜底操作")
     @PostMapping("/sos")
     public Result<SosNotifyVO> triggerSos() {
         return Result.success("已触发紧急求助", elderSosService.triggerSos());

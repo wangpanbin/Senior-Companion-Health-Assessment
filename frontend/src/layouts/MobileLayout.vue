@@ -1,5 +1,6 @@
 <script setup>
 import NlCompanionSosListener from '@/components/NlCompanionSosListener.vue'
+import NlFamilySosListener from '@/components/NlFamilySosListener.vue'
 /**
  * MobileLayout · 移动形态顶层布局（docs/design/design.md §4 骨架 · 390×844）
  *
@@ -55,7 +56,13 @@ function cacheKey(route) {
         <component :is="Component" :key="cacheKey(route)" />
       </keep-alive>
     </router-view>
+    <!--
+      两个 SOS 监听器各自只在自己的角色下建 SSE 订阅（内部判定 isCompanion / isFamily），
+      两边都挂在这里而不是按路由挂：求助可能发生在任何页面上 ——
+      家属正在看用药页时老人跌倒，同样必须响。
+    -->
     <NlCompanionSosListener />
+    <NlFamilySosListener />
   </div>
 </template>
 

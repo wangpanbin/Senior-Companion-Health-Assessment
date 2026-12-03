@@ -56,6 +56,7 @@
 | `ORDER_EXAM_PREP` | 检查准备提醒 | **每小时**扫描「明天有就诊安排」的在途订单（V5 · B；NX 幂等键保证同就诊日只发一次） | 下单家属 + 就诊老人本人（`bizId=orderId` → `/family/order/{id}`，老人侧无落地页不显示跳转） |
 | `HEALTH_CERT_EXPIRING` | 健康证到期提醒 | 每日 09:00 到期扫描，到期前 7 天内或已过期（V5 · C1） | 本人 + **全部管理员**（同一模板靠 `audience` 分流措辞，管理员侧姓名已脱敏） |
 | `ELDER_SOS` | 老人紧急求助 | 老人点「一键 SOS」（`POST /api/message/sos`，v1.7.0）；前端另有本机 Web Audio 铃声，站内信是「通知到人」的那一半 | 该老人当前 `IN_SERVICE` / `ACCEPTED` 订单的接单陪诊员（`bizId=orderId` → `/companion/execute/{orderId}`；同一陪诊员多单**去重**，`IN_SERVICE` 优先） |
+| `ELDER_SOS_FAMILY` | 老人紧急求助（家属） | 同一次 `POST /api/message/sos`（v1.7.2）；与 `ELDER_SOS` 是**同一事件的两侧收件人**，不是两次求助 | 该老人全部有效绑定家属（`family_elder_relation.status=BOUND`，`bizId=orderId` → `/family?orderId={orderId}`；已有在途订单时 `bizId` 取 `IN_SERVICE` 优先的首单，无在途订单时 `bizId=null` 且 `linkUrl=null`） |
 | `SYSTEM_NOTICE` | 系统公告 | 管理员手动发布 | 全部用户 |
 
 ---
@@ -73,7 +74,7 @@
 | 7 | GET | `/sse/message` | 已登录 | 未读数实时推送（**SSE 长连接**，事件名 `NEW_MESSAGE`；**不带 `/api` 前缀**，鉴权走 `Authorization` 头） |
 | 8 | GET | `/api/message/notification-preference` | **仅 FAMILY** | 读取漏服站外短信 / 静默时段偏好 |
 | 9 | PUT | `/api/message/notification-preference` | **仅 FAMILY** | 更新偏好（两个开关都必填） |
-| 10 | POST | `/api/message/sos` | **仅 ELDER**（`@AllowElderWrite` 放行，v1.7.0） | 老人一键紧急求助：通知在途陪诊员（§10） |
+| 10 | POST | `/api/message/sos` | **仅 ELDER**（`@AllowElderWrite` 放行，v1.7.0） | 老人一键紧急求助：通知在途陪诊员 + 全部绑定家属（§10） |
 
 ---
 
@@ -472,6 +473,7 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
   "message": "已触发紧急求助",
   "data": {
     "notifiedCount": 1,
+    "notifiedFamilyCount": 2,
     "orderNo": "NL202612020001",
     "triggeredAt": "2026-12-02 16:50:00"
   }
@@ -480,7 +482,8 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `notifiedCount` | Integer | 实际通知到的陪诊员人数（**按 `companionId` 去重后的真实人数**，不是订单数） |
+| `notifiedCount` | Integer | 实际通知到的**陪诊员**人数（**按 `companionId` 去重后的真实人数**，不是订单数） |
+| `notifiedFamilyCount` | Integer | 实际通知到的**绑定家属**人数（按 `familyId` 去重，已排除同时是该单陪诊员的人；v1.7.2 新增，存量客户端不读该字段，属纯增量） |
 | `orderNo` | String | 首笔关联订单号（`IN_SERVICE` 优先），无在途订单时 `null`（字段整体不出现，`default-property-inclusion: non_null`） |
 | `triggeredAt` | String | 服务端记录时间，格式 `yyyy-MM-dd HH:mm:ss` |
 
@@ -489,8 +492,16 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 1. 按 `userId` 取当前登录老人的 `elder_profile`；**未建档见下方降级**。
 2. 取该档案下 `status ∈ {IN_SERVICE, ACCEPTED}` 且 `companion_id IS NOT NULL` 的订单。
 3. 排序：**服务中优先于已接单**，同状态按 `visit_time` 晚到早。
-4. 逐个 `companionId` 去重（同一陪诊员同时接该老人多单只收 1 条），每人发一条 `ELDER_SOS` 站内信，
+4. **陪诊员侧**：逐个 `companionId` 去重（同一陪诊员同时接该老人多单只收 1 条），每人发一条 `ELDER_SOS` 站内信，
    `bizId = orderId`，SSE 同步推送 `NEW_MESSAGE`。
+5. **家属侧**（v1.7.2）：取 `family_elder_relation` 中 `elder_id = 该档案` 且 `status = BOUND` 的全部 `familyId` 去重，
+   每人发一条 `ELDER_SOS_FAMILY` 站内信，`bizId` 取第 3 步排序后的**首笔在途订单**（没有在途订单时为 `null`）。
+   已按陪诊员身份收到 `ELDER_SOS` 的人不再重复收一条家属版 —— 同一个人因为同一件事收到两条通知，
+   下次他就会开始忽略这类通知。
+
+> **为什么家属侧的 `bizId` 可以指向「没有订单」**：家属是**兜底接收人**，他的接收义务与「有没有在途订单」无关。
+> 把家属投递放在订单查询之后、但不以「有订单」为前提，才能在老人独自在家跌倒时也通知到人 ——
+> 而那恰恰是最需要外部救援的场景。陪诊员侧反过来：没有订单就没有「正在服务的陪诊员」这个人，自然不发。
 
 ### 降级与边界（刻意的口径，勿当缺陷）
 
@@ -555,10 +566,15 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 | `HEALTH_CERT_EXPIRING` | 健康证到期提醒 | `audience=COMPANION`：您的健康证有效期至 {expireDate}，到期后将无法接单，请及时更新证件并重新提交资质材料。<br>`audience=ADMIN`：陪诊员 {companionName} 的健康证有效期至 {expireDate}，请关注其证件更新情况。（姓名已脱敏） |
 | `ORDER_EXAM_PREP` | 检查准备提醒 | 固定事实句「明天（{visitDate}）{hospital}（{department}）有就诊安排」+ 分受众尾句：`audience=FAMILY` →「可在智能助手中查询「检查准备」」（助手仅 FAMILY 可用）；`audience=ELDER` →「具体以就诊医院要求为准」（不给死胡同）。两侧出站前各过 `ComplianceCheckUtil` 词表 |
 | `ELDER_SOS` | 老人紧急求助 | 您正在服务的老人 {elderName} 发起了紧急求助（订单 {orderNo}），请立即联系或前往现场协助。 |
+| `ELDER_SOS_FAMILY` | 老人紧急求助 | 有订单时：您绑定照护的老人 {elderName} 发起了紧急求助（订单 {orderNo}），请立即联系确认安全。<br>无订单时：您绑定照护的老人 {elderName} 发起了紧急求助，请立即联系确认安全。 |
 
-> `ELDER_SOS` 的 `{elderName}` 由 `MaskUtil.name` 脱敏后填入（`张*海`），
+> `ELDER_SOS` / `ELDER_SOS_FAMILY` 的 `{elderName}` 由 `MaskUtil.name` 脱敏后填入（`张*海`），
 > 文案只描述**事实**（谁、哪一单、请立即联系或前往），不出现任何诊断、病因、
 > 处置建议或剂量表述 —— 合规红线-1 同样约束这条「最容易被写成急救指引」的消息。
+>
+> 家属侧刻意**不写「请拨打 120」**：平台不该在一条自动消息里替家属决定呼叫急救的门槛，
+> 也不该暗示「打了 120 就没你的事了」。家属要做的第一件事是联系本人确认情况，
+> 而这句判断不需要平台来教。呼救指引只出现在老人侧的适老界面上（`NlSosPanel`）。
 
 > 模板占位符由后端填充并脱敏，**前端只负责展示**。
 >
@@ -597,6 +613,10 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 - [ ] 一键 SOS：`notifiedCount>0` 时老人端弹窗展示真实人数与订单号（不许写死「已通知家属 / 已呼叫急救」）
 - [ ] 一键 SOS：冷却窗口内（默认 60 秒）重复点击返回 `7010`，且**不新增站内信**（`ElderSosServiceTest` 覆盖）
 - [ ] 一键 SOS：非 ELDER 角色调用返回 `403`（`@PreAuthorize`），ELDER 调用放行（`@AllowElderWrite`）
+- [ ] 一键 SOS 家属侧（v1.7.2）：老人按下 SOS 后，**全部有效绑定家属**（`status=BOUND`）的消息列表新增 `ELDER_SOS_FAMILY` 并**收到 SSE 推送**，家属端弹出全屏强提醒 + 响铃（`NlFamilySosListener`）；这是 issue #71 验收判据 1「不看老人手机也能收到通知」
+- [ ] 一键 SOS 家属侧：`notifiedFamilyCount` 反映真实投递人数；同一人既是绑定家属又是该单陪诊员时**只收 1 条**（`ElderSosServiceTest` 覆盖）
+- [ ] 一键 SOS 家属侧：无在途订单时家属**仍然收到**通知，且 `bizId=null` / `linkUrl=null`（消息中心内展示，不跳 404 页）
+- [ ] 一键 SOS 家属侧：正文不含手机号 / 身份证 / 密码，姓名已脱敏；不出现诊断、处置建议或「请拨打 120」（合规红线-1）
 
 ---
 
@@ -614,4 +634,4 @@ dedup_key = "medication-missed:" + taskId + ":" + level + ":" + userId + ":" + y
 | v1.5.0 | 2026-11-14 | V5 · A2：新增 `MEDICATION_ESCALATED` 漏服三级升级 L3 类型（接收人=全部管理员，仅站内信，`linkUrl=null` 无落地页）；漏服触达口径改为三级阶梯（详见 05 §2.1）。V5 · A3：§9.3 `dedup_key` 插入 `level` 段（旧键按 L1 计），日上限改为按「收件人 + 级别」独立计数（不开新列，级别从键解析） | — |
 | v1.6.0 | 2026-11-14 | V5 · B：新增 `ORDER_EXAM_PREP` 检查准备提醒类型（接收人=下单家属 + 就诊老人本人，**每小时**扫描明天订单、NX 幂等键 `exam-prep:remind:{orderId}:{visitDate}` TTL 48h、发送失败释放键可补发，`linkUrl` → `/family/order/{id}`，文案按 audience 分流） | — |
 | v1.7.0 | 2026-12-02 | 新增 `ELDER_SOS` 老人紧急求助类型与 `POST /api/message/sos` 接口（仅 `ELDER`，`@AllowElderWrite` 放行）：复用站内信与 `/sse/message` 实时推送通知该老人当前 `IN_SERVICE` / `ACCEPTED` 订单的接单陪诊员，`linkUrl` → `/companion/execute/{orderId}`，SSE 负载补充 `bizId` 与 `linkUrl` | — |
-| v1.7.1 | 2026-12-02 | **契约补全 + SOS 频控**：① 本文件补齐 v1.7.0 遗漏的正文 —— 消息类型表、接口列表第 10 行、§7 推送格式字段表、§三 模板行、§四 验收标准；② 新增错误码 `7010`（SOS 请求过于频繁），`nianglin.sos.cooldown-seconds`（默认 60）控制冷却窗口，`RedisKeyConstants#sosRate` 为载体；③ 冷却判定<b>失败即放行</b>（Redis 不可用时不阻断求助），且发送失败立即释放键。三条口径都写进 §10 | — |
+| v1.7.2 | 2026-12-02 | **SOS 家属触达（issue #71）**：新增 `ELDER_SOS_FAMILY` 类型，同一次 `POST /api/message/sos` 除陪诊员外还投递该老人全部有效绑定家属（`status=BOUND`，按 `familyId` 去重，排除已按陪诊员身份收到 `ELDER_SOS` 的人）；有在途订单时 `bizId` 取 `IN_SERVICE` 优先的首单，无在途订单时 `bizId=null` / `linkUrl=null`（家属是兜底接收人，不依赖订单存在）；出参新增 `notifiedFamilyCount`（纯增量）；前端新增 `NlFamilySosListener` 家属端全屏强提醒 + 响铃 | — |

@@ -67,6 +67,7 @@ public final class MessageTemplateUtil {
             case HEALTH_CERT_EXPIRING -> "健康证到期提醒";
             case FEEDBACK_HANDLED -> "反馈处理结果";
             case ELDER_SOS -> "老人紧急求助";
+            case ELDER_SOS_FAMILY -> "老人紧急求助";
             case SYSTEM_NOTICE -> "系统公告";
         };
     }
@@ -219,6 +220,16 @@ public final class MessageTemplateUtil {
             }
             case ELDER_SOS -> "您正在服务的老人 %s 发起了紧急求助（订单 %s），请立即联系或前往现场协助。".formatted(
                     value(p, "elderName"), value(p, "orderNo"));
+            // 家属侧：没有在途订单时 orderNo 缺失，不能用「订单 —」这种破折号正文
+            // （与 ORDER_PROGRESS 的 remark 同一套「可选句式」规则）
+            case ELDER_SOS_FAMILY -> {
+                String elderName = value(p, "elderName");
+                String orderNo = emptyIfMissing(p, "orderNo");
+                yield orderNo.isEmpty()
+                        ? "您绑定照护的老人 %s 发起了紧急求助，请立即联系确认安全。".formatted(elderName)
+                        : "您绑定照护的老人 %s 发起了紧急求助（订单 %s），请立即联系确认安全。"
+                                .formatted(elderName, orderNo);
+            }
         };
     }
 
@@ -256,6 +267,10 @@ public final class MessageTemplateUtil {
             // MEDICATION_MISSED / ELDER_SOS 的 bizId 是 orderId，指向陪诊员侧真实存在的
             // 订单执行路由（routes.js: companion/execute/:id，M5）
             case MEDICATION_MISSED, ELDER_SOS -> "/companion/execute/" + bizId;
+            // 家属侧的 SOS 落在订单详情（与 ORDER_PROGRESS 系列同一落点）。
+            // 注意：无在途订单时 bizId 为 null，本方法开头已统一返回 null——
+            // 家属侧消息不拼一个指向不存在订单的路径，只在消息中心内展示
+            case ELDER_SOS_FAMILY -> "/family/order/" + bizId;
             case COMPLAINT_SUBMITTED, REVIEW_APPEAL_SUBMITTED, COMPLAINT_TIMEOUT ->
                     "/admin?complaintId=" + bizId;
             // 反馈超时提醒的管理员落点：与投诉同款「后台 + 业务 ID」拼法，

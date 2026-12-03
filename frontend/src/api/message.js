@@ -42,21 +42,31 @@ export function removeMessage(messageId) {
 
 /**
  * 老人一键紧急求助（仅 ELDER）。
- * 向当前处于 IN_SERVICE / ACCEPTED 状态的接单陪诊员发送 ELDER_SOS 站内信并推 SSE。
- * 出参 `{ notifiedCount, orderNo, triggeredAt }`。
+ * 向当前处于 IN_SERVICE / ACCEPTED 状态的接单陪诊员发送 ELDER_SOS 站内信，
+ * 并向该老人全部有效绑定家属发送 ELDER_SOS_FAMILY 站内信，两者均推 SSE。
+ * 出参 `{ notifiedCount, notifiedFamilyCount, orderNo, triggeredAt }`。
  */
 export function triggerElderSos() {
   return request({ url: '/message/sos', method: 'post' })
 }
 
 /**
- * 陪诊员端全局监听老人一键 SOS 实时推送（复用 /sse/message 的 NEW_MESSAGE 事件）。
- * 仅在收到 `messageType === 'ELDER_SOS'` 时触发回调。
+ * 陪诊员 / 家属端全局监听老人一键 SOS 实时推送（复用 /sse/message 的 NEW_MESSAGE 事件）。
+ *
+ * 只把属于自己的那一类 SOS 交给回调：
+ * - 陪诊员：`ELDER_SOS`（服务中老人求助）
+ * - 家属：`ELDER_SOS_FAMILY`（绑定老人求助，含无在途订单的情形）
+ *
+ * 服务端本来就只把消息推给收件人本人，这一层过滤是双保险：
+ * 同一账号若兼具两种角色（历史数据留下了这类账号），
+ * 两类消息都会推到它头上，此时用错类型响铃会把「我在服务别人」的陪诊员
+ * 误引到一个与他无关的求助上。
  *
  * @param {(payload: object) => void} onSos
+ * @param {string} [messageType] 要监听的消息类型，默认 `ELDER_SOS`
  * @returns {{ stop: () => void }}
  */
-export function subscribeSosAlert(onSos) {
+export function subscribeSosAlert(onSos, messageType = 'ELDER_SOS') {
   let source = null
   let stopped = false
 
@@ -68,7 +78,7 @@ export function subscribeSosAlert(onSos) {
         if (stopped) return
         try {
           const payload = JSON.parse(event.data)
-          if (payload?.messageType === 'ELDER_SOS') {
+          if (payload?.messageType === messageType) {
             onSos?.(payload)
           }
         } catch {

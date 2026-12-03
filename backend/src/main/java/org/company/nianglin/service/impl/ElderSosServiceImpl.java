@@ -4,14 +4,17 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.company.nianglin.common.ResultCode;
+import org.company.nianglin.constant.BindStatus;
 import org.company.nianglin.constant.MessageType;
 import org.company.nianglin.constant.OrderStatus;
 import org.company.nianglin.constant.RedisKeyConstants;
 import org.company.nianglin.entity.CompanionOrder;
 import org.company.nianglin.entity.ElderProfile;
+import org.company.nianglin.entity.FamilyElderRelation;
 import org.company.nianglin.exception.BusinessException;
 import org.company.nianglin.mapper.CompanionOrderMapper;
 import org.company.nianglin.mapper.ElderProfileMapper;
+import org.company.nianglin.mapper.FamilyElderRelationMapper;
 import org.company.nianglin.security.LoginUser;
 import org.company.nianglin.security.SecurityUtils;
 import org.company.nianglin.service.ElderSosService;
@@ -30,13 +33,26 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
  * 老人一键 SOS 紧急求助通知服务实现。
  *
- * <p>通知范围：当前登录老人档案下状态为 {@code IN_SERVICE} 或 {@code ACCEPTED} 且已分配陪诊员的订单。
- * 同一陪诊员若同时承接该老人多笔订单，按 {@code companionId} 去重，优先附带 {@code IN_SERVICE} 订单号。</p>
+ * <p>通知范围分两侧，同一事件、两类收件人：</p>
+ *
+ * <ul>
+ *   <li><b>陪诊员侧</b>：当前登录老人档案下状态为 {@code IN_SERVICE} 或 {@code ACCEPTED}
+ *       且已分配陪诊员的订单。同一陪诊员若同时承接该老人多笔订单，按 {@code companionId} 去重，
+ *       优先附带 {@code IN_SERVICE} 订单号。</li>
+ *   <li><b>家属侧（v1.7.2 · issue #71）</b>：该老人全部有效绑定家属（{@code status=BOUND}），
+ *       按 {@code familyId} 去重。家属是<b>兜底接收人</b>，与「有没有在途订单」无关 ——
+ *       老人独自在家跌倒时往往没有订单，而那恰恰是最需要外部救援的场景。</li>
+ * </ul>
+ *
+ * <p>两侧已经按身份去重：同一个人既是绑定家属又是该单陪诊员时只收 1 条通知。
+ * 同一个人因为同一件事收到两条通知，下次他就会开始忽略这类通知 ——
+ * 而对求助消息来说，「被忽略」是比「没收到」更糟的结果。</p>
  *
  * <h3>为什么没有收件人也不报错</h3>
  *
@@ -65,6 +81,7 @@ public class ElderSosServiceImpl implements ElderSosService {
 
     private final ElderProfileMapper elderProfileMapper;
     private final CompanionOrderMapper orderMapper;
+    private final FamilyElderRelationMapper relationMapper;
     private final MessageService messageService;
     private final StringRedisTemplate redisTemplate;
 
@@ -89,7 +106,7 @@ public class ElderSosServiceImpl implements ElderSosService {
                 .last("LIMIT 1"));
         if (elder == null) {
             log.info("老人一键 SOS：未查到老人档案，仅本机响铃 | userId={}", me.userId());
-            return SosNotifyVO.of(0, null, now);
+            return SosNotifyVO.of(0, 0, null, now);
         }
 
         // 频控放在「查到档案」之后、「查订单」之前：
@@ -105,13 +122,6 @@ public class ElderSosServiceImpl implements ElderSosService {
                         CompanionOrder::getCompanionId, CompanionOrder::getStatus,
                         CompanionOrder::getVisitTime));
 
-        if (activeOrders.isEmpty()) {
-            // 没有任何投递发生，冷却键不该留着 —— 否则老人在 60 秒内即使有了新订单也发不出去
-            releaseRateLimit(rateKey, rateKeyOwned);
-            log.info("老人一键 SOS：当前无在途陪诊订单 | elderId={}", elder.getId());
-            return SosNotifyVO.of(0, null, now);
-        }
-
         // 服务中（IN_SERVICE）优先于已接单（ACCEPTED），同状态按就诊时间倒序
         List<CompanionOrder> sorted = activeOrders.stream()
                 .sorted(Comparator
@@ -121,9 +131,12 @@ public class ElderSosServiceImpl implements ElderSosService {
 
         String maskedElderName = MaskUtil.name(elder.getName());
         Set<Long> notifiedCompanions = new HashSet<>();
+        Set<Long> notifiedFamily = new HashSet<>();
         String primaryOrderNo = null;
+        Long primaryOrderId = null;
 
         try {
+            /* ---------- 陪诊员侧：需有在途订单 ---------- */
             for (CompanionOrder order : sorted) {
                 Long companionId = order.getCompanionId();
                 if (companionId == null || !notifiedCompanions.add(companionId)) {
@@ -135,7 +148,25 @@ public class ElderSosServiceImpl implements ElderSosService {
                 messageService.send(companionId, MessageType.ELDER_SOS, order.getId(), params);
                 if (primaryOrderNo == null) {
                     primaryOrderNo = order.getOrderNo();
+                    primaryOrderId = order.getId();
                 }
+            }
+
+            /* ---------- 家属侧（v1.7.2）：不依赖订单存在 ---------- */
+            List<Long> familyIds = queryBoundFamilyIds(elder.getId());
+            Map<String, Object> familyParams = new HashMap<>(4);
+            familyParams.put("elderName", maskedElderName);
+            // 无在途订单时不填 orderNo：模板据此走不带订单号的事实句，
+            // 而不是渲染成「订单 —」这种破折号正文
+            if (primaryOrderNo != null) {
+                familyParams.put("orderNo", primaryOrderNo);
+            }
+            for (Long familyId : familyIds) {
+                // 已按陪诊员身份收到 ELDER_SOS 的人不重复发家属版
+                if (notifiedCompanions.contains(familyId) || !notifiedFamily.add(familyId)) {
+                    continue;
+                }
+                messageService.send(familyId, MessageType.ELDER_SOS_FAMILY, primaryOrderId, familyParams);
             }
         } catch (RuntimeException e) {
             // 键先占后发：投递失败必须释放，否则这一轮异常会让老人在冷却窗口内彻底无法求助
@@ -143,9 +174,37 @@ public class ElderSosServiceImpl implements ElderSosService {
             throw e;
         }
 
-        log.info("老人一键 SOS 已通知陪诊员 | elderId={} | notifiedCount={} | primaryOrderNo={}",
-                elder.getId(), notifiedCompanions.size(), primaryOrderNo);
-        return SosNotifyVO.of(notifiedCompanions.size(), primaryOrderNo, now);
+        if (notifiedCompanions.isEmpty() && notifiedFamily.isEmpty()) {
+            // 没有任何投递发生，冷却键不该留着 —— 否则老人在 60 秒内即使有了新订单也发不出去
+            releaseRateLimit(rateKey, rateKeyOwned);
+        }
+
+        log.info("老人一键 SOS 已通知 | elderId={} | 陪诊员={} 人 | 家属={} 人 | primaryOrderNo={}",
+                elder.getId(), notifiedCompanions.size(), notifiedFamily.size(), primaryOrderNo);
+        return SosNotifyVO.of(notifiedCompanions.size(), notifiedFamily.size(), primaryOrderNo, now);
+    }
+
+    /**
+     * 查询该老人全部有效绑定家属。
+     *
+     * <p>查询失败返回空列表：收件人拿不到时宁可不发，也不猜人
+     * （与 {@code InternalMessageReminderDispatcher#queryFamilyIds} 同一取舍）。</p>
+     */
+    private List<Long> queryBoundFamilyIds(Long elderId) {
+        try {
+            return relationMapper.selectList(Wrappers.<FamilyElderRelation>lambdaQuery()
+                            .eq(FamilyElderRelation::getElderId, elderId)
+                            .eq(FamilyElderRelation::getStatus, BindStatus.BOUND.name())
+                            .select(FamilyElderRelation::getFamilyId))
+                    .stream()
+                    .map(FamilyElderRelation::getFamilyId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+        } catch (RuntimeException e) {
+            log.warn("SOS 家属收件人查询失败（不影响陪诊员侧投递） | elderId={} | {}", elderId, e.getMessage());
+            return List.of();
+        }
     }
 
     /**

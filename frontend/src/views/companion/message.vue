@@ -75,7 +75,8 @@ const unreadCount = computed(() => messages.value.filter((m) => !m.isRead).lengt
 let polling = null
 
 function toneOf(type = '') {
-  if (type === 'ELDER_SOS') return 'danger'
+  // ELDER_SOS / ELDER_SOS_FAMILY 不在 ORDER / MEDICATION 前缀族里，但语义上是最急的一类：必须落到 danger
+  if (type === 'ELDER_SOS' || type === 'ELDER_SOS_FAMILY') return 'danger'
   if (type.startsWith('ORDER')) return 'primary'
   if (type.startsWith('AUDIT')) return 'success'
   if (type.startsWith('MEDICATION') || type.startsWith('MISSED')) return 'danger'

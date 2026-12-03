@@ -1,18 +1,22 @@
 package org.company.nianglin.service;
 
 import org.company.nianglin.common.ResultCode;
+import org.company.nianglin.constant.BindStatus;
 import org.company.nianglin.constant.MessageType;
 import org.company.nianglin.constant.OrderStatus;
 import org.company.nianglin.constant.RedisKeyConstants;
 import org.company.nianglin.constant.RoleConstants;
 import org.company.nianglin.entity.CompanionOrder;
 import org.company.nianglin.entity.ElderProfile;
+import org.company.nianglin.entity.FamilyElderRelation;
 import org.company.nianglin.exception.BusinessException;
 import org.company.nianglin.mapper.CompanionOrderMapper;
 import org.company.nianglin.mapper.ElderProfileMapper;
+import org.company.nianglin.mapper.FamilyElderRelationMapper;
 import org.company.nianglin.security.LoginUser;
 import org.company.nianglin.service.impl.ElderSosServiceImpl;
 import org.company.nianglin.support.MybatisLambdaCache;
+import org.company.nianglin.util.ComplianceCheckUtil;
 import org.company.nianglin.util.MessageTemplateUtil;
 import org.company.nianglin.vo.SosNotifyVO;
 import org.junit.jupiter.api.AfterEach;
@@ -35,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -54,12 +60,17 @@ class ElderSosServiceTest {
     private static final Long ELDER_USER_ID = 201L;
     private static final Long ELDER_PROFILE_ID = 401L;
     private static final Long COMPANION_ID = 301L;
+    private static final Long FAMILY_A_ID = 501L;
+    private static final Long FAMILY_B_ID = 502L;
 
     @Mock
     private ElderProfileMapper elderProfileMapper;
 
     @Mock
     private CompanionOrderMapper orderMapper;
+
+    @Mock
+    private FamilyElderRelationMapper relationMapper;
 
     @Mock
     private MessageService messageService;
@@ -80,7 +91,8 @@ class ElderSosServiceTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(elderUser, null, List.of()));
 
-        elderSosService = new ElderSosServiceImpl(elderProfileMapper, orderMapper, messageService, redisTemplate);
+        elderSosService = new ElderSosServiceImpl(elderProfileMapper, orderMapper, relationMapper,
+                messageService, redisTemplate);
         // 与 application.yml 的 nianglin.sos.cooldown-seconds 默认值保持一致
         ReflectionTestUtils.setField(elderSosService, "cooldownSeconds", 60L);
     }
@@ -99,10 +111,12 @@ class ElderSosServiceTest {
         givenRateWindowAcquired();
         givenElderProfile();
         given(orderMapper.selectList(any())).willReturn(List.of(acceptedOrder(), inServiceOrder()));
+        given(relationMapper.selectList(any())).willReturn(List.of(familyRelation(FAMILY_A_ID), familyRelation(FAMILY_B_ID)));
 
         SosNotifyVO vo = elderSosService.triggerSos();
 
         assertEquals(1, vo.getNotifiedCount());
+        assertEquals(2, vo.getNotifiedFamilyCount());
         assertEquals("NL202612020002", vo.getOrderNo());
         assertNotNull(vo.getTriggeredAt());
 
@@ -120,19 +134,100 @@ class ElderSosServiceTest {
     }
 
     @Test
-    @DisplayName("无在途订单：返回 notifiedCount=0、不发送站内信、并释放冷却键")
-    void triggerSosWithoutActiveOrdersShouldReturnZeroAndReleaseRateKey() {
+    @DisplayName("无在途订单：陪诊员 0 人，但家属仍收到通知（家属是兜底接收人）")
+    void triggerSosWithoutActiveOrdersShouldStillNotifyFamily() {
         givenRateWindowAcquired();
         givenElderProfile();
         given(orderMapper.selectList(any())).willReturn(List.of());
+        given(relationMapper.selectList(any())).willReturn(List.of(familyRelation(FAMILY_A_ID)));
 
         SosNotifyVO vo = elderSosService.triggerSos();
 
         assertEquals(0, vo.getNotifiedCount());
+        assertEquals(1, vo.getNotifiedFamilyCount());
         assertNull(vo.getOrderNo());
-        verify(messageService, never()).send(any(), any(), any(), any());
-        // 没有投递发生就不该占用冷却窗口，否则老人 60 秒内有新订单也发不出去
+
+        // 无订单时 bizId 必须为 null：不拼一个指向不存在订单的路径
+        ArgumentCaptor<Map<String, Object>> paramsCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(messageService).send(eq(FAMILY_A_ID), eq(MessageType.ELDER_SOS_FAMILY), isNull(), paramsCaptor.capture());
+        assertNull(MessageTemplateUtil.linkUrl(MessageType.ELDER_SOS_FAMILY, null));
+
+        // 文案不能出现「订单 —」这种破折号正文
+        String rendered = MessageTemplateUtil.content(MessageType.ELDER_SOS_FAMILY, paramsCaptor.getValue());
+        assertTrue(rendered.contains("张*海"));
+        assertFalse(rendered.contains("订单"));
+        assertFalse(rendered.contains("—"));
+
+        // 家属已收到投递，冷却键应当保留（不能因为陪诊员 0 人就被释放）
+        verify(redisTemplate, never()).delete(anyString());
+    }
+
+    @Test
+    @DisplayName("无在途订单且无绑定家属：彻底无人可通知时释放冷却键")
+    void triggerSosWithoutAnyRecipientShouldReleaseRateKey() {
+        givenRateWindowAcquired();
+        givenElderProfile();
+        given(orderMapper.selectList(any())).willReturn(List.of());
+        given(relationMapper.selectList(any())).willReturn(List.of());
+
+        SosNotifyVO vo = elderSosService.triggerSos();
+
+        assertEquals(0, vo.getNotifiedCount());
+        assertEquals(0, vo.getNotifiedFamilyCount());
+        // 没有投递发生就不该占用冷却窗口，否则老人 60 秒内即使有了新订单也发不出去
         verify(redisTemplate).delete(RedisKeyConstants.sosRate(ELDER_USER_ID));
+    }
+
+    @Test
+    @DisplayName("同一人既是绑定家属又是该单陪诊员：只收 1 条（ELDER_SOS），不重复发家属版")
+    void triggerSosShouldNotDoubleNotifyFamilyWhoIsAlsoCompanion() {
+        givenRateWindowAcquired();
+        givenElderProfile();
+        given(orderMapper.selectList(any())).willReturn(List.of(inServiceOrder()));
+        // 家属列表里混入接单陪诊员，以及一个已解绑（不在查询结果里）的人
+        given(relationMapper.selectList(any())).willReturn(List.of(
+                familyRelation(COMPANION_ID), familyRelation(FAMILY_A_ID)));
+
+        SosNotifyVO vo = elderSosService.triggerSos();
+
+        assertEquals(1, vo.getNotifiedCount());
+        assertEquals(1, vo.getNotifiedFamilyCount());
+        verify(messageService, never()).send(eq(COMPANION_ID), eq(MessageType.ELDER_SOS_FAMILY), any(), any());
+        verify(messageService).send(eq(FAMILY_A_ID), eq(MessageType.ELDER_SOS_FAMILY), eq(1002L), any());
+    }
+
+    @Test
+    @DisplayName("SOS 家属侧：有在途订单时家属消息带上订单号，跳转跟诊详情页")
+    void triggerSosFamilyMessageShouldCarryOrderNoWhenOrderExists() {
+        givenRateWindowAcquired();
+        givenElderProfile();
+        given(orderMapper.selectList(any())).willReturn(List.of(inServiceOrder()));
+        given(relationMapper.selectList(any())).willReturn(List.of(familyRelation(FAMILY_A_ID)));
+
+        elderSosService.triggerSos();
+
+        ArgumentCaptor<Map<String, Object>> paramsCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(messageService).send(eq(FAMILY_A_ID), eq(MessageType.ELDER_SOS_FAMILY), eq(1002L), paramsCaptor.capture());
+
+        String rendered = MessageTemplateUtil.content(MessageType.ELDER_SOS_FAMILY, paramsCaptor.getValue());
+        assertTrue(rendered.contains("NL202612020002"));
+        assertEquals("/family/order/1002", MessageTemplateUtil.linkUrl(MessageType.ELDER_SOS_FAMILY, 1002L));
+    }
+
+    @Test
+    @DisplayName("家属侧文案不含诊断 / 处置建议，也不替家属决定呼救门槛（红线-1）")
+    void triggerSosFamilyTemplateShouldStayCompliant() {
+        Map<String, Object> params = new java.util.HashMap<>();
+        params.put("elderName", "张*海");
+        // 刻意用不含「120」的订单号：否则「文案里不出现 120」这条断言会被订单号误命中
+        params.put("orderNo", "NL-ORDER-9999");
+
+        String rendered = MessageTemplateUtil.content(MessageType.ELDER_SOS_FAMILY, params);
+
+        assertNull(ComplianceCheckUtil.firstHit(rendered));
+        assertFalse(rendered.contains("120"));
+        assertFalse(rendered.contains("诊断"));
+        assertFalse(rendered.contains("服用"));
     }
 
     @Test
@@ -143,6 +238,7 @@ class ElderSosServiceTest {
         SosNotifyVO vo = elderSosService.triggerSos();
 
         assertEquals(0, vo.getNotifiedCount());
+        assertEquals(0, vo.getNotifiedFamilyCount());
         assertNull(vo.getOrderNo());
         verify(orderMapper, never()).selectList(any());
         verify(messageService, never()).send(any(), any(), any(), any());
@@ -224,6 +320,15 @@ class ElderSosServiceTest {
         profile.setUserId(ELDER_USER_ID);
         profile.setName("张德海");
         given(elderProfileMapper.selectOne(any())).willReturn(profile);
+    }
+
+    /** 有效绑定家属关系 */
+    private FamilyElderRelation familyRelation(Long familyId) {
+        FamilyElderRelation relation = new FamilyElderRelation();
+        relation.setElderId(ELDER_PROFILE_ID);
+        relation.setFamilyId(familyId);
+        relation.setStatus(BindStatus.BOUND.name());
+        return relation;
     }
 
     /** 已接单，就诊时间更晚：排序在服务中之后 */

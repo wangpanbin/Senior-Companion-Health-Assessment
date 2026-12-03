@@ -162,6 +162,16 @@ public enum MessageType {
      * {@code bizId=orderId}，点击直达陪诊员订单执行页。
      */
     ELDER_SOS("老人紧急求助", MessageBizType.ORDER),
+    /**
+     * 老人一键紧急求助的<b>家属侧</b>（v1.7.2 · issue #71）：发给该老人全部有效绑定家属，
+     * {@code bizId=orderId}（无在途订单时为 {@code null}）。
+     *
+     * <p>与 {@link #ELDER_SOS} 分开成两个类型：两者跳转目标不同 ——
+     * 陪诊员跳订单执行页，家属跳订单详情或消息详情；且正文措辞不同
+     * （陪诊员是「你正在服务的老人」，家属是「你绑定照护的老人」）。
+     * 挤在一个类型里就得靠占位符猜身份，而猜错的那一侧会读到一句不属于自己的话。</p>
+     */
+    ELDER_SOS_FAMILY("老人紧急求助", MessageBizType.ORDER),
     SYSTEM_NOTICE("系统公告", MessageBizType.SYSTEM),
     ;
 

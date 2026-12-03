@@ -17,6 +17,7 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
     triggerElderSos.mockReset()
     triggerElderSos.mockResolvedValue({
       notifiedCount: 1,
+      notifiedFamilyCount: 2,
       orderNo: 'NL202612020001',
       triggeredAt: '2026-12-02 16:50:00'
     })
@@ -79,7 +80,7 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
     }
   }
 
-  it('支持音频时点击 SOS 响铃、调用后端通知在途陪诊员并可暂停/恢复/解除', async () => {
+  it('支持音频时点击 SOS 响铃、调用后端通知在途陪诊员与家属并可暂停/恢复/解除', async () => {
     installMockAudioContext()
     const wrapper = mountPanel()
 
@@ -92,7 +93,9 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
     expect(wrapper.find('.el-dialog-stub').exists()).toBe(true)
     expect(wrapper.text()).toContain('紧急求助铃声提醒中')
     expect(wrapper.text()).toContain('张奶奶')
-    expect(wrapper.text()).toContain('已同步通知在途陪诊员（1 人 · 订单 NL202612020001）')
+    // v1.7.2 起两侧都会投递，文案要把真实人数分开说清楚
+    const notifyText = wrapper.text().replace(/\s+/g, '')
+    expect(notifyText).toContain('已同步通知在途陪诊员（1人）、绑定家属（2人）·订单NL202612020001')
 
     const metaVals = wrapper.findAll('.sos-modal__meta-val')
     expect(metaVals[0].text()).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
@@ -117,12 +120,13 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
 
   it('无在途陪诊订单与接口失败时诚实提示仅本设备响铃', async () => {
     installMockAudioContext()
-    triggerElderSos.mockResolvedValueOnce({ notifiedCount: 0, orderNo: null })
+    triggerElderSos.mockResolvedValueOnce({ notifiedCount: 0, notifiedFamilyCount: 0, orderNo: null })
 
     const wrapper = mountPanel()
     await wrapper.find('.sos-card__trigger').trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('当前暂无在途陪诊订单')
+    // v1.7.2 起两那么都无人可通知时才降级为「仅本设备响铃」
+    expect(wrapper.text()).toContain('也没有绑定家属可通知')
 
     await wrapper.find('.sos-modal__btn--safe').trigger('click')
 
@@ -134,7 +138,7 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
     triggerElderSos.mockRejectedValueOnce(new Error('network'))
     await wrapper.find('.sos-card__trigger').trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('陪诊员提醒发送失败')
+    expect(wrapper.text()).toContain('紧急提醒发送失败')
 
     wrapper.unmount()
   })
@@ -193,7 +197,7 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
 
     // 7010 语义是「刚才已经发过了」，不是失败 —— 文案不得出现「发送失败」
     expect(wrapper.text()).toContain('刚刚已经发出过一次紧急提醒')
-    expect(wrapper.text()).not.toContain('陪诊员提醒发送失败')
+    expect(wrapper.text()).not.toContain('紧急提醒发送失败')
     // 铃声仍在持续，不因 7010 中断
     expect(wrapper.text()).toContain('紧急求助铃声提醒中')
 

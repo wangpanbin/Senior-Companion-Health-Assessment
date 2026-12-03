@@ -22,8 +22,8 @@ const loading = ref(true)
 const message = ref(null)
 
 function toneOf(type = '') {
-  // ELDER_SOS 不在 ORDER / MEDICATION 前缀族里，但语义上是最急的一类：必须落到 danger
-  if (type === 'ELDER_SOS') return 'danger'
+  // ELDER_SOS / ELDER_SOS_FAMILY 不在 ORDER / MEDICATION 前缀族里，但语义上是最急的一类：必须落到 danger
+  if (type === 'ELDER_SOS' || type === 'ELDER_SOS_FAMILY') return 'danger'
   if (type.startsWith('ORDER')) return 'primary'
   if (type.startsWith('AUDIT')) return 'success'
   if (type.startsWith('MEDICATION') || type.startsWith('MISSED')) return 'danger'
@@ -57,6 +57,13 @@ const relatedTarget = computed(() => {
   if (type === 'ELDER_SOS') {
     if (userStore.isCompanion && bizId) return `/companion/execute/${bizId}`
     if (userStore.isCompanion) return '/companion/message'
+    return ''
+  }
+
+  // ELDER_SOS_FAMILY 落地到家属侧订单详情；无在途订单时 bizId 为 null，
+  // 此时不给按钮（没有可跳转的订单，给了只会跳到 404）。
+  if (type === 'ELDER_SOS_FAMILY') {
+    if (userStore.isFamily && bizId) return `/family/order/${bizId}`
     return ''
   }
 

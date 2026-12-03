@@ -4,7 +4,7 @@
  *
  * - 点击即触发系统内紧急铃声提醒（Web Audio API 合成双音警报，离线稳定发声）；
  * - 弹出高对比度求助提醒框，防误触关闭，支持「暂停/恢复铃声」与「我已安全，解除求助」；
- * - 点击同时调 `POST /api/message/sos` 通知在途陪诊员（v1.7.0），并把真实结果如实告知；
+ * - 点击同时调 `POST /api/message/sos` 通知在途陪诊员与绑定家属（v1.7.2），并把真实结果如实告知；
  * - 只写 localStorage 以外的任何隐私数据，符合老人账号只读规则与隐私规范。
  */
 import { ref, computed, onBeforeUnmount } from 'vue'
@@ -28,6 +28,7 @@ const elapsedSeconds = ref(0)
 /** 后端通知状态：idle | sending | notified | none | duplicate | failed */
 const notifyStatus = ref('idle')
 const notifiedCount = ref(0)
+const notifiedFamilyCount = ref(0)
 const notifiedOrderNo = ref('')
 
 /**
@@ -102,13 +103,17 @@ function startCooldownTimer() {
 async function notifyCompanion() {
   notifyStatus.value = 'sending'
   notifiedCount.value = 0
+  notifiedFamilyCount.value = 0
   notifiedOrderNo.value = ''
   try {
     const res = await triggerElderSos()
     const count = Number(res?.notifiedCount ?? 0)
     notifiedCount.value = count
+    notifiedFamilyCount.value = Number(res?.notifiedFamilyCount ?? 0)
     notifiedOrderNo.value = res?.orderNo || ''
-    notifyStatus.value = count > 0 ? 'notified' : 'none'
+    // 「已通知」的判据是**陪诊员或家属任一侧投递成功**，不是只看陪诊员：
+    // v1.7.2 起家属是兜底接收人，无在途订单时家属仍然会收到
+    notifyStatus.value = count > 0 || notifiedFamilyCount.value > 0 ? 'notified' : 'none'
   } catch (err) {
     // 7010 = 冷却窗口内重复请求。语义是「刚才已经发过了」，不是失败 ——
     // 必须与前三种降级区分开，否则老人会以为这次求助没发出去。
@@ -176,7 +181,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="sos-card__copy">
         <h3 class="sos-card__title">一键 SOS 紧急求助</h3>
-        <p class="sos-card__desc">跌倒或突发不适时，点击立即响铃并通知当前在途陪诊员</p>
+        <p class="sos-card__desc">跌倒或突发不适时，点击立即响铃并通知当前在途陪诊员与绑定家属</p>
       </div>
     </div>
 
@@ -197,11 +202,11 @@ onBeforeUnmount(() => {
       <span>{{ triggerLabel }}</span>
     </button>
 
-    <!-- 诚实告知边界：本功能会本机响铃并向当前在途接单陪诊员发送站内信与实时弹窗提醒，
-         不自动通知家属或外部急救机构。 -->
+    <!-- 诚实告知边界：本功能会本机响铃并向当前在途接单陪诊员与绑定家属发送站内信与实时弹窗提醒，
+         不自动通知外部急救机构。 -->
     <p class="sos-card__note">
-      点击后本设备立即响铃，并同步提醒<strong>当前在途接单陪诊员</strong>；
-      不会自动通知家属或急救机构，如需外部救援请同时拨打 120。
+      点击后本设备立即响铃，并同步提醒<strong>当前在途接单陪诊员与绑定家属</strong>；
+      不会自动通知急救机构，如需外部救援请同时拨打 120。
     </p>
 
     <p v-if="lastResolvedAt" class="sos-card__history">
@@ -258,18 +263,22 @@ onBeforeUnmount(() => {
             'is-warn': notifyStatus === 'none' || notifyStatus === 'failed'
           }"
         >
-          <template v-if="notifyStatus === 'sending'">正在向当前在途陪诊员发送紧急提醒…</template>
+          <template v-if="notifyStatus === 'sending'">正在向当前在途陪诊员与绑定家属发送紧急提醒…</template>
           <template v-else-if="notifyStatus === 'notified'">
-            已同步通知在途陪诊员（{{ notifiedCount }} 人<template v-if="notifiedOrderNo"> · 订单 {{ notifiedOrderNo }}</template>）
+            已同步通知
+            <template v-if="notifiedCount > 0">在途陪诊员（{{ notifiedCount }} 人）</template>
+            <template v-if="notifiedCount > 0 && notifiedFamilyCount > 0">、</template>
+            <template v-if="notifiedFamilyCount > 0">绑定家属（{{ notifiedFamilyCount }} 人）</template>
+            <template v-if="notifiedOrderNo"> · 订单 {{ notifiedOrderNo }}</template>
           </template>
           <template v-else-if="notifyStatus === 'duplicate'">
-            刚刚已经发出过一次紧急提醒，本次不重复通知陪诊员；求助提醒仍在持续，请保持原地等待
+            刚刚已经发出过一次紧急提醒，本次不重复通知；求助提醒仍在持续，请保持原地等待
           </template>
           <template v-else-if="notifyStatus === 'none'">
-            当前暂无在途陪诊订单，仅本设备持续响铃，请直接联系家属或拨打 120
+            当前既无在途陪诊订单，也没有绑定家属可通知，仅本设备持续响铃，请直接拨打 120
           </template>
           <template v-else-if="notifyStatus === 'failed'">
-            陪诊员提醒发送失败，本设备持续响铃中，请直接联系家属或拨打 120
+            紧急提醒发送失败，本设备持续响铃中，请直接拨打 120
           </template>
         </p>
 
