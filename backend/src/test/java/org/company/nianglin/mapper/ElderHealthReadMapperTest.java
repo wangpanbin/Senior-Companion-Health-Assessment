@@ -162,7 +162,18 @@ class ElderHealthReadMapperTest {
         long toReview = longOf(row.get("toReviewOrders"));
         long risk = longOf(row.get("riskOrders"));
 
-        assertEquals(1L, waiting, "待接单订单数");
+        // ⚠️ 待接单数**不写死**：它与下面 riskOrders 一样，是随演示数据刷新而变的事实量。
+        // 种子曾只有 1 单 PENDING，V22 演示数据滚动刷新后变成 3 单 ——
+        // 把数字写进断言，等于把「种子恰好长什么样」当成了产品契约。
+        // 这里改成与实体查询逐条对照，锁的是口径而不是具体行数。
+        long expectedWaiting = companionOrderMapper.selectCount(
+                Wrappers.<CompanionOrder>lambdaQuery()
+                        .eq(CompanionOrder::getElderId, ELDER_ID)
+                        .eq(CompanionOrder::getStatus, "PENDING"));
+        assertEquals(expectedWaiting, waiting, "待接单订单数口径不符");
+        assertTrue(waiting > 0, "种子应至少有一单待接单，否则本用例失去意义");
+
+        // 已评价（REVIEWED）的订单不算待评价 —— 这是本条真正要锁的口径
         assertEquals(0L, toReview, "已评价的订单不算待评价");
         assertTrue(risk <= waiting, "高风险订单必然是待接单订单的子集");
 

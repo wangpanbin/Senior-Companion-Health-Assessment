@@ -6,6 +6,7 @@ import org.company.nianglin.entity.CompanionOrder;
 import org.company.nianglin.entity.CompanionProfile;
 import org.company.nianglin.mapper.CompanionOrderMapper;
 import org.company.nianglin.mapper.CompanionProfileMapper;
+import org.company.nianglin.mapper.OperationsMapper;
 import org.company.nianglin.service.support.matching.LegacySlotParser;
 import org.company.nianglin.service.support.matching.MatchingCandidate;
 import org.company.nianglin.vo.OperationsGapVO;
@@ -65,6 +66,9 @@ class OperationsGapRealDbTest {
     @Autowired
     private CompanionProfileMapper profileMapper;
 
+    @Autowired
+    private OperationsMapper operationsMapper;
+
     /* ================================================================== */
     /* 1 · 需求侧：待接未接单的分桶                                       */
     /* ================================================================== */
@@ -105,7 +109,7 @@ class OperationsGapRealDbTest {
         Map<String, Set<Long>> expected = new HashMap<>();
         int withoutSlots = 0;
         for (CompanionProfile profile : eligibleProfiles()) {
-            List<MatchingCandidate.AvailableSlot> slots = LegacySlotParser.parse(profile.getAvailableTime());
+            List<MatchingCandidate.AvailableSlot> slots = slotsOf(profile);
             if (slots.isEmpty()) {
                 withoutSlots++;
                 continue;
@@ -201,6 +205,59 @@ class OperationsGapRealDbTest {
         return profileMapper.selectList(Wrappers.<CompanionProfile>lambdaQuery()
                 .eq(CompanionProfile::getAuditStatus, "APPROVED")
                 .eq(CompanionProfile::getWorkStatus, "AVAILABLE"));
+    }
+
+    /**
+     * 取某个陪诊员的可服务时段，与服务端 {@code OperationsServiceImpl#gap} <b>同一套回退规则</b>。
+     *
+     * <p><b>为什么不能直接 {@code LegacySlotParser.parse(availableTime)}</b>：
+     * 服务端的真实取数顺序是「先看结构化表 {@code companion_available_slot}，
+     * 该陪诊员在结构化表里没有任何行时才回退解析自由文本」。
+     * 只在测试里解析自由文本，等于默认「结构化表永远为空」—— 一旦种子或真实数据
+     * 补上了结构化时段，两侧就会算出差值（V22 演示数据刷新后正是如此：
+     * 结构化时段从 08:00 起，而自由文本写的是 07:00 起，周一 7 点桶两边差 6 人）。</p>
+     *
+     * <p>两条取数路径互为对照的前提是「对照的是同一个口径」，
+     * 否则测出来的是「测试自己对回退规则理解错了」，而不是产品缺陷。</p>
+     */
+    private List<MatchingCandidate.AvailableSlot> slotsOf(CompanionProfile profile) {
+        List<MatchingCandidate.AvailableSlot> structured = structuredSlotsByCompanion()
+                .getOrDefault(profile.getUserId(), List.of());
+        if (!structured.isEmpty()) {
+            return structured;
+        }
+        return LegacySlotParser.parse(profile.getAvailableTime());
+    }
+
+    /**
+     * 结构化可服务时段（{@code companion_available_slot}），按陪诊员分组。
+     *
+     * <p>直接复用服务端同一张表的同一个 {@code @Select}，
+     * 不在这里另写一套查询 —— 对照的意义是「两条取数路径同一口径」，
+     * 如果连源查询都自己重写，就只能证明「我这两段代码彼此一致」。</p>
+     */
+    private Map<Long, List<MatchingCandidate.AvailableSlot>> structuredSlotsByCompanion() {
+        Map<Long, List<MatchingCandidate.AvailableSlot>> result = new HashMap<>();
+        List<Map<String, Object>> rows = operationsMapper.selectCompanionServiceSlots();
+        if (rows == null) {
+            return result;
+        }
+        for (Map<String, Object> row : rows) {
+            Object rawId = row.get("companionId");
+            Object rawWeekday = row.get("weekday");
+            Object rawStart = row.get("startTime");
+            Object rawEnd = row.get("endTime");
+            if (rawId == null || rawWeekday == null || rawStart == null || rawEnd == null) {
+                continue;
+            }
+            Long companionId = ((Number) rawId).longValue();
+            int weekday = ((Number) rawWeekday).intValue();
+            LocalTime start = rawStart instanceof LocalTime t ? t : LocalTime.parse(String.valueOf(rawStart));
+            LocalTime end = rawEnd instanceof LocalTime t ? t : LocalTime.parse(String.valueOf(rawEnd));
+            result.computeIfAbsent(companionId, key -> new ArrayList<>())
+                    .add(new MatchingCandidate.AvailableSlot(weekday, start, end));
+        }
+        return result;
     }
 
     /** 整点落在时段内的那些小时（与服务侧同一套规则） */

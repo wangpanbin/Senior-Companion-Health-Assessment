@@ -196,13 +196,19 @@ class OperationsRealDbTest {
         assertEquals(summary.getWarning() + summary.getUrgent(), itemCount(vo, "MATCH_WARNING"),
                 "超匹配预警时间订单数必须与履约风险中心一致");
 
-        // 独立算一遍：只统计待接单订单的风险档位
-        long manualRequired = ordersInRange().stream()
-                .filter(o -> "PENDING".equals(o.getStatus()))
+        // 独立算一遍：只统计待接单订单的风险档位。
+        //
+        // ⚠️ 必须按「全库当前状态」算，**不能**套 START_DATE/END_DATE 区间。
+        // 服务端前两项直接复用 fulfillmentSummary()，而履约风险中心回答的是
+        // 「此刻有多少单卡住了」—— 那是一个<b>跨历史区间</b>的当前状态量，
+        // 不是「某段时间内创建的订单」的量。两者只在「种子订单的 create_time
+        // 全都落在同一窗口内」时才恰好相等，一旦有订单在其他时间创建
+        // （V22 演示数据把下单时间滚到了近期），就会对不上。
+        List<CompanionOrder> pendingOrders = pendingOrdersAllTime();
+        long manualRequired = pendingOrders.stream()
                 .filter(o -> "MANUAL_REQUIRED".equals(o.getFulfillmentRisk()))
                 .count();
-        long raised = ordersInRange().stream()
-                .filter(o -> "PENDING".equals(o.getStatus()))
+        long raised = pendingOrders.stream()
                 .filter(o -> "WARNING".equals(o.getFulfillmentRisk()) || "URGENT".equals(o.getFulfillmentRisk()))
                 .count();
 
@@ -258,6 +264,17 @@ class OperationsRealDbTest {
     private List<CompanionOrder> ordersInRange() {
         return orderMapper.selectList(Wrappers.<CompanionOrder>lambdaQuery()
                 .between(CompanionOrder::getCreateTime, startTime(), endTime()));
+    }
+
+    /**
+     * 全库「当前待接单」订单（不限创建时间）。
+     *
+     * <p>与 {@code AdminService#fulfillmentSummary()} 同口径 —— 它回答的是
+     * 「此刻有多少单卡住了」，是一个跨历史区间的当前状态量。</p>
+     */
+    private List<CompanionOrder> pendingOrdersAllTime() {
+        return orderMapper.selectList(Wrappers.<CompanionOrder>lambdaQuery()
+                .eq(CompanionOrder::getStatus, "PENDING"));
     }
 
     private List<Complaint> complaintsInRange() {
