@@ -3,7 +3,7 @@
 > 本文件是**方案阶段**产物：项目侦察 + 章节分镜设计（叙事意图与边界）。
 > **逐镜施工表**（哪一帧用哪张真实截图、镜头怎么推、口播第几段、素材出处）见
 > [product-walkthrough-video-storyboard.md](product-walkthrough-video-storyboard.md) —— 那是施工真源。
-> 制作已按本方案推进到「分章工程可审片」阶段，进度见第十节。
+> 制作已完成并导出整片（518 秒 / 1920×1080 / 30fps），进度见第十节。
 
 | 项 | 值 |
 |---|---|
@@ -544,16 +544,33 @@ Reel Read:
 | 确认第七节口播稿 | ✅ | 37 条 / 1465 字，用户「剧本确认无误」 |
 | 3 张风格帧 | ✅ | 浅灰蓝底 + 可信蓝 #1f5fbf + 中性灰阶 + IBM Plex Mono，用户确认方向 |
 | 分章工程 | ✅ | `walkthrough-video/chapters/ch01..ch08` + 根 `chapters.json`（518s） |
-| 真实界面采集 | ✅ | 49 张真实截图（桌面 1920×1080 / 手机 375×812，2× DPR） |
+| 真实界面采集 | ✅ | 55 张真实截图（桌面 1920×1080 / 手机 375×812，2× DPR） |
 | AI TTS | ✅ | MiniMax `speech-2.8-hd` + `Chinese (Mandarin)_News_Anchor`，37 段全部贴回镜窗 |
 | 配乐与音效 | ✅ | 每章独立 score（Ambient / Lo-fi Tech）+ 极简 UI 音效，`audio/final.wav` 全部通过 `narration.mjs check` |
 | 逐镜施工表 | ✅ | [product-walkthrough-video-storyboard.md](product-walkthrough-video-storyboard.md) |
 | 逐章 QA | ✅ | 每章静帧 + `sheet.png` + `render --determinism` |
-| 导出整片 | ⏳ | 等逐章审片通过后跑 `build-long.mjs chapters.json`，导出前不动 MP4 |
+| 导出整片 | ✅ | 整片合成脚本（skill 的 `build-long`）→ `walkthrough-video/out/final.mp4`（31.95 MB） |
+| 整片验收 | ✅ | `inspect.mjs qa` 技术项 9/9 PASS：解码 15540 帧、1920×1080、30fps、518.000s、音轨存在、无黑帧、−15.3 LUFS、真峰 −1.4 dBTP |
 
-### 下一阶段
+### 成品与验收材料
 
-1. 逐章审片：按施工表的时间轴核对每个镜头的真实界面与数字口径。
-2. 审片通过后跑 `node <skill>/scripts/build-long.mjs walkthrough-video/chapters.json` 合成整片。
-3. 整片跑 `inspect.mjs qa`，再回工作区做终审导出。
-4. 文档同步：本文件第十节 + 施工表随成片定稿再更新一次。
+| 产物 | 路径 |
+|---|---|
+| 整片 MP4 | `walkthrough-video/out/final.mp4`（31.95 MB） |
+| 整片审片拼图 | `walkthrough-video/qa/final-sheet.png`（24 帧覆盖全片） |
+| 整片手机帧拼图 | `walkthrough-video/qa/final-phone.png` |
+| 音频波形 / 频谱 | `walkthrough-video/qa/final-audio-wave.png`、`walkthrough-video/qa/final-audio-spectrum.png` |
+| 分章工程 | `walkthrough-video/chapters/ch01..ch08`（各含 `index.html` / `timeline.js` / `deck.js` / `score.mjs` / `assets/shots/` / `audio/`） |
+| 章节缓存 | `walkthrough-video/.showreel-cache/`（整片合成脚本复用，避免重复渲染） |
+
+### 已完成
+
+1. 逐章审片：8 章静帧 + `sheet.png` + `render --determinism` 全部通过，8/8 确定性全绿。
+2. 整片合成：`node <skill>/scripts/build-long.mjs walkthrough-video/chapters.json`（未加 `--skip-qa`），8 章渲染 → 视频轨与音频轨分别拼接 → 混音输出。
+3. 整片验收：`inspect.mjs qa` 技术项 9/9 PASS，审片材料已回看 —— 落版数字 157/26/32/57/1916/309 与第八节口径表一致，合规脚注在末帧可见。
+4. 文档同步：本文件第十节与施工表已随成片定稿更新。
+
+### 后续可选
+
+- 若要出竖版（9:16）或字幕烧录版，重新排一版 `chapters.json` 的画布比例即可，章节素材与音轨不用重做。
+- 若要改口播，只替换 `walkthrough-video/narration/` 下的 ch01–ch08 脚本（镜窗表见 `walkthrough-video/narration/manifest.json`）并重跑 `tts_all.ps1` → `retime_narration.mjs` → `audio_all.ps1`，再跑一次整片合成（章节缓存按校验结果复用）。
