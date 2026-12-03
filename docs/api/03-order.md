@@ -70,6 +70,7 @@ M4 和 M3 一样，权限不是一个注解就能说完的，而是**三段式**
 | `companionName` | String | 脱敏 | 脱敏 | **全名** |
 | `address` | String | — | **✓** | ✓ |
 | `remark` | String | — | — | ✓ |
+| `scenarioCode` | String | ✓ | ✓ | ✓ |
 | `elderId` / `familyId` / `companionId` | Long | — | — | ✓ |
 | `paymentStatus` / `paymentStatusLabel` | String | — | — | ✓ |
 | `actualFee` | BigDecimal | — | — | ✓ |
@@ -356,6 +357,7 @@ M4 和 M3 一样，权限不是一个注解就能说完的，而是**三段式**
 | `address` | String | ✓ | ≤ 200 字符 | **服务地址**：陪诊类填医院地址；代办类填取送地点 |
 | `longitude` / `latitude` | BigDecimal | 建议 ✓ | 成对出现，只传一个视为未传 | 服务地址坐标。**不传则该单打卡 `4001` 永不触发**（距离校验被静默跳过），代办类尤其建议必传 |
 | `remark` | String | 否 | ≤ 500 字符 | 备注 |
+| `scenarioCode` | String | 否 | ≤ 32 字符；传了就必须是**已启用**的场景（否则 `400`） | V8 场景包：所选照护场景编码，见 [17-service-scenario.md](./17-service-scenario.md)。不选是合法的主流用法 |
 
 **`hospital` / `department` 由「DTO 上 @NotBlank」改为「服务端按 SKU 判定」**：
 代办类没有科室、`DELIVER_DOC` 没有医院。若继续在 DTO 上要求非空，家属只能瞎选一个假科室，

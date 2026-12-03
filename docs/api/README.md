@@ -29,6 +29,7 @@
 | [14-exam-prep.md](./14-exam-prep.md) | 检查准备提醒（静态字典 + 就诊前一天站内信） | V5 · B |
 | [15-product-feedback.md](./15-product-feedback.md) | 产品反馈（客户端建议 → 管理端处理） | M2 / M9（V6） |
 | [16-aftercare.md](./16-aftercare.md) | 诊后清单（检查报告 / 医嘱要点 / 复诊时间 + 两档复诊提醒） | ADR-0027 |
+| [17-service-scenario.md](./17-service-scenario.md) | 细分人群场景包（异地就医 / 孕产 / 术后复查的准备与提醒模板） | V8 |
 
 > **接口先行约定**：后端先按本文档出接口与 Mock 数据，前端用 Mock 开发，不等后端写完。
 > 接口一旦变更，必须在群内提前通知前端，并同步更新本文档与 Knife4j 注解。
@@ -681,3 +682,4 @@ M4 继续追加**订单状态机与相关方边界**：
 | v0.13.0 | 2026-11-28 | **服务 SKU 商品化**（[ADR-0025](../adr/0025-service-sku-packaging.md)）：新增 `GET /api/order/skus`（已登录）、`GET /api/order/quote`（仅 FAMILY）与 `GET /api/order/hall/config`（COMPANION）；`03-order.md` 新增 §二·补二；`POST /api/order` 请求体新增 `serviceSkuId`，`hospital` / `department` 由 `@NotBlank` 改为**服务端按 SKU 判定**（代办类无科室、`DELIVER_DOC` 无医院）；`OrderVO` 三套口径新增 `serviceType` / `serviceTypeLabel`；新增错误码 `3013`（SKU 不存在或已停用）；`3012` 文案由「到院 / 完成两个节点」改为「该 SKU 的必填节点集」，含义变宽但码值不变 | — |
 | v0.15.0 | 2026-12-03 | **诊后清单结构化留存**（[ADR-0027](../adr/0027-aftercare-checklist.md)）：新增 [16-aftercare.md](./16-aftercare.md) 与 `/api/aftercare/**` 14 个端点 —— 清单容器（幂等创建 / 备注）+ 三类条目（检查报告 / 医嘱要点 / 复诊）CRUD + 复诊状态标记 + 报告附件专属上传与受控读取；新增 `AftercareFollowupScheduler` 两档复诊提醒（前 1 天 + 当天 08:00–10:00，仅站内信，发家属 + 老人；`07-message.md` v1.8.0 新增业务域 `AFTERCARE` 与两个复诊提醒类型）；健康时间线新增第 5 类 `AFTERCARE`；`from-order` 用药草稿线索扩展为「清单优先、小结兜底」；新开 13xxx 错误码段（13001–13008）；`UploadAccessGuardFilter` 受控读取名单 + `AFTERCARE_REPORT`（**安全必需**，否则附件可直连） | — |
 | v0.14.0 | 2026-12-02 | **老人一键 SOS**（`07-message.md` v1.7.0 / v1.7.1）：新增 `POST /api/message/sos`（仅 `ELDER`，`@AllowElderWrite` 放行）—— 历史上**第一条「老人主动发起写操作」的业务接口**，访问端点不写任何业务数据、只投递通知；新增消息类型 `ELDER_SOS` 与错误码 `7010`（冷却窗口内重复请求）；7xxx 段扩至 7001-7010；权限矩阵站内信行标注该例外；SSE `NEW_MESSAGE` 负载自 v1.7.0 起补 `bizId` / `linkUrl`（纯增量，向后兼容） | — |
+| v0.16.0 | 2026-12-03 | **V8 细分人群场景包**：新增 [17-service-scenario.md](./17-service-scenario.md) 与 `GET /api/scenario`、`GET /api/scenario/{code}`（已登录可读；只返回 `enabled = 1`，编码不存在或停用统一 404）；`POST /api/order` 请求体新增可选 `scenarioCode`（传了必须是已启用场景，否则 `400`），`OrderVO` 三套口径新增 `scenarioCode`；迁移 `V24__service_scenario.sql` 新建 `service_scenario` / `scenario_prep_item` 并给 `companion_order` 加可空列。**场景不影响价格、状态流转与结算，也不返回场景名**（名称由前端从目录解析） | — |
