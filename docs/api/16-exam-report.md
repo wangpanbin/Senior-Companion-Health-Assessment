@@ -51,13 +51,18 @@
 
 | # | 方法 | 路径 | 说明 | 角色 |
 |---|---|---|---|---|
-| 1 | POST | `/api/file/upload` | 上传报告文件（`bizType=EXAM_REPORT`） | FAMILY / ELDER |
-| 2 | POST | `/api/exam-report` | 建归档记录 | FAMILY / ELDER |
+| 1 | POST | `/api/file/upload` | 上传报告文件（`bizType=EXAM_REPORT`） | FAMILY |
+| 2 | POST | `/api/exam-report` | 建归档记录 | FAMILY |
 | 3 | GET | `/api/exam-report` | 分页列表（按老人，可按标题/医院搜索） | FAMILY / ELDER / COMPANION / ADMIN |
-| 4 | GET | `/api/exam-report/{id}` | 详情（含 `ocrText`、文件 `url`） | 同上 |
+| 4 | GET | `/api/exam-report/{id}` | 详情（含 `ocrText`、受控读取地址） | 同上 |
 | 5 | DELETE | `/api/exam-report/{id}` | 逻辑删除 | 上传人 / 绑定家属 / ADMIN |
+| 6 | GET | `/api/exam-report/{id}/file` | 受控读取原件（流式、内联） | 同 #3 |
 
 > 上传（#1）不新建接口，只把 `EXAM_REPORT` 加进 `FileBizType` 白名单。
+>
+> ⚠️ **ELDER 只读**：项目硬规则「老人账号只读」，故建档（#2）与删除（#5）仅 FAMILY 可用；
+> 老人本人可以**看**（#3/#4/#6），不能建也不能删。这是与全局规则一致的口径，
+> 不要因为「报告是他自己的」就放开写权限。
 
 ---
 

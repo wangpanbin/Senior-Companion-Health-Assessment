@@ -122,15 +122,24 @@ public class UploadAccessGuardFilter extends OncePerRequestFilter {
                 .eq(SysFile::getStoredName, storedName)
                 .last("limit 1"));
 
-        // 失败关闭：命中登记表且不是证件（头像 / 打卡照片 / 聊天媒体）才放行；
-        // 查不到登记（未登记 / 记录被逻辑删除）一律按证件同样拒绝 —— 否则只要把
-        // sys_file 记录删掉，证件原始 URL 就会重新变成公开可直连，收紧形同虚设。
-        if (file != null && !FileBizType.COMPANION_CERT.name().equals(file.getBizType())) {
+        // 失败关闭：命中登记表且**不属于受控类型**才放行；查不到登记
+        // （未登记 / 记录被逻辑删除）一律按受控类型同样拒绝 —— 否则只要把
+        // sys_file 记录删掉，原件原始 URL 就会重新变成公开可直连，收紧形同虚设。
+        //
+        // 受控类型（直连一律 403，只能走带鉴权的端点）：
+        //   · COMPANION_CERT —— 陪诊员资质证件，走 GET /api/file/cert
+        //   · EXAM_REPORT    —— 检查报告 / 化验单（V7 报告资料库），走
+        //                       GET /api/exam-report/{id}/file
+        // EXAM_REPORT 必须在这里拦：报告是个人医疗资料，静态路径不经过任何
+        // 归属校验，只靠控制器层守卫挡不住"直接拼 URL 读取"。
+        if (file != null
+                && !FileBizType.COMPANION_CERT.name().equals(file.getBizType())
+                && !FileBizType.EXAM_REPORT.name().equals(file.getBizType())) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        log.warn("上传文件直连被拒（证件或未登记） | {}", uri);
+        log.warn("上传文件直连被拒（受控类型或未登记） | {}", uri);
         SecurityJsonWriter.write(response, objectMapper, HttpStatus.FORBIDDEN.value(),
                 Result.fail(ResultCode.FORBIDDEN, "该文件不可直接访问，需通过鉴权接口获取"));
     }
