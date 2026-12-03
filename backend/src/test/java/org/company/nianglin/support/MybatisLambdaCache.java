@@ -13,6 +13,7 @@ import org.company.nianglin.entity.CompanionProfile;
 import org.company.nianglin.entity.CompanionTrack;
 import org.company.nianglin.entity.Complaint;
 import org.company.nianglin.entity.ElderProfile;
+import org.company.nianglin.entity.ExamReport;
 import org.company.nianglin.entity.FamilyElderRelation;
 import org.company.nianglin.entity.InternalMessage;
 import org.company.nianglin.entity.MedicationPlan;
@@ -107,6 +108,9 @@ public final class MybatisLambdaCache {
             // V3.9 常用陪诊员收藏：同样不继承 BaseEntity（无 deleted 列），
             // 但仍需登记 —— warmer 走 TableInfoHelper，与 BaseEntity 无关
             FamilyElderFavoriteCompanion.class,
+            // V7 报告资料库：继承 BaseEntity，但 ExamReportServiceTest 的纯 Mockito
+            // 单测会用 LambdaQueryWrapper 查 fileId / elderId，不登记就会「单独跑红」
+            ExamReport.class,
     };
 
     /** 进程级只做一次，TableInfoHelper 本身就是全局缓存 */

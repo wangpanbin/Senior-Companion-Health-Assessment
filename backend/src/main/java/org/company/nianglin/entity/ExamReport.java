@@ -9,7 +9,7 @@ import org.company.nianglin.common.BaseEntity;
 import java.time.LocalDate;
 
 /**
- * ExamReport —— 对应表 {@code exam_report}（Flyway {@code V19}）。
+ * ExamReport —— 对应表 {@code exam_report}（Flyway {@code V23}）。
  *
  * <p>报告资料库：既往检查报告 / 化验单的集中归档（V7）。
  * 契约见 {@code docs/api/16-exam-report.md}。</p>

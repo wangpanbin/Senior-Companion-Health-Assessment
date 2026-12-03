@@ -21,7 +21,7 @@
 
 ---
 
-## 1 · 数据模型 `exam_report`（Flyway `V19`）
+## 1 · 数据模型 `exam_report`（Flyway `V23`）
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
