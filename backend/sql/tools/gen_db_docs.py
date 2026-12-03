@@ -409,9 +409,25 @@ def doc_readme(tables, counts):
     L.append("| V11 | `V11__medication_notify_level.sql` | `medication_task` 增 `notify_level` 升级级别列（V5 漏服多级升级） | 裸 `ALTER TABLE`（Flyway 每版本只跑一次，不加守卫） |")
     L.append("| V12 | `V12__exam_prep_dict.sql` | `sys_dict` 新增 `EXAM_PREP` 检查准备字典 6 条（V5 · B） | 纯增量种子；`ON DUPLICATE KEY UPDATE` 不覆盖已调值 |")
     L.append("| V13 | `V13__product_feedback.sql` | 产品反馈表 `product_feedback`（V6）；同时刷新 `sys_file.biz_type` 列注释纳入 `FEEDBACK` | 纯增量建表；`ALTER TABLE ... MODIFY COLUMN` 只改注释元数据，可重复执行 |")
+    L.append("| V14 | `V14__check_constraints.sql` | 枚举 / 金额列的库级 CHECK 约束（最终复盘 DB-01）：`sys_user.status`、`elder_profile.bind_status`、`family_elder_relation.status`、`companion_order` 的 `status` / `payment_status` / `fee` / `actual_fee`、`order_fee_item` 的 `item_type` / `amount`、`medication_task.status`、`complaint.status`、`product_feedback.status` | 裸 `ALTER TABLE ... ADD CONSTRAINT CHECK`；会校验存量数据，脏数据会让迁移失败（刻意如此） |")
+    L.append("| V15 | `V15__review_resequence.sql` | 评价可重评（closure-2026-11 · P1-2）：`order_review` 增 `review_seq` 重评序号，唯一键由 `uk_order_id` 改为 `uk_order_id_seq(order_id, review_seq)` | 纯增量增列 + 换唯一键（破坏性：先查同订单多条评价的脏数据） |")
+    L.append("| V16 | `V16__arbitrate_flags.sql` | 仲裁执法开关落结构化字段（closure-2026-11 · P1-3）：`arbitrate_flag` 语义定死并补注释，新增 `refund_flag` | 纯增量 `MODIFY COLUMN` 注释 + `ADD COLUMN` |")
+    L.append("| V17 | `V17__chat_client_msg_id.sql` | 聊天消息幂等键（closure-2026-11 · P2-4）：`chat_message` 增 `client_msg_id` 与唯一键 `uk_order_sender_client_msg(order_id, sender_id, client_msg_id)`；不传即不幂等（NULL 不参与唯一约束） | 纯增量增列 + 加唯一键 |")
+    L.append("| V18 | `V18__vital_dedup_include_operator.sql` | 体征去重键加入录入人（收口 B · P2-2）：`dedup_key` 生成列从「老人 + 类型 + 分钟」扩为「老人 + 类型 + 分钟 + 录入人」，同分钟两台血压计的两个值都保留 | 换生成列表达式 + 重建 `uk_vital_dedup`；旧键更严格，历史数据不会失败 |")
+    L.append("| V19 | `V19__service_sku.sql` | 服务 SKU 商品化（ADR-0025）：新建 `service_sku`（价格与履约规则真源）+ 6 条种子；`companion_order` 增 `service_sku_id` / `service_type` 与索引；`hospital` / `department` 放宽为可空；停用 `sys_dict.SERVICE_TYPE` 三条旧项 | 纯增量建表 + 增列 + 可空放宽；种子为固定 id 的 `INSERT` |")
+    L.append("| V20 | `V20__favorite_companion.sql` | 常用陪诊员收藏（V3.9 · ADR-0026 affinity 维度数据源）：新建 `family_elder_favorite_companion`，唯一键 `(family_id, elder_id, companion_id)`；**无 `deleted` 列**，取消收藏为物理删除；`level` 加 CHECK | 纯增量建表；**刻意不预置种子** |")
+    L.append("| V21 | `V21__service_sku_backfill_terminal_only.sql` | 修正 V19 的存量回填口径（ADR-0025）：`service_sku_id` 只回填已终态订单（COMPLETED / REVIEWED / CANCELLED），在途单退回 NULL —— 避免「部署瞬间把在途单的必填打卡集从 2 个扩到 5 个」而永远完不了结 | 以 `flyway_schema_history` 中 V19 的 `installed_on` 为边界做条件 UPDATE；查不到则不动数据 |")
+    L.append("| V22 | `V22__demo_seed_refresh.sql` | 演示数据滚动刷新：把业务窗口从 V2 钉死的 2026-08~09 滚到「近 30 天 + 未来 5 天」，补齐订单大厅 / 工作台 / 收入 / 聊天 / 体征 / 排班 / 通知偏好 / 短信回执。由 `backend/sql/tools/gen_demo_refresh.py` 生成 | 纯追加：id 走 `9xxxxxxx` 大号段，时间全部相对 `CURDATE()/NOW()`，`ON DUPLICATE KEY UPDATE id = id` + `NOT EXISTS` 守卫，可反复重跑 |")
+    L.append("")
+    L.append("> **V22 不造附件**：一行 `sys_file` 都不插，`service_photos` / `order_checkin.photos` 一律 NULL，")
+    L.append("> 聊天只发 `TEXT`。图片字节不在仓库里（`backend/uploads/` 已被 `.gitignore` 忽略），")
+    L.append("> 凭空编一个 `/uploads/202612/xxx.png` 只会在页面上渲染成裂图。要走真实照片，请用上传接口。")
     L.append("")
     L.append("> **已执行的脚本不得再改**：`validate-on-migrate: true` 会校验 checksum，")
     L.append("> 改动 V2 会导致下次启动迁移失败。追加数据一律新开版本号（V4、V5、V6…）。")
+    L.append("")
+    L.append("> **V22 的 `UPDATE` 段是幂等的例外说明**：它只改「仍是 PENDING 且已过时点」的用药任务；")
+    L.append("> 重跑不会把已确认（TAKEN）的记录翻回漏服，因此可以安全重复执行。")
     L.append("")
     L.append("> **V3.7 家属智能助手（M14）：无数据库迁移 —— 本版未新增任何表或列。**")
     L.append("> 助手的对话历史**只存浏览器 `sessionStorage`**（后端不落库）；助手计算服务**无状态、无鉴权、无数据库连接**，工具数据由 Java 门面在单次请求内装配。")
@@ -764,36 +780,43 @@ def doc_seed(tables, counts):
     total = sum(counts.get(t["table"], 0) for t in tables)
     L.append("共 %d 张表、当前运行库 **%s** 行；下表行数是生成文档时的**运行库快照**（含 E2E 产生的业务数据）。" % (len(tables), format(total, ",")))
     L.append("")
-    L.append("V2 种子覆盖 V1 的 20 张业务表，每张 ≥30 行；V4/V5/V6/V7 增量表只建表、不预置种子，")
-    L.append("订单聊天消息等运行期数据由用户操作产生，行数为 0 不是数据缺失。")
+    L.append("V2 种子覆盖 V1 的 20 张业务表，每张 ≥30 行；V4/V5/V6/V7/V8/V9 等增量表只建表、不预置种子。")
+    L.append("V22（演示数据滚动刷新）把业务窗口从 V2 钉死的 2026-08~09 滚到「近 30 天 + 未来 5 天」，")
+    L.append("因此下表里有几张表的当前行数**大于** V2 的种子量 —— 那些多出来的行是 V22 补的，不是重复灌数据。")
+    L.append("说明列里的数字专指 **V2 种子的构成**，不代表当前行数；要看现在有多少行，以上面的行数列为准。")
     L.append("")
-    L.append("| 表 | 中文名 | 行数 | 说明 |")
+    L.append("| 表 | 中文名 | 当前行数 | 说明（V2 种子构成） |")
     L.append("|---|---|---|---|")
     note = {
         "sys_user": "92 个账号：老人 30 / 家属 30 / 陪诊员 30 / 管理员 2（含 1 个已封禁的 `elder030`）",
-        "sys_login_log": "成功 32 / 失败 8；失败原因覆盖「账号或密码错误 / 验证码错误或已过期 / 账号已被封禁 / 登录失败次数过多已锁定」4 类",
-        "sys_dict": "7 类：医院 10 / 科室 15 / 服务类型 3 / 投诉类型 6 / 行动能力 3 / 订单状态 6 / 结算状态 2",
-        "sys_file": "4 类 biz_type：打卡照片 12 / 资质证件 12 / 投诉证据 6 / 评价图片 6，含 pdf 证书",
+        "sys_login_log": "V2 成功 32 / 失败 8；失败原因覆盖「账号或密码错误 / 验证码错误或已过期 / 账号已被封禁 / 登录失败次数过多已锁定」4 类；其余为运行期登录与 E2E 产生",
+        "sys_dict": "7 类：医院 10 / 科室 15 / 服务类型 3（V19 起停用）/ 投诉类型 6 / 行动能力 3 / 订单状态 6 / 结算状态 2；另有 V10 的 `OPS_PARAM` 4 条与 V12 的 `EXAM_PREP` 6 条",
+        "sys_file": "V2 4 类 biz_type：打卡照片 12 / 资质证件 12 / 投诉证据 6 / 评价图片 6；其余为运行期上传（头像等）",
         "admin_oper_log": "36 条 + V3 补 1 条；6 种操作类型（资质审核 24 / 封禁 4 / 重置密码 3 / 投诉处理 3 / 纠纷仲裁 2 / 公告 1）",
         "elder_profile": "32 份档案，其中 2 份 `bind_status=UNBOUND` 且 `user_id` 为空（家属代建未绑定：431 / 432）",
         "family_elder_relation": "30 条有效绑定 + V3 补 1 条已解绑（`status=UNBOUND`，带 `unbind_time`）",
         "companion_audit_record": "APPROVED 25 / PENDING 6 / REJECTED 3，驳回记录带驳回原因",
         "companion_profile": "含待审核 / 已驳回 / 健康证已过期 2 人；评分区间 0.00–4.90",
-        "companion_order": "原 60 条覆盖 5 种状态；V3 补 3 条 CANCELLED，**6 种状态全覆盖**",
-        "order_status_log": "232 条 + V3 补 14 条；每个订单至少 1 条，已完成订单有完整 5 段流转链路",
+        "companion_order": "V2 原 60 条覆盖 5 种状态；V3 补 3 条 CANCELLED，**6 种状态全覆盖**；V22 另补 33 条演示单（时间锚在今天，6 种状态齐全）",
+        "order_status_log": "V2 232 条 + V3 补 14 条；每个订单至少 1 条，已完成订单有完整 5 段流转链路；V22 按状态机链路另补 110 条",
         "order_reject_log": "仅针对 PENDING 订单，36 条且 `(order_id, companion_id)` 无重复",
-        "order_checkin": "272 条，6 个节点齐全（出发 54 / 到院 46 / 就诊中 46 / 取药 42 / 离院 42 / 完成 42）；13 条异常打卡",
-        "companion_track": "544 个轨迹点，按订单 × 时间递增，含定位精度与速度",
+        "order_checkin": "V2 272 条，6 个节点齐全（出发 54 / 到院 46 / 就诊中 46 / 取药 42 / 离院 42 / 完成 42）；13 条异常打卡；V22 按 SKU 的 `required_nodes` 另补 96 条",
+        "companion_track": "V2 544 个轨迹点，按订单 × 时间递增，含定位精度与速度；V22 每个打卡节点前后各补 1 个点",
         "medicine_dict": "61 种药，常用药 49 种；剂型 5 类（片剂 46 / 胶囊 8 / 口服液 3 / 其他 3 / 注射剂 1）；每条带免责声明",
         "medication_plan": "36 条，18 条长期用药（`end_date IS NULL`）；6 条含 `00:30` 跨零点时点；36/36 满足 `JSON_LENGTH(time_points) = frequency`",
-        "medication_task": "520 条：TAKEN 327 / MISSED 120 / PENDING 73；55 条 MISSED 且 `was_missed=1`（漏服后补记）",
-        "order_review": "30 条评分 2–5 星；含 6 条匿名、1 条管理员判定无效（`is_valid=0`）；V3 补 1 条 1 星差评",
+        "medication_task": "V2 种下 520 条（TAKEN 327 / MISSED 120 / PENDING 73，其中 55 条 MISSED 且 `was_missed=1`）；V22 把 ACTIVE 计划续到「今天 + 3 天」并回写近 7 天状态",
+        "order_review": "V2 30 条评分 2–5 星；含 6 条匿名、1 条管理员判定无效（`is_valid=0`）；V3 补 1 条 1 星差评；V22 另补 12 条（3–5 星，含 1 条 3 星差评样本）",
         "complaint": "32 条：PENDING 10 / RESOLVED 11 / PROCESSING 6 / REJECTED 5；6 类投诉类型齐全；11 条 `penalty_to_target=1`；最长正文 440 字",
-        "internal_message": "72 条 + V3 补 3 条；9 种消息类型（原每类 8 条）；已读 25 / 未读 50",
-        "chat_message": "V5 不预置；行数为运行期订单聊天快照（M13 测试/演示产生）",
-        "chat_read_cursor": "V5 不预置；每订单每用户最多一条，行数为运行期已读上报快照",
-        "order_fulfillment_event": "V6 不预置；行数为运行期履约事件流水快照（V3.1 联调产生）",
-        "companion_available_slot": "V7 不预置；行数为运行期结构化排班快照（陪诊员自行登记可服务时段后产生；老数据仍回退解析 `companion_profile.available_time`）",
+        "internal_message": "V2 72 条 + V3 补 3 条；9 种消息类型（原每类 8 条）；V22 按订单补下单 / 接单 / 完成 / 取消通知",
+        "chat_message": "V5 不预置；V22 为已接单订单补文字对话（会话 = 订单，ADR-0011）；媒体消息不预置（不造附件）",
+        "chat_read_cursor": "V5 不预置；V22 每会话两条（家属留 1 条未读，让未读角标非零）",
+        "order_fulfillment_event": "V6 不预置；V22 每单一条 `ORDER_CREATED`，`to_risk` 与订单 `fulfillment_risk` 一致",
+        "notification_preference": "V8 不预置；V22 为全体家属补默认偏好，并留出关掉开关的样本",
+        "sms_send_log": "V8 不预置；V22 按近 30 天的漏服任务补回执，只存脱敏号 `138****0001`，含少量 FAILED 样本",
+        "vital_sign_record": "V9 不预置；V22 为 10 位老人补近 30 天血压 / 血糖 / 体重，**只存数值，无分级字段**",
+        "order_fee_item": "V4 不预置；V22 为已完成订单补 SERVICE + ADVANCE 明细，`actual_fee = SUM(amount)`",
+        "family_elder_favorite_companion": "V20 刻意不预置（收藏是用户行为，伪造只会让「服务过本老人 N 单」变成假话）；V22 补 10 条演示用收藏",
+        "companion_available_slot": "V7 不预置；V22 为已通过审核的陪诊员补周一至周五 08:00–18:00 排班；老数据仍回退解析 `companion_profile.available_time`",
     }
     for domain, names in DOMAINS:
         for name in names:
@@ -801,6 +824,8 @@ def doc_seed(tables, counts):
             L.append("| `%s` | %s | %d | %s |" % (
                 t["table"], TABLE_CN.get(t["table"], t["comment"]),
                 counts.get(t["table"], 0), note.get(t["table"], "")))
+    L.append("")
+    L.append("> 表与行数是**运行库快照**（含 V22 演示数据与 E2E 产生的业务数据）；说明列只描述 V2 种子构成。")
     L.append("")
     L.append("## 二、边界场景覆盖（答辩演示用）")
     L.append("")
@@ -816,6 +841,13 @@ def doc_seed(tables, counts):
     L.append("| 健康证过期 | `companion_profile` 2 人 `health_cert_expire < CURDATE()` | 系统自动置为不可接单 |")
     L.append("| 账号已被封禁 | `sys_user` id 230（`elder030`）`status='DISABLED'` | 登录被拦截 + 失败日志落库 |")
     L.append("| 拒单后不再显示 | `order_reject_log` 36 条，订单本身仍为 PENDING | 「拒单不改变订单状态」 |")
+    L.append("| 订单大厅非空（V22） | 6 条 `PENDING` 且 `companion_id IS NULL`、就诊日在未来 1~4 天 | 大厅推荐 / 抢单主流程 |")
+    L.append("| 服务中与待服务（V22） | `IN_SERVICE` 3 条（今日 2 + 昨日 1）、`ACCEPTED` 5 条；打卡停在「就诊中」 | 工作台、打卡「可跳过不可回退」 |")
+    L.append("| 待评价与待结算（V22） | `COMPLETED` 4 条待评价；`COMPLETED/REVIEWED` 里 `payment_status='UNPAID'` 的进结算台账 | 评价链路与线下结算核定 |")
+    L.append("| 管理员强制终止（V22） | 订单 9010033 `arbitrate_flag=1` + `refund_flag=1`，链路 `ACCEPTED→IN_SERVICE→CANCELLED` | 纠纷仲裁与违规计次 |")
+    L.append("| 聊天会话（V22） | 26 个会话共 208 条文字消息；家属侧留 1 条未读 | 订单内聊天与未读角标 |")
+    L.append("| 体征趋势（V22） | 10 位老人近 30 天：血压 150 / 血糖 70 / 体重 40 条 | 血压曲线、血糖分场景、体重趋势 |")
+    L.append("| 用药今日三桶（V22） | `plan_date = CURDATE()` 同时有 TAKEN / MISSED / PENDING | 「已服 + 待服 + 漏服 = 总数」口径 |")
     L.append("| 异常打卡 | `order_checkin` 13 条 `is_abnormal=1`，`distance` 远超阈值 | 定位校验与异常告警 |")
     L.append("| 跨零点服药 | `medication_plan` 6 条 `time_points` 含 `00:30` | 跨日任务生成 |")
     L.append("| 长期用药 | `medication_plan` 18 条 `end_date IS NULL` | 无终止日期的计划 |")

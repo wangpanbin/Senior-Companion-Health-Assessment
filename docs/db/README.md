@@ -40,41 +40,41 @@
 
 ## 三、表清单
 
-共 **31** 张表，当前运行库合计 **5,992** 行（行数为文档生成时的库内快照）。
+共 **31** 张表，当前运行库合计 **9,844** 行（行数为文档生成时的库内快照）。
 
 | # | 表名 | 中文名 | 模块 | 字段数 | 索引数 | 种子行数 |
 |---|---|---|---|---|---|---|
 | 1 | `sys_user` | 用户主表（四类角色共用） | M2/M3 | 16 | 6 | 93 |
-| 2 | `sys_login_log` | 登录日志表（只增不改） | M2 | 12 | 4 | 2814 |
+| 2 | `sys_login_log` | 登录日志表（只增不改） | M2 | 12 | 4 | 2882 |
 | 3 | `sys_dict` | 数据字典表 | M0 | 11 | 3 | 55 |
-| 4 | `sys_file` | 附件统一登记表 | M0/M3 | 15 | 4 | 120 |
+| 4 | `sys_file` | 附件统一登记表 | M0/M3 | 15 | 4 | 134 |
 | 5 | `admin_oper_log` | 管理员操作日志表（只增不改不删） | M9 | 17 | 5 | 41 |
 | 6 | `elder_profile` | 老人档案表 | M3 | 20 | 6 | 32 |
 | 7 | `family_elder_relation` | 家属-老人绑定关系表 | M3 | 12 | 4 | 31 |
 | 8 | `companion_audit_record` | 陪诊员资质申请记录表 | M9 | 17 | 4 | 34 |
 | 9 | `companion_profile` | 陪诊员业务资料表 | M3/M9 | 28 | 6 | 30 |
-| 10 | `companion_available_slot` | 陪诊员可服务时段表（V3.4 结构化排班） | M3/M4 | 8 | 3 | 0 |
-| 11 | `family_elder_favorite_companion` | 家属为某老人收藏 / 指定的常用陪诊员（V3.9，无 deleted 列，ADR-0026） | V3.9 / ADR-0026 | 7 | 4 | 0 |
+| 10 | `companion_available_slot` | 陪诊员可服务时段表（V3.4 结构化排班） | M3/M4 | 8 | 3 | 130 |
+| 11 | `family_elder_favorite_companion` | 家属为某老人收藏 / 指定的常用陪诊员（V3.9，无 deleted 列，ADR-0026） | V3.9 / ADR-0026 | 7 | 4 | 10 |
 | 12 | `service_sku` | 服务商品 SKU（价格与履约规则真源，ADR-0025） | M4/ADR-0025 | 14 | 3 | 6 |
-| 13 | `companion_order` | 陪诊订单主表 | M4 | 37 | 11 | 65 |
-| 14 | `order_status_log` | 订单状态流转日志表（只增不改） | M4 | 13 | 4 | 261 |
+| 13 | `companion_order` | 陪诊订单主表 | M4 | 37 | 11 | 99 |
+| 14 | `order_status_log` | 订单状态流转日志表（只增不改） | M4 | 13 | 4 | 372 |
 | 15 | `order_reject_log` | 陪诊员拒单记录表 | M4 | 8 | 3 | 36 |
-| 16 | `order_checkin` | 陪诊打卡记录表 | M5 | 16 | 4 | 272 |
-| 17 | `companion_track` | 陪诊轨迹点表 | M5 | 12 | 3 | 544 |
-| 18 | `order_fee_item` | 订单费用明细表（代垫/服务费分账，ADR-0009） | M4 | 9 | 3 | 6 |
-| 19 | `order_fulfillment_event` | 订单履约事件流水表（V3.1，只增不改，与 order_status_log 语义不同） | M4/M9 | 13 | 3 | 611 |
+| 16 | `order_checkin` | 陪诊打卡记录表 | M5 | 16 | 4 | 368 |
+| 17 | `companion_track` | 陪诊轨迹点表 | M5 | 12 | 3 | 738 |
+| 18 | `order_fee_item` | 订单费用明细表（代垫/服务费分账，ADR-0009） | M4 | 9 | 3 | 38 |
+| 19 | `order_fulfillment_event` | 订单履约事件流水表（V3.1，只增不改，与 order_status_log 语义不同） | M4/M9 | 13 | 3 | 657 |
 | 20 | `medicine_dict` | 药品字典表 | M6 | 16 | 5 | 61 |
 | 21 | `medication_plan` | 用药计划表 | M6 | 16 | 5 | 36 |
-| 22 | `medication_task` | 每日服药任务表 | M6 | 20 | 6 | 520 |
-| 23 | `order_review` | 订单评价表 | M7 | 17 | 6 | 31 |
+| 22 | `medication_task` | 每日服药任务表 | M6 | 20 | 6 | 1710 |
+| 23 | `order_review` | 订单评价表 | M7 | 17 | 6 | 43 |
 | 24 | `complaint` | 投诉表 | M7 | 18 | 6 | 32 |
-| 25 | `internal_message` | 站内信表 | M8 | 15 | 5 | 166 |
-| 26 | `chat_message` | 订单聊天消息表（会话=订单） | M13 | 13 | 3 | 0 |
-| 27 | `chat_read_cursor` | 订单聊天已读游标表 | M13 | 8 | 2 | 0 |
-| 28 | `notification_preference` | 通知偏好表（站外短信开关与静默时段，V4 P1-3） | V4 P1-3 | 7 | 2 | 0 |
-| 29 | `sms_send_log` | 短信发送回执表（幂等 + 指数退避 + 死信，V4 P1-3，只存脱敏手机号） | V4 P1-3 | 17 | 3 | 2 |
-| 30 | `vital_sign_record` | 体征记录表（血压 / 血糖 / 体重，V4 P2-2） | V4 P2-2 | 16 | 6 | 1 |
-| 31 | `product_feedback` | 产品反馈表（与订单解耦的用户建议通道，V6） | V6 | 13 | 4 | 92 |
+| 25 | `internal_message` | 站内信表 | M8 | 15 | 5 | 687 |
+| 26 | `chat_message` | 订单聊天消息表（会话=订单） | M13 | 13 | 3 | 209 |
+| 27 | `chat_read_cursor` | 订单聊天已读游标表 | M13 | 8 | 2 | 53 |
+| 28 | `notification_preference` | 通知偏好表（站外短信开关与静默时段，V4 P1-3） | V4 P1-3 | 7 | 2 | 31 |
+| 29 | `sms_send_log` | 短信发送回执表（幂等 + 指数退避 + 死信，V4 P1-3，只存脱敏手机号） | V4 P1-3 | 17 | 3 | 815 |
+| 30 | `vital_sign_record` | 体征记录表（血压 / 血糖 / 体重，V4 P2-2） | V4 P2-2 | 16 | 6 | 261 |
+| 31 | `product_feedback` | 产品反馈表（与订单解耦的用户建议通道，V6） | V6 | 13 | 4 | 120 |
 
 > 索引数含主键索引。
 
@@ -105,9 +105,25 @@ classpath 的 `db/migration/`：
 | V11 | `V11__medication_notify_level.sql` | `medication_task` 增 `notify_level` 升级级别列（V5 漏服多级升级） | 裸 `ALTER TABLE`（Flyway 每版本只跑一次，不加守卫） |
 | V12 | `V12__exam_prep_dict.sql` | `sys_dict` 新增 `EXAM_PREP` 检查准备字典 6 条（V5 · B） | 纯增量种子；`ON DUPLICATE KEY UPDATE` 不覆盖已调值 |
 | V13 | `V13__product_feedback.sql` | 产品反馈表 `product_feedback`（V6）；同时刷新 `sys_file.biz_type` 列注释纳入 `FEEDBACK` | 纯增量建表；`ALTER TABLE ... MODIFY COLUMN` 只改注释元数据，可重复执行 |
+| V14 | `V14__check_constraints.sql` | 枚举 / 金额列的库级 CHECK 约束（最终复盘 DB-01）：`sys_user.status`、`elder_profile.bind_status`、`family_elder_relation.status`、`companion_order` 的 `status` / `payment_status` / `fee` / `actual_fee`、`order_fee_item` 的 `item_type` / `amount`、`medication_task.status`、`complaint.status`、`product_feedback.status` | 裸 `ALTER TABLE ... ADD CONSTRAINT CHECK`；会校验存量数据，脏数据会让迁移失败（刻意如此） |
+| V15 | `V15__review_resequence.sql` | 评价可重评（closure-2026-11 · P1-2）：`order_review` 增 `review_seq` 重评序号，唯一键由 `uk_order_id` 改为 `uk_order_id_seq(order_id, review_seq)` | 纯增量增列 + 换唯一键（破坏性：先查同订单多条评价的脏数据） |
+| V16 | `V16__arbitrate_flags.sql` | 仲裁执法开关落结构化字段（closure-2026-11 · P1-3）：`arbitrate_flag` 语义定死并补注释，新增 `refund_flag` | 纯增量 `MODIFY COLUMN` 注释 + `ADD COLUMN` |
+| V17 | `V17__chat_client_msg_id.sql` | 聊天消息幂等键（closure-2026-11 · P2-4）：`chat_message` 增 `client_msg_id` 与唯一键 `uk_order_sender_client_msg(order_id, sender_id, client_msg_id)`；不传即不幂等（NULL 不参与唯一约束） | 纯增量增列 + 加唯一键 |
+| V18 | `V18__vital_dedup_include_operator.sql` | 体征去重键加入录入人（收口 B · P2-2）：`dedup_key` 生成列从「老人 + 类型 + 分钟」扩为「老人 + 类型 + 分钟 + 录入人」，同分钟两台血压计的两个值都保留 | 换生成列表达式 + 重建 `uk_vital_dedup`；旧键更严格，历史数据不会失败 |
+| V19 | `V19__service_sku.sql` | 服务 SKU 商品化（ADR-0025）：新建 `service_sku`（价格与履约规则真源）+ 6 条种子；`companion_order` 增 `service_sku_id` / `service_type` 与索引；`hospital` / `department` 放宽为可空；停用 `sys_dict.SERVICE_TYPE` 三条旧项 | 纯增量建表 + 增列 + 可空放宽；种子为固定 id 的 `INSERT` |
+| V20 | `V20__favorite_companion.sql` | 常用陪诊员收藏（V3.9 · ADR-0026 affinity 维度数据源）：新建 `family_elder_favorite_companion`，唯一键 `(family_id, elder_id, companion_id)`；**无 `deleted` 列**，取消收藏为物理删除；`level` 加 CHECK | 纯增量建表；**刻意不预置种子** |
+| V21 | `V21__service_sku_backfill_terminal_only.sql` | 修正 V19 的存量回填口径（ADR-0025）：`service_sku_id` 只回填已终态订单（COMPLETED / REVIEWED / CANCELLED），在途单退回 NULL —— 避免「部署瞬间把在途单的必填打卡集从 2 个扩到 5 个」而永远完不了结 | 以 `flyway_schema_history` 中 V19 的 `installed_on` 为边界做条件 UPDATE；查不到则不动数据 |
+| V22 | `V22__demo_seed_refresh.sql` | 演示数据滚动刷新：把业务窗口从 V2 钉死的 2026-08~09 滚到「近 30 天 + 未来 5 天」，补齐订单大厅 / 工作台 / 收入 / 聊天 / 体征 / 排班 / 通知偏好 / 短信回执。由 `backend/sql/tools/gen_demo_refresh.py` 生成 | 纯追加：id 走 `9xxxxxxx` 大号段，时间全部相对 `CURDATE()/NOW()`，`ON DUPLICATE KEY UPDATE id = id` + `NOT EXISTS` 守卫，可反复重跑 |
+
+> **V22 不造附件**：一行 `sys_file` 都不插，`service_photos` / `order_checkin.photos` 一律 NULL，
+> 聊天只发 `TEXT`。图片字节不在仓库里（`backend/uploads/` 已被 `.gitignore` 忽略），
+> 凭空编一个 `/uploads/202612/xxx.png` 只会在页面上渲染成裂图。要走真实照片，请用上传接口。
 
 > **已执行的脚本不得再改**：`validate-on-migrate: true` 会校验 checksum，
 > 改动 V2 会导致下次启动迁移失败。追加数据一律新开版本号（V4、V5、V6…）。
+
+> **V22 的 `UPDATE` 段是幂等的例外说明**：它只改「仍是 PENDING 且已过时点」的用药任务；
+> 重跑不会把已确认（TAKEN）的记录翻回漏服，因此可以安全重复执行。
 
 > **V3.7 家属智能助手（M14）：无数据库迁移 —— 本版未新增任何表或列。**
 > 助手的对话历史**只存浏览器 `sessionStorage`**（后端不落库）；助手计算服务**无状态、无鉴权、无数据库连接**，工具数据由 Java 门面在单次请求内装配。

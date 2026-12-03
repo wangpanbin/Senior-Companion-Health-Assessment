@@ -195,6 +195,13 @@ frontend/logs-dev.err.txt
 /chapters/
 /video-assets/
 
+# 单次补拍用的临时采集脚本（对某一张错误态截图，一次性用完即弃）。
+# 与同目录已入库的 capture-screenshots.mjs / capture-assistant-screenshots.mjs 不同：
+# 那两个是**可重复产出全套截图**的正式工具，而这类 capture-<编号>.mjs 只为补一张图，
+# 硬编码了当时的订单 ID 与断言，留在仓库里只会让人以为它是测试套件的一部分。
+# ⚠️ 按具体文件名忽略，不按 capture-*.mjs 通配 —— 通配会把上面两个正式脚本也挡掉。
+/frontend/e2e/capture-4002.mjs
+
 # 视频成片与音轨（Playwright 采集图、TTS 分句、最终 MP4）。文件级扩展名用裸模式，
 # 与本文件既有的 *.log / *.class / *.jar 一致；仓库内当前无已跟踪的音视频文件。
 *.mp4
