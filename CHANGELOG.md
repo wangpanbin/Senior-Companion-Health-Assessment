@@ -43,7 +43,7 @@
 - **ADR 编号**：README 与 `docs/README.md` 三处「0020 止 / 0021 止」过期快照删除，改由 `docs/adr/` 目录与 `tools/check_docs.py` 现取（实际最大号 0026）。
 - **产品边界**：PRD、`plan.md`、`docs/api/README.md`、`docs/api/04`、`docs/design/design.md`、`docs/user-guide.md` 的「一期不做 / 二期变更」统一改写为当前口径，与 README「刻意不做的事」、`AGENTS.md §0.1` 对齐。
 - **docs/db/**：DDL 生成物首行加 `DO NOT EDIT` 表头（生成脚本 `gen_db_docs.py` 同步），避免下次生成覆盖人工修改。
-- **链接**：修正 101 条失效相对链接与锚点（跨目录层级、ADR-0010 文件名、`file:///` 本机绝对路径改仓库相对路径）。
+- **链接**：修正 102 条失效相对链接与锚点（跨目录层级、ADR-0010 文件名、`file:///` 本机绝对路径改仓库相对路径）。其中 `docs/spec/closure-2026-11/README.md` 引用的 `business-closure-final-assessment-2026-11-28.md` 原先只存在于本机 `reports/`（被 `.gitignore` 的 `/reports/` 排除，CI 上必断），该报告已纳入 `docs/reports/`，链接改为仓库内相对路径。
 - **tools/**：新增 `tools/check_docs.py`（相对链接与锚点 / ADR 编号快照与引用 / 本机路径 / 术语别名 / 生成物表头 / README 端口重复六项），零依赖、可进 CI。
 
 ---

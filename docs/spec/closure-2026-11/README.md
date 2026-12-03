@@ -1,6 +1,6 @@
 # 业务闭环收口 · 2026-11 · 规格总览
 
-> 来源：[`reports/business-closure-final-assessment-2026-11-28.md`](../../../reports/business-closure-final-assessment-2026-11-28.md)（25 条缺口，两轮独立评审合并结论）
+> 来源：[`business-closure-final-assessment-2026-11-28.md`](../../reports/business-closure-final-assessment-2026-11-28.md)（25 条缺口，两轮独立评审合并结论）
 > 基线：`main @ 576efdf`（2026-11-27）
 > 执行方式：**测试驱动开发**（红 → 绿 → 下一片），两个 agent 在**互斥文件集**的两个 worktree 中并行
 > 状态：**24 张工单**（原始 25 条缺口，`DOC-4` 的两处注释/文档订正并入 `DOC-3` 一并做）
