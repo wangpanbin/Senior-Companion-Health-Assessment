@@ -229,10 +229,15 @@ async function submit() {
           placeholder="请输入血糖值"
           clearable
         />
-        <p v-if="fieldErrors.glucoseValue" class="vital-form__error">{{ fieldErrors.glucoseValue }}</p>
+        <p v-if="fieldErrors.glucoseValue" class="vital-form__error">
+          {{ fieldErrors.glucoseValue }}
+        </p>
       </div>
       <div class="vital-form__field">
-        <label class="vital-form__label"><b>测量场景</b><span>进餐状态</span></label>
+        <label class="vital-form__label">
+          <b>测量场景</b>
+          <span>进餐状态</span>
+        </label>
         <el-radio-group v-model="glucoseContext" class="vital-form__contexts">
           <el-radio-button v-for="item in CONTEXTS" :key="item.key" :value="item.key">
             {{ item.label }}

@@ -222,7 +222,13 @@ const columns = [
   { key: 'finishTime', label: '服务完成时间', width: 160 },
   { key: 'companionName', label: '陪诊员', width: 100 },
   { key: 'fee', label: '服务费', width: 100, align: 'right', formatter: (v) => formatMoney(v) },
-  { key: 'settleAmount', label: '结算金额', width: 110, align: 'right', formatter: (v) => formatMoney(v) },
+  {
+    key: 'settleAmount',
+    label: '结算金额',
+    width: 110,
+    align: 'right',
+    formatter: (v) => formatMoney(v)
+  },
   { key: 'paymentStatusLabel', label: '结算状态', width: 100 },
   { key: 'statusLabel', label: '订单状态', width: 100 }
 ]

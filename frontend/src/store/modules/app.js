@@ -1,5 +1,10 @@
 import { defineStore } from 'pinia'
-import { getElderlyMode, setElderlyMode, getSidebarMode, setSidebarMode as setSidebarModeLS } from '@/utils/auth'
+import {
+  getElderlyMode,
+  setElderlyMode,
+  getSidebarMode,
+  setSidebarMode as setSidebarModeLS
+} from '@/utils/auth'
 import { isElderlyModeDisabled } from '@/composables/useDevice'
 
 /**

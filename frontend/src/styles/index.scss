@@ -84,14 +84,14 @@
   --nl-rank-2: #{$nl-rank-2};
   --nl-rank-3: #{$nl-rank-3};
 
-// 语义色·文字版：WCAG AA 达标，专供「色当文字用」的场景。
-// 原色留给边框/图标/渐变，理由与取值见 variables.scss 对应注释。
---nl-primary-text: #{$nl-primary-text};
---nl-success-text: #{$nl-success-text};
---nl-warning-text: #{$nl-warning-text};
---nl-danger-text: #{$nl-danger-text};
---nl-info-text: #{$nl-info-text};
---nl-purple-text: #{$nl-purple-text};
+  // 语义色·文字版：WCAG AA 达标，专供「色当文字用」的场景。
+  // 原色留给边框/图标/渐变，理由与取值见 variables.scss 对应注释。
+  --nl-primary-text: #{$nl-primary-text};
+  --nl-success-text: #{$nl-success-text};
+  --nl-warning-text: #{$nl-warning-text};
+  --nl-danger-text: #{$nl-danger-text};
+  --nl-info-text: #{$nl-info-text};
+  --nl-purple-text: #{$nl-purple-text};
 
   /* ----------- 间距 ----------- */
   --nl-space-1: #{$nl-space-1};
@@ -194,7 +194,6 @@
   }
   --el-border-radius-base: var(--nl-radius-btn);
   --el-border-radius-small: var(--nl-radius-chip);
-
 }
 
 /* ==========================================================================
@@ -390,7 +389,9 @@ button {
 
 .nl-card--hover {
   cursor: pointer;
-  transition: border-color 0.2s, transform 0.2s;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
 
   &:hover {
     border-color: var(--nl-primary);

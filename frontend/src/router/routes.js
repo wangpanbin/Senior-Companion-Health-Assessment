@@ -421,7 +421,12 @@ export const routes = [
         component: () => import('@/views/companion/message-detail.vue'),
         // 站内信详情只对业务角色开放；管理员通过 AdminLayout 的「投诉管理 / 订单管理」处理,
         // 不在此处暴露。AGENTS.md 2.8：鉴权不能只靠前端，必须在路由 meta 上声明。
-        meta: { title: '消息详情', roles: ['ELDER', 'FAMILY', 'COMPANION'], module: 'M8', code: 'M-25' }
+        meta: {
+          title: '消息详情',
+          roles: ['ELDER', 'FAMILY', 'COMPANION'],
+          module: 'M8',
+          code: 'M-25'
+        }
       },
 
       // ---------- 我的（4 角色共用） ----------
@@ -567,7 +572,13 @@ export const routes = [
         path: 'chat',
         name: 'AdminChatViewer',
         component: () => import('@/views/admin/chat-viewer.vue'),
-        meta: { title: '沟通记录', icon: 'ChatDotRound', roles: ['ADMIN'], module: 'M13', code: 'W-09' }
+        meta: {
+          title: '沟通记录',
+          icon: 'ChatDotRound',
+          roles: ['ADMIN'],
+          module: 'M13',
+          code: 'W-09'
+        }
       },
       {
         // V3.5 平台运营驾驶舱：概览 / 异常中心 / 趋势 / 平台健康度

@@ -247,14 +247,17 @@ describe('智能助手 · 提问链路', () => {
       degraded: true
     })
     const wrapper = mountAssistant()
-    const presets = ['陪诊费怎么算？', '下了单还能取消吗？', '我的订单到哪了？', '帮我找个合适的陪诊员']
+    const presets = [
+      '陪诊费怎么算？',
+      '下了单还能取消吗？',
+      '我的订单到哪了？',
+      '帮我找个合适的陪诊员'
+    ]
     for (const p of presets) {
       expect(wrapper.text()).toContain(p)
     }
 
-    const presetBtn = wrapper
-      .findAll('button.el-button-stub')
-      .find((b) => b.text() === presets[0])
+    const presetBtn = wrapper.findAll('button.el-button-stub').find((b) => b.text() === presets[0])
     await presetBtn.trigger('click')
     await flushPromises()
 

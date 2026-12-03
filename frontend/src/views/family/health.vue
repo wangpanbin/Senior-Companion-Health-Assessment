@@ -60,12 +60,7 @@ onMounted(loadSummary)
       @action="loadSummary"
     />
 
-    <NlEmpty
-      v-else-if="isEmpty"
-      title="还没有绑定老人"
-      action-text="去绑定"
-      @action="bind"
-    />
+    <NlEmpty v-else-if="isEmpty" title="还没有绑定老人" action-text="去绑定" @action="bind" />
 
     <ul v-else role="list" class="cards">
       <li

@@ -91,7 +91,9 @@ function clampTitle(col, row) {
                 class="nl-admin-table__clamp"
                 :style="{ '-webkit-line-clamp': col.clamp }"
                 :title="clampTitle(col, row)"
-              >{{ formatCell(col, row) }}</span>
+              >
+                {{ formatCell(col, row) }}
+              </span>
               <template v-else>{{ formatCell(col, row) }}</template>
             </slot>
           </template>
@@ -115,18 +117,10 @@ function clampTitle(col, row) {
 
     <!-- ==================== Mobile · 卡片列表形态（<1280） ==================== -->
     <ol v-else class="nl-admin-table__cards">
-      <li
-        v-if="!data.length"
-        class="nl-admin-table__empty"
-      >
+      <li v-if="!data.length" class="nl-admin-table__empty">
         <NlEmpty type="empty" :title="emptyText" />
       </li>
-      <li
-        v-for="row in data"
-        v-else
-        :key="row[rowKey]"
-        class="nl-admin-table__card"
-      >
+      <li v-for="row in data" v-else :key="row[rowKey]" class="nl-admin-table__card">
         <div class="nl-admin-table__card-fields">
           <div v-for="col in mobileColumns" :key="col.key" class="nl-admin-table__card-field">
             <span class="nl-admin-table__card-label">{{ col.label }}</span>
@@ -137,7 +131,9 @@ function clampTitle(col, row) {
                   class="nl-admin-table__clamp"
                   :style="{ '-webkit-line-clamp': col.clamp }"
                   :title="clampTitle(col, row)"
-                >{{ formatCell(col, row) }}</span>
+                >
+                  {{ formatCell(col, row) }}
+                </span>
                 <template v-else>{{ formatCell(col, row) }}</template>
               </slot>
             </span>

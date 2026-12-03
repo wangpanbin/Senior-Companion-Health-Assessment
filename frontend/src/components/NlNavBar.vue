@@ -28,7 +28,16 @@ function handleBack() {
 <template>
   <header :class="['nl-navbar', { 'is-transparent': transparent }]">
     <button v-if="back" class="nl-navbar__back" aria-label="返回" @click="handleBack">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path d="M15 6l-6 6 6 6" />
       </svg>
     </button>

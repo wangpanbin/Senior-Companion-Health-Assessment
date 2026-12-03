@@ -80,7 +80,11 @@ const rules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
     // 后端 RegisterDTO#username： ^[A-Za-z0-9_]{4,20}$
-    { pattern: /^[A-Za-z0-9_]{4,20}$/, message: '用户名为 4-20 位字母、数字或下划线', trigger: 'blur' }
+    {
+      pattern: /^[A-Za-z0-9_]{4,20}$/,
+      message: '用户名为 4-20 位字母、数字或下划线',
+      trigger: 'blur'
+    }
   ],
   nickname: [
     { required: true, message: '请输入昵称', trigger: 'blur' },
@@ -162,7 +166,16 @@ loadCaptcha()
         :class="['role-pick__card', { 'is-active': role === 'FAMILY' }]"
         @click="role = 'FAMILY'"
       >
-        <svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 32 32"
+          width="36"
+          height="36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="16" cy="12" r="5" />
           <path d="M6 27c0-6 4-9 10-9s10 3 10 9" />
         </svg>
@@ -173,7 +186,16 @@ loadCaptcha()
         :class="['role-pick__card', { 'is-active': role === 'COMPANION' }]"
         @click="role = 'COMPANION'"
       >
-        <svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 32 32"
+          width="36"
+          height="36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="16" cy="12" r="5" />
           <path d="M6 27c0-6 4-9 10-9s10 3 10 9" />
           <path d="M22 8l3-3M22 12h6" />
@@ -193,10 +215,20 @@ loadCaptcha()
       @submit.prevent="next"
     >
       <el-form-item label="用户名" prop="username">
-        <el-input v-model="form.username" placeholder="4-20 位字母、数字或下划线" maxlength="20" size="large" />
+        <el-input
+          v-model="form.username"
+          placeholder="4-20 位字母、数字或下划线"
+          maxlength="20"
+          size="large"
+        />
       </el-form-item>
       <el-form-item label="昵称" prop="nickname">
-        <el-input v-model="form.nickname" placeholder="2-20 个字符，如「张大爷」" maxlength="20" size="large" />
+        <el-input
+          v-model="form.nickname"
+          placeholder="2-20 个字符，如「张大爷」"
+          maxlength="20"
+          size="large"
+        />
       </el-form-item>
       <el-form-item label="手机号" prop="phone">
         <el-input
@@ -229,7 +261,15 @@ loadCaptcha()
       <el-form-item label="图形验证码" prop="captchaCode">
         <div class="sms">
           <el-input v-model="form.captchaCode" placeholder="右侧 4 位" maxlength="4" size="large" />
-          <div role="button" tabindex="0" class="sms__img" title="点击更换验证码" @keydown.enter.prevent="loadCaptcha" @keydown.space.prevent="loadCaptcha" @click="loadCaptcha">
+          <div
+            role="button"
+            tabindex="0"
+            class="sms__img"
+            title="点击更换验证码"
+            @keydown.enter.prevent="loadCaptcha"
+            @keydown.space.prevent="loadCaptcha"
+            @click="loadCaptcha"
+          >
             <img v-if="captchaImage" :src="captchaImage" alt="验证码" />
             <span v-else class="nl-caption nl-text-weak">点击刷新</span>
           </div>
@@ -238,8 +278,10 @@ loadCaptcha()
 
       <el-form-item prop="agreed">
         <el-checkbox v-model="form.agreed" class="form__agreed">
-          我已阅读并同意 <el-link type="primary" underline="never">《用户服务协议》</el-link>
-          与 <el-link type="primary" underline="never">《隐私政策》</el-link>
+          我已阅读并同意
+          <el-link type="primary" underline="never">《用户服务协议》</el-link>
+          与
+          <el-link type="primary" underline="never">《隐私政策》</el-link>
         </el-checkbox>
       </el-form-item>
 

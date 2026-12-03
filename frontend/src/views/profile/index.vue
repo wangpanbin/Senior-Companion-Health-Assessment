@@ -363,7 +363,9 @@ async function submitDeactivate() {
             <div class="me__role">{{ me?.roleLabel || userStore.roleLabel }}</div>
           </div>
           <!-- FE-01：此前这一页只能看，改个昵称没有入口 -->
-          <el-button class="me__edit" size="small" round plain @click="openEditProfile">编辑</el-button>
+          <el-button class="me__edit" size="small" round plain @click="openEditProfile">
+            编辑
+          </el-button>
         </div>
       </NlCard>
 
@@ -696,13 +698,29 @@ async function submitDeactivate() {
 
       <!-- 修改密码弹窗 -->
       <!-- 编辑资料（PUT /user/profile）：只有昵称 / 头像两个可改字段 -->
-      <el-dialog v-model="profileVisible" title="编辑资料" width="90%" :fullscreen="isXs" align-center>
-        <el-form ref="profileFormRef" :model="profileForm" :rules="profileRules" label-position="top" size="large">
+      <el-dialog
+        v-model="profileVisible"
+        title="编辑资料"
+        width="90%"
+        :fullscreen="isXs"
+        align-center
+      >
+        <el-form
+          ref="profileFormRef"
+          :model="profileForm"
+          :rules="profileRules"
+          label-position="top"
+          size="large"
+        >
           <el-form-item label="昵称" prop="nickname">
             <el-input v-model="profileForm.nickname" maxlength="20" placeholder="2-20 个字符" />
           </el-form-item>
           <el-form-item label="头像地址（选填）" prop="avatar">
-            <el-input v-model="profileForm.avatar" maxlength="255" placeholder="留空则沿用当前头像" />
+            <el-input
+              v-model="profileForm.avatar"
+              maxlength="255"
+              placeholder="留空则沿用当前头像"
+            />
           </el-form-item>
           <p class="nl-caption nl-text-muted">
             手机号与密码不在此修改：手机号涉及换绑验证，密码请走「修改密码」。

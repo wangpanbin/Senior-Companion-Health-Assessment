@@ -120,7 +120,14 @@ export const CHECKIN_NODE_TEXT = {
   FINISH: '完成'
 }
 
-export const CHECKIN_NODE_ORDER = ['DEPART', 'ARRIVE', 'IN_CONSULT', 'TAKE_MEDICINE', 'LEAVE', 'FINISH']
+export const CHECKIN_NODE_ORDER = [
+  'DEPART',
+  'ARRIVE',
+  'IN_CONSULT',
+  'TAKE_MEDICINE',
+  'LEAVE',
+  'FINISH'
+]
 
 export const PAYMENT_STATUS_TEXT = {
   UNPAID: '未结算',

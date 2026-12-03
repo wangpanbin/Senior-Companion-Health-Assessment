@@ -186,7 +186,12 @@ describe('NlFamilySosListener 家属端 SOS 实时监听组件', () => {
     const wrapper = mountListener()
     expect(subscribeSosAlert).toHaveBeenCalledTimes(1)
 
-    capturedCallback({ messageId: 9103, messageType: 'ELDER_SOS_FAMILY', bizId: null, linkUrl: null })
+    capturedCallback({
+      messageId: 9103,
+      messageType: 'ELDER_SOS_FAMILY',
+      bizId: null,
+      linkUrl: null
+    })
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.el-dialog-stub').exists()).toBe(true)
 

@@ -30,14 +30,12 @@ vi.mock('@/store/modules/user', () => ({
 /* ROLE_HOME 真源打桩：真模块在 import 期就会创建 router 实例并挂全局守卫，测试里没必要 */
 vi.mock('@/router/index.js', () => ({
   roleHomePath: (role) =>
-    (
-      {
-        ELDER: '/elder/home',
-        FAMILY: '/family/home',
-        COMPANION: '/companion/hall',
-        ADMIN: '/admin/dashboard'
-      }
-    )[role] || '/login'
+    ({
+      ELDER: '/elder/home',
+      FAMILY: '/family/home',
+      COMPANION: '/companion/hall',
+      ADMIN: '/admin/dashboard'
+    })[role] || '/login'
 }))
 
 /* mock 落位后再取组件 */
@@ -97,7 +95,10 @@ describe('404 兜底页 · 渲染与按钮行为', () => {
   it('未登录：主按钮文案「去登录」，点击去 /login', async () => {
     const wrapper = mountNotFound()
     const buttons = wrapper.findAll('button')
-    expect(buttons.map((b) => b.text()), '无来路时只应有主按钮一个').toEqual(['去登录'])
+    expect(
+      buttons.map((b) => b.text()),
+      '无来路时只应有主按钮一个'
+    ).toEqual(['去登录'])
     await buttons[0].trigger('click')
     expect(pushMock).toHaveBeenCalledTimes(1)
     expect(pushMock).toHaveBeenCalledWith('/login')

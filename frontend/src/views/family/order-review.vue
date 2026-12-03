@@ -252,14 +252,19 @@ watch(orderId, () => {
             <NlStatusChip :status="order.status" :text="order.statusLabel" />
           </div>
           <div class="nl-caption nl-text-muted order-sum__meta">
-            {{ order.department }}<template v-if="order.elderName"> · {{ order.elderName }}</template><template v-if="order.elderAge != null"> {{ order.elderAge }}岁</template>
+            {{ order.department }}
+            <template v-if="order.elderName">· {{ order.elderName }}</template>
+            <template v-if="order.elderAge != null">{{ order.elderAge }}岁</template>
             · {{ formatVisitTime(order.visitTime) }}
           </div>
           <div class="nl-caption nl-text-muted order-sum__meta">
-            <template v-if="order.companionName">陪诊员：{{ order.companionName }}</template><template v-else>尚无陪诊员</template>
+            <template v-if="order.companionName">陪诊员：{{ order.companionName }}</template>
+            <template v-else>尚无陪诊员</template>
             · 服务费 {{ formatMoney(order.fee) }}
           </div>
-          <div v-if="order.orderNo" class="nl-caption nl-text-weak is-num order-sum__no">{{ order.orderNo }}</div>
+          <div v-if="order.orderNo" class="nl-caption nl-text-weak is-num order-sum__no">
+            {{ order.orderNo }}
+          </div>
         </div>
       </NlCard>
 
@@ -271,28 +276,36 @@ watch(orderId, () => {
               <svg viewBox="0 0 24 24" width="32" height="32">
                 <path
                   d="M12 2.5l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 10l7-.9 3-6.6z"
-                  :style="{ fill: n <= existingReview.score ? 'var(--nl-warning)' : 'var(--nl-border)' }"
+                  :style="{
+                    fill: n <= existingReview.score ? 'var(--nl-warning)' : 'var(--nl-border)'
+                  }"
                   stroke="none"
                 />
               </svg>
             </li>
           </ul>
-          <div class="score__label is-active">{{ scoreLabels[existingReview.score] || ('评分 ' + existingReview.score) }}</div>
+          <div class="score__label is-active">
+            {{ scoreLabels[existingReview.score] || '评分 ' + existingReview.score }}
+          </div>
         </div>
         <div v-if="existingReview.tags && existingReview.tags.length" class="tags tags--readonly">
-          <span v-for="t in existingReview.tags" :key="t" class="tags__item is-active">{{ t }}</span>
+          <span v-for="t in existingReview.tags" :key="t" class="tags__item is-active">
+            {{ t }}
+          </span>
         </div>
         <p v-if="existingReview.content" class="review-content">{{ existingReview.content }}</p>
         <p class="nl-caption nl-text-weak review-foot">
-          {{ existingReview.isAnonymous ? '匿名评价' : (existingReview.familyName || '本人') }}
-          <template v-if="existingReview.createTime"> · {{ existingReview.createTime }}</template>
+          {{ existingReview.isAnonymous ? '匿名评价' : existingReview.familyName || '本人' }}
+          <template v-if="existingReview.createTime">· {{ existingReview.createTime }}</template>
         </p>
         <NlNoticeBar tone="info">该订单已评价，评价提交后不可修改。</NlNoticeBar>
       </NlCard>
 
       <!-- 非已完成：明确提示，不渲染表单 -->
       <NlNoticeBar v-else-if="!isCompleted" tone="warning">
-        仅「已完成」状态的订单可以评价；当前订单状态为「{{ order.statusLabel || order.status }}」，暂不可评价。
+        仅「已完成」状态的订单可以评价；当前订单状态为「{{
+          order.statusLabel || order.status
+        }}」，暂不可评价。
       </NlNoticeBar>
 
       <!-- 可评价：表单 -->
@@ -310,11 +323,21 @@ watch(orderId, () => {
             <el-form-item prop="score">
               <div class="score">
                 <ul role="list" class="stars">
-                  <li v-for="n in 5" :key="n" role="button" tabindex="0" @keydown.enter.prevent="setScore(n)" @keydown.space.prevent="setScore(n)" @click="setScore(n)">
+                  <li
+                    v-for="n in 5"
+                    :key="n"
+                    role="button"
+                    tabindex="0"
+                    @keydown.enter.prevent="setScore(n)"
+                    @keydown.space.prevent="setScore(n)"
+                    @click="setScore(n)"
+                  >
                     <svg viewBox="0 0 24 24" width="36" height="36">
                       <path
                         d="M12 2.5l3 6.6 7 .9-5.1 4.9 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 10l7-.9 3-6.6z"
-                        :style="{ fill: n <= form.score ? 'var(--nl-warning)' : 'var(--nl-border)' }"
+                        :style="{
+                          fill: n <= form.score ? 'var(--nl-warning)' : 'var(--nl-border)'
+                        }"
                         stroke="none"
                       />
                     </svg>
@@ -330,7 +353,10 @@ watch(orderId, () => {
           <NlCard title="印象标签（多选，最多 5 个）">
             <ul role="list" class="tags">
               <li
-  v-for="t in tags" :key="t" role="button" tabindex="0"
+                v-for="t in tags"
+                :key="t"
+                role="button"
+                tabindex="0"
                 :class="['tags__item', { 'is-active': form.tags.includes(t) }]"
                 @keydown.enter.prevent="toggleTag(t)"
                 @keydown.space.prevent="toggleTag(t)"
@@ -366,7 +392,14 @@ watch(orderId, () => {
         </el-form>
 
         <div class="submit-bar">
-          <el-button type="primary" size="large" round class="submit-bar__btn" :loading="submitting" @click="submit">
+          <el-button
+            type="primary"
+            size="large"
+            round
+            class="submit-bar__btn"
+            :loading="submitting"
+            @click="submit"
+          >
             提交评价
           </el-button>
         </div>

@@ -152,14 +152,14 @@ async function submitHandle() {
 
 /** 列定义（desktop 9 列；mobile 关键 4 字段：编号 / 家属 / 状态 / 操作） */
 const columns = [
-  { key: 'id',              label: '投诉编号', width: 90 },
-  { key: 'orderNo',         label: '关联订单', width: 180 },
+  { key: 'id', label: '投诉编号', width: 90 },
+  { key: 'orderNo', label: '关联订单', width: 180 },
   { key: 'complainantName', label: '投诉家属', width: 100 },
-  { key: 'targetUserName',  label: '涉及陪诊员', width: 100 },
-  { key: 'type',            label: '类型',     width: 120 },
-  { key: 'content',         label: '详情',     minWidth: 220, clamp: 3 },
-  { key: 'status',          label: '状态',     width: 100 },
-  { key: 'createTime',      label: '提交时间', width: 160, formatter: (v) => formatDateTime(v) }
+  { key: 'targetUserName', label: '涉及陪诊员', width: 100 },
+  { key: 'type', label: '类型', width: 120 },
+  { key: 'content', label: '详情', minWidth: 220, clamp: 3 },
+  { key: 'status', label: '状态', width: 100 },
+  { key: 'createTime', label: '提交时间', width: 160, formatter: (v) => formatDateTime(v) }
 ]
 const mobileFields = ['id', 'complainantName', 'status']
 
@@ -171,13 +171,8 @@ const mobileFields = ['id', 'complainantName', 'status']
  * 裁定入口的三件套（可见性 / 目标评价 / 反查 loading）与「成功后刷新」
  * 收在 `useReviewRuling` 里，与巡查页共用同一份 —— 两处原先逐字复制。
  */
-const {
-  rulingVisible,
-  rulingTarget,
-  rulingLoading,
-  openRulingWith,
-  handleRulingSuccess
-} = useReviewRuling({ reload: reloadAfterMutate })
+const { rulingVisible, rulingTarget, rulingLoading, openRulingWith, handleRulingSuccess } =
+  useReviewRuling({ reload: reloadAfterMutate })
 
 /**
  * 打开裁定对话框。
@@ -286,7 +281,14 @@ onMounted(loadList)
         >
           裁定无效
         </el-button>
-        <el-button v-if="row.orderId" text size="small" @click="$router.push({ name: 'AdminChatViewer', query: { orderId: row.orderId } })">查看沟通记录</el-button>
+        <el-button
+          v-if="row.orderId"
+          text
+          size="small"
+          @click="$router.push({ name: 'AdminChatViewer', query: { orderId: row.orderId } })"
+        >
+          查看沟通记录
+        </el-button>
       </template>
     </NlAdminTable>
 
@@ -339,7 +341,9 @@ onMounted(loadList)
 
     <template #footer>
       <el-button @click="handleVisible = false">取消</el-button>
-      <el-button type="primary" :loading="handleSubmitting" @click="submitHandle">确认处理</el-button>
+      <el-button type="primary" :loading="handleSubmitting" @click="submitHandle">
+        确认处理
+      </el-button>
     </template>
   </el-dialog>
 

@@ -1,6 +1,11 @@
 <template>
   <div class="fee-items">
-    <el-alert v-if="summary?.fallbackNotice" :title="summary.fallbackNotice" type="info" :closable="false" />
+    <el-alert
+      v-if="summary?.fallbackNotice"
+      :title="summary.fallbackNotice"
+      type="info"
+      :closable="false"
+    />
     <template v-else>
       <el-table :data="summary?.items || []" size="small">
         <el-table-column prop="itemName" label="项目" min-width="140" />
@@ -44,7 +49,12 @@
         </el-select>
       </el-form-item>
       <el-form-item label="项目名" prop="itemName">
-        <el-input v-model="form.itemName" maxlength="64" placeholder="如：心内科挂号费" style="width: 180px" />
+        <el-input
+          v-model="form.itemName"
+          maxlength="64"
+          placeholder="如：心内科挂号费"
+          style="width: 180px"
+        />
       </el-form-item>
       <el-form-item label="金额" prop="amount">
         <el-input v-model="form.amount" placeholder="35.50" style="width: 110px" />

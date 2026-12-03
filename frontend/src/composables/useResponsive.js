@@ -42,12 +42,12 @@ const QUERIES = {
 
 /** 模块级 ref：每档一个 boolean，记录当前是否命中 */
 const matches = {
-  xs:   ref(false),
-  sm:   ref(false),
-  md:   ref(false),
-  lg:   ref(false),
-  xsPhone:    ref(false),
-  landPhone:  ref(false)
+  xs: ref(false),
+  sm: ref(false),
+  md: ref(false),
+  lg: ref(false),
+  xsPhone: ref(false),
+  landPhone: ref(false)
 }
 
 /** matchMedia 实例（保留引用，方便调试 / 释放） */

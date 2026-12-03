@@ -263,11 +263,7 @@ const incomeRange = computed(() => {
 
 /* ============ 页面级三态 ============ */
 const allFailed = computed(
-  () =>
-    failed.value.overview &&
-    failed.value.trend &&
-    failed.value.profile &&
-    failed.value.income
+  () => failed.value.overview && failed.value.trend && failed.value.profile && failed.value.income
 )
 const hasAnyData = computed(
   () =>

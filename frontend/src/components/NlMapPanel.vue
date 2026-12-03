@@ -248,11 +248,13 @@ function renderOverlays() {
     .filter(Boolean)
     .map((c) => new BMap.Point(c.lng, c.lat))
   if (polylinePoints.length >= 2) {
-    addOverlay(new BMap.Polyline(polylinePoints, {
-      strokeColor: '#8a94a6',
-      strokeWeight: 4,
-      strokeOpacity: 0.6
-    }))
+    addOverlay(
+      new BMap.Polyline(polylinePoints, {
+        strokeColor: '#8a94a6',
+        strokeWeight: 4,
+        strokeOpacity: 0.6
+      })
+    )
     points.push(...polylinePoints)
   }
 
@@ -264,7 +266,10 @@ function renderOverlays() {
     points.push(p)
     const dot = dotOverlay(BMap, p, '#8a94a6', 30)
     dot.addEventListener('click', () => {
-      map.openInfoWindow(new BMap.InfoWindow(`${item.nodeLabel || '打卡'}<br>${item.time || ''}`), p)
+      map.openInfoWindow(
+        new BMap.InfoWindow(`${item.nodeLabel || '打卡'}<br>${item.time || ''}`),
+        p
+      )
     })
     addOverlay(dot)
     if (item.nodeLabel) {

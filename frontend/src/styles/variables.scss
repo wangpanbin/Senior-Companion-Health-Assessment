@@ -150,7 +150,8 @@ $nl-shadow-float: 0 4px 12px rgba(27, 35, 48, 0.1); // elevation-2：弹层 / �
 // -------------------- 字号阶梯（§3.1） --------------------
 // 字体栈按规范排序；末尾补 'Microsoft YaHei' 作为 Windows 兜底 ——
 // 前三个字体在 Windows 上通常都没有，不留兜底会落到系统默认无衬线，中文观感更差。
-$nl-font-cn: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+$nl-font-cn:
+  'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
 $nl-font-num: 'Inter', 'SF Pro', 'PingFang SC', system-ui, sans-serif;
 
 // 7 级字阶（Display / H1 / H2 / Body-Strong / Body / Caption / Tab-Label）

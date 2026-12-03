@@ -158,7 +158,7 @@ const ElDatePickerStub = {
   emits: ['update:modelValue', 'change'],
   template:
     '<input class="el-date-picker-stub" :placeholder="placeholder" :value="modelValue" ' +
-    '@input="$emit(\'update:modelValue\', $event.target.value); $emit(\'change\', $event.target.value)" />'
+    "@input=\"$emit('update:modelValue', $event.target.value); $emit('change', $event.target.value)\" />"
 }
 
 /** el-select 桩：渲染成原生 select，选项由 el-option 桩渲染成原生 option */
@@ -167,7 +167,7 @@ const ElSelectStub = {
   emits: ['update:modelValue', 'change'],
   template:
     '<select class="el-select-stub" :value="modelValue" ' +
-    '@change="$emit(\'update:modelValue\', $event.target.value); $emit(\'change\', $event.target.value)">' +
+    "@change=\"$emit('update:modelValue', $event.target.value); $emit('change', $event.target.value)\">" +
     '<slot /></select>'
 }
 

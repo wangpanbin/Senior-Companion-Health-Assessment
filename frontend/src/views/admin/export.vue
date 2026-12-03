@@ -71,9 +71,10 @@ async function exportFile() {
   exporting.value = true
   try {
     // 拦截器对 blob 响应透传，这里拿到的就是 Blob 本体
-    const blob = form.value.scope === 'USER'
-      ? await exportUsers(buildParams())
-      : await exportOrders(buildParams())
+    const blob =
+      form.value.scope === 'USER'
+        ? await exportUsers(buildParams())
+        : await exportOrders(buildParams())
 
     // 甄别「超限报错」：超限时后端仍 200，但 Content-Type 是 json，body 是错误信息
     if (blob && blob.type && blob.type.includes('json')) {
@@ -103,7 +104,9 @@ async function exportFile() {
 <template>
   <NlCard title="数据导出" plain>
     <NlNoticeBar tone="warning">
-      密码 / 完整手机号 / 身份证号明文<b>不允许导出</b>。手机号、身份证号由后端以脱敏形式（如 138****8888）输出。
+      密码 / 完整手机号 / 身份证号明文
+      <b>不允许导出</b>
+      。手机号、身份证号由后端以脱敏形式（如 138****8888）输出。
     </NlNoticeBar>
 
     <section class="form">
@@ -131,12 +134,22 @@ async function exportFile() {
         <div class="form__row">
           <label class="form__label">状态</label>
           <el-select v-model="form.status" placeholder="全部" clearable style="width: 200px">
-            <el-option v-for="o in ORDER_STATUS_OPTIONS" :key="o.key" :label="o.label" :value="o.key" />
+            <el-option
+              v-for="o in ORDER_STATUS_OPTIONS"
+              :key="o.key"
+              :label="o.label"
+              :value="o.key"
+            />
           </el-select>
         </div>
         <div class="form__row">
           <label class="form__label">关键字</label>
-          <el-input v-model="form.keyword" placeholder="订单号 / 医院 / 姓名" clearable style="width: 200px" />
+          <el-input
+            v-model="form.keyword"
+            placeholder="订单号 / 医院 / 姓名"
+            clearable
+            style="width: 200px"
+          />
         </div>
       </template>
 

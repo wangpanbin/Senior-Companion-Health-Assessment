@@ -23,12 +23,22 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
-  NlPhoneShell, NlDesktopShell, NlAppTabBar, NlCard, NlStatusChip, NlEmpty, NlSkeleton,
+  NlPhoneShell,
+  NlDesktopShell,
+  NlAppTabBar,
+  NlCard,
+  NlStatusChip,
+  NlEmpty,
+  NlSkeleton,
   NlUserMenu
 } from '@/components'
 import { useDevice } from '@/composables/useDevice'
 import { listOrderHall, acceptOrder, rejectOrder, getHallConfig } from '@/api/order'
-import { getMyCompanionApplication, getCompanionProfile, updateCompanionWorkStatus } from '@/api/user'
+import {
+  getMyCompanionApplication,
+  getCompanionProfile,
+  updateCompanionWorkStatus
+} from '@/api/user'
 import { useUserStore } from '@/store/modules/user'
 import { formatVisitTime, formatMoney } from '@/utils/format'
 
@@ -367,11 +377,7 @@ onMounted(async () => {
 
 <template>
   <!-- ==================== Mobile 形态：原手机版模板，未做任何视觉改动 ==================== -->
-  <NlPhoneShell
-    v-if="isMobile"
-    :nav="{ title: '接单大厅', back: false }"
-    :has-tabs="true"
-  >
+  <NlPhoneShell v-if="isMobile" :nav="{ title: '接单大厅', back: false }" :has-tabs="true">
     <template #nav-right>
       <!-- 用户菜单：头像 + 退出登录下拉。桌面形态下由 NlDesktopShell 统一提供。 -->
       <NlUserMenu size="sm" :show-name="false" />
@@ -394,7 +400,12 @@ onMounted(async () => {
       <!-- 资质状态条 -->
       <section class="cert-bar">
         <div class="cert-bar__left">
-          <NlStatusChip scope="audit" :status="certStatus" :text="certText" :dot="certStatus === 'APPROVED'" />
+          <NlStatusChip
+            scope="audit"
+            :status="certStatus"
+            :text="certText"
+            :dot="certStatus === 'APPROVED'"
+          />
         </div>
         <div class="cert-bar__right">
           <span class="nl-caption" :class="isAccepting ? 'nl-text-muted' : 'nl-text-weak'">
@@ -487,21 +498,48 @@ onMounted(async () => {
           <div class="nl-caption nl-text-muted">{{ o.department }}</div>
           <ul class="order__meta">
             <li v-if="o.elderName">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <circle cx="8" cy="6.5" r="3" />
                 <path d="M2.5 13.5c1-2 3-3 5.5-3s4.5 1 5.5 3" />
               </svg>
               {{ o.elderName }}
             </li>
             <li>
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <circle cx="8" cy="8" r="6.5" />
                 <path d="M8 4v4l3 2" />
               </svg>
               <span class="is-num">{{ formatVisitTime(o.visitTime) }}</span>
             </li>
             <li v-if="o.address">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <path d="M8 14s5-4.5 5-8.5a5 5 0 1 0-10 0C3 9.5 8 14 8 14z" />
                 <circle cx="8" cy="5.5" r="1.5" />
               </svg>
@@ -572,7 +610,9 @@ onMounted(async () => {
     <template v-else>
       <section class="work-switch work-switch--desktop">
         <div class="work-switch__head">
-          <span class="nl-body nl-text-muted">我的接单状态：{{ isAccepting ? '接单中' : '暂停接单' }}</span>
+          <span class="nl-body nl-text-muted">
+            我的接单状态：{{ isAccepting ? '接单中' : '暂停接单' }}
+          </span>
         </div>
         <div class="work-switch__opts" role="group" aria-label="接单状态">
           <button
@@ -651,7 +691,8 @@ onMounted(async () => {
           <li v-for="o in filtered" :key="o.id" class="desktop-orders__row">
             <div class="desktop-orders__main">
               <div class="desktop-orders__hospital">
-                {{ o.hospital }}<span class="nl-caption nl-text-muted"> · {{ o.department }}</span>
+                {{ o.hospital }}
+                <span class="nl-caption nl-text-muted">· {{ o.department }}</span>
               </div>
               <div class="nl-caption nl-text-muted is-num">
                 {{ o.elderName ? `${o.elderName} · ` : '' }}{{ formatVisitTime(o.visitTime) }}
@@ -688,7 +729,8 @@ onMounted(async () => {
   <!-- 拒单弹窗（FE-01）：原因必填，沉淀为可统计的拒单数据 -->
   <el-dialog v-model="rejectVisible" title="拒绝该订单" width="90%" align-center>
     <p v-if="rejectTarget" class="reject__target">
-      {{ rejectTarget.hospital }}<span class="nl-caption nl-text-muted"> · {{ rejectTarget.department }}</span>
+      {{ rejectTarget.hospital }}
+      <span class="nl-caption nl-text-muted">· {{ rejectTarget.department }}</span>
     </p>
     <el-form ref="rejectFormRef" :model="rejectForm" :rules="rejectRules" label-position="top">
       <el-form-item label="拒单原因（必填）" prop="reason">
@@ -709,7 +751,9 @@ onMounted(async () => {
           round
           plain
           @click="rejectForm.reason = r"
-        >{{ r }}</el-button>
+        >
+          {{ r }}
+        </el-button>
       </div>
     </el-form>
     <template #footer>

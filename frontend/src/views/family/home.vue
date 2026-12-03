@@ -20,11 +20,26 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   Bell,
-  Calendar, ChatDotRound, FirstAidKit as Med, Clock, Plus, Service, TrendCharts
+  Calendar,
+  ChatDotRound,
+  FirstAidKit as Med,
+  Clock,
+  Plus,
+  Service,
+  TrendCharts
 } from '@element-plus/icons-vue'
 import {
-  NlPhoneShell, NlDesktopShell, NlAppTabBar, NlCard, NlAvatar, NlStatusChip,
-  NlIconBox, NlSkeleton, NlEmpty, NlNoticeBar, NlUserMenu
+  NlPhoneShell,
+  NlDesktopShell,
+  NlAppTabBar,
+  NlCard,
+  NlAvatar,
+  NlStatusChip,
+  NlIconBox,
+  NlSkeleton,
+  NlEmpty,
+  NlNoticeBar,
+  NlUserMenu
 } from '@/components'
 import FavoriteCompanionCard from '@/components/FavoriteCompanionCard.vue'
 import { useAppStore } from '@/store/modules/app'
@@ -142,12 +157,12 @@ async function refreshUnread() {
  * 两边都排满整行，不留半截行。
  */
 const quickEntries = [
-  { key: 'order',     icon: Calendar,     label: '预约挂号', tone: 'primary', path: '/family/order/step1' },
-  { key: 'health',    icon: TrendCharts,  label: '家庭健康', tone: 'primary', path: '/family/health' },
-  { key: 'chat',      icon: ChatDotRound, label: '订单沟通', tone: 'info',    path: '/chat' },
-  { key: 'med',       icon: Med,          label: '用药计划', tone: 'success', path: '/family/medication' },
-  { key: 'track',     icon: Clock,        label: '进度查看', tone: 'warning', path: '/family/order' },
-  { key: 'assistant', icon: Service,      label: '智能助手', tone: 'info',    path: '/family/assistant' }
+  { key: 'order', icon: Calendar, label: '预约挂号', tone: 'primary', path: '/family/order/step1' },
+  { key: 'health', icon: TrendCharts, label: '家庭健康', tone: 'primary', path: '/family/health' },
+  { key: 'chat', icon: ChatDotRound, label: '订单沟通', tone: 'info', path: '/chat' },
+  { key: 'med', icon: Med, label: '用药计划', tone: 'success', path: '/family/medication' },
+  { key: 'track', icon: Clock, label: '进度查看', tone: 'warning', path: '/family/order' },
+  { key: 'assistant', icon: Service, label: '智能助手', tone: 'info', path: '/family/assistant' }
 ]
 
 /**
@@ -169,9 +184,7 @@ const smallEntries = computed(() =>
 )
 
 /** 预约挂号 / 用药计划 两项大卡的配置（副信息在模板里按实时数据填） */
-const bigEntries = computed(() =>
-  quickEntries.filter((q) => q.key === 'order' || q.key === 'med')
-)
+const bigEntries = computed(() => quickEntries.filter((q) => q.key === 'order' || q.key === 'med'))
 
 /** 从 "2026-11-29 08:00:00" 这类串里取 HH:mm；取不到就原样返回 */
 function hhmm(value) {
@@ -204,7 +217,6 @@ const medSubText = computed(() => {
   if (pending) return `今天还有 ${pending} 次待服`
   return tasks.value.length ? '今天已全部完成' : '还没有用药计划'
 })
-
 
 /**
  * M13 未读数（仅家属 / 陪诊员可写，故 ELDER 不订阅）。
@@ -253,22 +265,46 @@ onBeforeUnmount(() => {
 
 <template>
   <!-- ==================== Mobile 形态：原手机版模板，未做任何视觉改动 ==================== -->
-  <NlPhoneShell
-    v-if="isMobile"
-    :nav="{ title: '家属工作台', back: false }"
-    :has-tabs="true"
-  >
+  <NlPhoneShell v-if="isMobile" :nav="{ title: '家属工作台', back: false }" :has-tabs="true">
     <template #nav-right>
       <!-- 老人模式开关：Q6 = a+d，桌面形态下隐藏（桌面端禁用老人模式） -->
       <button class="fam-home__navbtn" title="切换老人模式" @click="toggleElderly">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="12" cy="12" r="11" />
-          <text x="12" y="16" text-anchor="middle" font-size="14" fill="currentColor" stroke="none" font-family="serif">大</text>
+          <text
+            x="12"
+            y="16"
+            text-anchor="middle"
+            font-size="14"
+            fill="currentColor"
+            stroke="none"
+            font-family="serif"
+          >
+            大
+          </text>
         </svg>
       </button>
       <button class="fam-home__navbtn" title="消息" @click="goMessage">
         <el-badge :value="unread" :hidden="unread === 0" :max="99">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M6 8a6 6 0 1 1 12 0v4l2 3H4l2-3V8z" />
             <path d="M10 19a2 2 0 0 0 4 0" />
           </svg>
@@ -303,7 +339,10 @@ onBeforeUnmount(() => {
     <section v-else class="elder-track">
       <ul role="list" class="elder-track__list">
         <li
-v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
+          v-for="(e, i) in elders"
+          :key="e.id"
+          role="button"
+          tabindex="0"
           :class="['elder-track__item', { 'is-active': activeElder === i }]"
           @keydown.enter.prevent="pickElder(i)"
           @keydown.space.prevent="pickElder(i)"
@@ -312,10 +351,18 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
           <NlAvatar :fallback="e.name ? e.name.slice(0, 1) : '?'" :size="56" tone="primary" />
           <div class="elder-track__name">{{ e.name }}</div>
           <div class="elder-track__age">
-            {{ e.genderLabel }}<template v-if="e.age != null"> · {{ e.age }} 岁</template>
+            {{ e.genderLabel }}
+            <template v-if="e.age != null">· {{ e.age }} 岁</template>
           </div>
         </li>
-        <li role="button" tabindex="0" class="elder-track__item elder-track__add" @keydown.enter.prevent="addElder" @keydown.space.prevent="addElder" @click="addElder">
+        <li
+          role="button"
+          tabindex="0"
+          class="elder-track__item elder-track__add"
+          @keydown.enter.prevent="addElder"
+          @keydown.space.prevent="addElder"
+          @click="addElder"
+        >
           <div class="elder-track__addbox">
             <el-icon size="22"><Plus /></el-icon>
           </div>
@@ -327,7 +374,9 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
     <!-- ==================== 今日状态条（§9-2） ==================== -->
     <section v-if="currentElder" class="today-bar" aria-label="今日状态">
       <button type="button" class="today-bar__item" @click="router.push('/family/medication')">
-        <span class="today-bar__icon"><el-icon size="18"><Med /></el-icon></span>
+        <span class="today-bar__icon">
+          <el-icon size="18"><Med /></el-icon>
+        </span>
         <span class="today-bar__body">
           <span class="today-bar__label">下次服药</span>
           <span class="today-bar__value is-num">{{ nextMedText }}</span>
@@ -335,7 +384,9 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       </button>
       <span class="today-bar__sep" aria-hidden="true" />
       <button type="button" class="today-bar__item" @click="router.push('/family/order')">
-        <span class="today-bar__icon"><el-icon size="18"><Clock /></el-icon></span>
+        <span class="today-bar__icon">
+          <el-icon size="18"><Clock /></el-icon>
+        </span>
         <span class="today-bar__body">
           <span class="today-bar__label">待办订单</span>
           <span class="today-bar__value is-num">{{ todoOrderText }}</span>
@@ -357,7 +408,9 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
         </NlIconBox>
         <span class="entry-lg__body">
           <span class="entry-lg__title">{{ q.label }}</span>
-          <span class="entry-lg__sub">{{ q.key === 'med' ? medSubText : '3 步下单，替老人约陪诊' }}</span>
+          <span class="entry-lg__sub">
+            {{ q.key === 'med' ? medSubText : '3 步下单，替老人约陪诊' }}
+          </span>
         </span>
         <span class="entry-lg__chev" aria-hidden="true">›</span>
       </button>
@@ -391,7 +444,9 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       <template #title>
         <div class="block-head">
           <span class="nl-h2">今日用药提醒</span>
-          <el-link type="primary" underline="never" @click="router.push('/family/medication')">管理</el-link>
+          <el-link type="primary" underline="never" @click="router.push('/family/medication')">
+            管理
+          </el-link>
         </div>
       </template>
 
@@ -416,9 +471,7 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       />
 
       <template v-else>
-        <NlNoticeBar tone="warning">
-          仅作用药提醒与记录，系统不提供诊断或用药建议。
-        </NlNoticeBar>
+        <NlNoticeBar tone="warning">仅作用药提醒与记录，系统不提供诊断或用药建议。</NlNoticeBar>
 
         <NlSkeleton v-if="tasksLoading" :count="2" />
 
@@ -438,7 +491,8 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
                 <span v-if="t.dosage" class="nl-caption nl-text-muted">{{ t.dosage }}</span>
               </div>
               <div class="nl-caption nl-text-muted is-num">
-                {{ formatVisitTime(t.planTime) }}<template v-if="t.mealRelationLabel"> · {{ t.mealRelationLabel }}</template>
+                {{ formatVisitTime(t.planTime) }}
+                <template v-if="t.mealRelationLabel">· {{ t.mealRelationLabel }}</template>
               </div>
             </div>
             <NlStatusChip scope="task" :status="t.status" :text="t.statusLabel" />
@@ -456,7 +510,9 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       <template #title>
         <div class="block-head">
           <span class="nl-h2">最近订单</span>
-          <el-link type="primary" underline="never" @click="router.push('/family/order')">查看全部</el-link>
+          <el-link type="primary" underline="never" @click="router.push('/family/order')">
+            查看全部
+          </el-link>
         </div>
       </template>
 
@@ -471,14 +527,29 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       />
 
       <ul v-else-if="orders.length" role="list" class="order-list">
-        <li v-for="o in orders" :key="o.id" role="button" tabindex="0" class="order-card" @keydown.enter.prevent="viewOrder(o)" @keydown.space.prevent="viewOrder(o)" @click="viewOrder(o)">
+        <li
+          v-for="o in orders"
+          :key="o.id"
+          role="button"
+          tabindex="0"
+          class="order-card"
+          @keydown.enter.prevent="viewOrder(o)"
+          @keydown.space.prevent="viewOrder(o)"
+          @click="viewOrder(o)"
+        >
           <div class="order-card__head">
-            <NlStatusChip :status="o.status" :text="o.statusLabel" :dot="o.status === 'PENDING' || o.status === 'IN_SERVICE'" />
+            <NlStatusChip
+              :status="o.status"
+              :text="o.statusLabel"
+              :dot="o.status === 'PENDING' || o.status === 'IN_SERVICE'"
+            />
             <span class="is-num order-card__amt">{{ formatMoney(o.fee) }}</span>
           </div>
           <div class="order-card__body">
             <!-- ADR-0025：代办类没有医院 / 科室，退化为服务类型 -->
-            <div class="order-card__hospital">{{ o.hospital ? `${o.hospital} · ${o.department}` : o.serviceTypeLabel }}</div>
+            <div class="order-card__hospital">
+              {{ o.hospital ? `${o.hospital} · ${o.department}` : o.serviceTypeLabel }}
+            </div>
             <div class="nl-caption nl-text-muted is-num">{{ formatVisitTime(o.visitTime) }}</div>
             <div class="order-card__foot">
               <div v-if="o.companionName" class="order-card__comp">
@@ -508,11 +579,7 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
 
     <!-- 常用陪诊员（V3.9 · ADR-0026）：只影响推荐排序，不是派单。
          没有当前就诊人时不渲染 —— 收藏名单是「按老人」存的，没有老人就没有名单。 -->
-    <FavoriteCompanionCard
-      v-if="currentElder?.id"
-      :elder-id="currentElder.id"
-      :limit="5"
-    />
+    <FavoriteCompanionCard v-if="currentElder?.id" :elder-id="currentElder.id" :limit="5" />
 
     <template #tabbar>
       <NlAppTabBar />
@@ -567,7 +634,10 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
 
       <ul v-else role="list" class="desktop-elders">
         <li
-v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
+          v-for="(e, i) in elders"
+          :key="e.id"
+          role="button"
+          tabindex="0"
           :class="['desktop-elders__item', { 'is-active': activeElder === i }]"
           @keydown.enter.prevent="pickElder(i)"
           @keydown.space.prevent="pickElder(i)"
@@ -577,11 +647,19 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
           <div class="desktop-elders__meta">
             <div class="desktop-elders__name">{{ e.name }}</div>
             <div class="nl-caption nl-text-muted">
-              {{ e.genderLabel }}<template v-if="e.age != null"> · {{ e.age }} 岁</template>
+              {{ e.genderLabel }}
+              <template v-if="e.age != null">· {{ e.age }} 岁</template>
             </div>
           </div>
         </li>
-        <li role="button" tabindex="0" class="desktop-elders__item desktop-elders__add" @keydown.enter.prevent="addElder" @keydown.space.prevent="addElder" @click="addElder">
+        <li
+          role="button"
+          tabindex="0"
+          class="desktop-elders__item desktop-elders__add"
+          @keydown.enter.prevent="addElder"
+          @keydown.space.prevent="addElder"
+          @click="addElder"
+        >
           <el-icon size="18"><Plus /></el-icon>
           <span class="nl-caption">添加老人</span>
         </li>
@@ -592,7 +670,16 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
     <NlCard>
       <template #title><span class="nl-h2">快捷入口</span></template>
       <ul role="list" class="desktop-quick">
-        <li v-for="q in quickEntries" :key="q.key" role="button" tabindex="0" class="desktop-quick__item" @keydown.enter.prevent="quickEnter(q)" @keydown.space.prevent="quickEnter(q)" @click="quickEnter(q)">
+        <li
+          v-for="q in quickEntries"
+          :key="q.key"
+          role="button"
+          tabindex="0"
+          class="desktop-quick__item"
+          @keydown.enter.prevent="quickEnter(q)"
+          @keydown.space.prevent="quickEnter(q)"
+          @click="quickEnter(q)"
+        >
           <el-badge :value="chatUnread" :hidden="q.key !== 'chat' || chatUnread === 0" :max="99">
             <NlIconBox :tone="q.tone" :size="40">
               <component :is="q.icon" />
@@ -610,13 +697,13 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       <template #title>
         <div class="block-head">
           <span class="nl-h2">今日用药提醒</span>
-          <el-link type="primary" underline="never" @click="router.push('/family/medication')">管理</el-link>
+          <el-link type="primary" underline="never" @click="router.push('/family/medication')">
+            管理
+          </el-link>
         </div>
       </template>
 
-      <NlNoticeBar tone="warning">
-        仅作用药提醒与记录，系统不提供诊断或用药建议。
-      </NlNoticeBar>
+      <NlNoticeBar tone="warning">仅作用药提醒与记录，系统不提供诊断或用药建议。</NlNoticeBar>
 
       <NlSkeleton v-if="eldersLoading || tasksLoading" :count="2" />
 
@@ -654,7 +741,8 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
               <span v-if="t.dosage" class="nl-caption nl-text-muted">{{ t.dosage }}</span>
             </div>
             <div class="nl-caption nl-text-muted is-num">
-              {{ formatVisitTime(t.planTime) }}<template v-if="t.mealRelationLabel"> · {{ t.mealRelationLabel }}</template>
+              {{ formatVisitTime(t.planTime) }}
+              <template v-if="t.mealRelationLabel">· {{ t.mealRelationLabel }}</template>
             </div>
           </div>
           <NlStatusChip scope="task" :status="t.status" :text="t.statusLabel" />
@@ -671,7 +759,9 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       <template #title>
         <div class="block-head">
           <span class="nl-h2">最近订单</span>
-          <el-link type="primary" underline="never" @click="router.push('/family/order')">查看全部</el-link>
+          <el-link type="primary" underline="never" @click="router.push('/family/order')">
+            查看全部
+          </el-link>
         </div>
       </template>
 
@@ -686,14 +776,25 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
       />
 
       <ul v-else-if="orders.length" role="list" class="desktop-orders">
-        <li v-for="o in orders" :key="o.id" role="button" tabindex="0" class="desktop-orders__row" @keydown.enter.prevent="viewOrder(o)" @keydown.space.prevent="viewOrder(o)" @click="viewOrder(o)">
+        <li
+          v-for="o in orders"
+          :key="o.id"
+          role="button"
+          tabindex="0"
+          class="desktop-orders__row"
+          @keydown.enter.prevent="viewOrder(o)"
+          @keydown.space.prevent="viewOrder(o)"
+          @click="viewOrder(o)"
+        >
           <NlStatusChip
             :status="o.status"
             :text="o.statusLabel"
             :dot="o.status === 'PENDING' || o.status === 'IN_SERVICE'"
           />
           <div class="desktop-orders__main">
-            <div class="desktop-orders__hospital">{{ o.hospital ? `${o.hospital} · ${o.department}` : o.serviceTypeLabel }}</div>
+            <div class="desktop-orders__hospital">
+              {{ o.hospital ? `${o.hospital} · ${o.department}` : o.serviceTypeLabel }}
+            </div>
             <div class="nl-caption nl-text-muted is-num">{{ formatVisitTime(o.visitTime) }}</div>
           </div>
           <div class="desktop-orders__comp">
@@ -721,11 +822,7 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
     <!-- 常用陪诊员（V3.9 · ADR-0026）：只影响推荐排序，不是派单。
          桌面端复用同一组件：它是「列表 + 一句话说明」，没有手机端专属的排版逻辑，
          强行写一份桌面专属模板只会多一份要同步维护的副本。 -->
-    <FavoriteCompanionCard
-      v-if="currentElder?.id"
-      :elder-id="currentElder.id"
-      :limit="5"
-    />
+    <FavoriteCompanionCard v-if="currentElder?.id" :elder-id="currentElder.id" :limit="5" />
 
     <!-- 合规与说明 -->
     <NlNoticeBar tone="info">
@@ -1075,7 +1172,9 @@ v-for="(e, i) in elders" :key="e.id" role="button" tabindex="0"
   border: 1px solid var(--nl-border);
   border-radius: var(--nl-radius-card);
   cursor: pointer;
-  transition: box-shadow 0.18s, transform 0.18s;
+  transition:
+    box-shadow 0.18s,
+    transform 0.18s;
 
   &:active {
     transform: scale(0.99);

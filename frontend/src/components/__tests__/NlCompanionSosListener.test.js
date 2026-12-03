@@ -71,7 +71,8 @@ describe('NlCompanionSosListener 陪诊员端 SOS 实时监听组件', () => {
       messageId: 9001,
       messageType: 'ELDER_SOS',
       title: '老人紧急求助',
-      content: '您正在服务的老人 张*海 发起了紧急求助（订单 NL202612020002），请立即联系或前往现场协助。',
+      content:
+        '您正在服务的老人 张*海 发起了紧急求助（订单 NL202612020002），请立即联系或前往现场协助。',
       bizId: 1002,
       linkUrl: '/companion/execute/1002'
     })

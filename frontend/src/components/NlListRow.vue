@@ -37,7 +37,16 @@ defineProps({
         <slot name="extra" />
       </div>
       <span v-if="chevron" class="nl-listrow__chev" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M6 4l4 4-4 4" />
         </svg>
       </span>
@@ -75,13 +84,34 @@ defineProps({
       height: 20px;
     }
 
-    &.is-primary { background: var(--nl-primary-light); color: var(--nl-primary-text); }
-    &.is-success { background: var(--nl-success-bg); color: var(--nl-success-text); }
-    &.is-warning { background: var(--nl-warning-bg); color: var(--nl-warning-text); }
-    &.is-danger  { background: var(--nl-danger-bg);  color: var(--nl-danger-text); }
-    &.is-purple  { background: var(--nl-purple-bg);  color: var(--nl-purple-text); }
-    &.is-info    { background: var(--nl-info-bg);    color: var(--nl-info-text); }
-    &.is-neutral { background: var(--nl-neutral-chip); color: var(--nl-text-2); }
+    &.is-primary {
+      background: var(--nl-primary-light);
+      color: var(--nl-primary-text);
+    }
+    &.is-success {
+      background: var(--nl-success-bg);
+      color: var(--nl-success-text);
+    }
+    &.is-warning {
+      background: var(--nl-warning-bg);
+      color: var(--nl-warning-text);
+    }
+    &.is-danger {
+      background: var(--nl-danger-bg);
+      color: var(--nl-danger-text);
+    }
+    &.is-purple {
+      background: var(--nl-purple-bg);
+      color: var(--nl-purple-text);
+    }
+    &.is-info {
+      background: var(--nl-info-bg);
+      color: var(--nl-info-text);
+    }
+    &.is-neutral {
+      background: var(--nl-neutral-chip);
+      color: var(--nl-text-2);
+    }
   }
 
   &__body {

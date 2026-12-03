@@ -117,7 +117,16 @@ onMounted(loadOrders)
     />
 
     <ul v-else role="list" class="orders">
-      <li v-for="o in orders" :key="o.id" role="button" tabindex="0" class="order" @keydown.enter.prevent="view(o)" @keydown.space.prevent="view(o)" @click="view(o)">
+      <li
+        v-for="o in orders"
+        :key="o.id"
+        role="button"
+        tabindex="0"
+        class="order"
+        @keydown.enter.prevent="view(o)"
+        @keydown.space.prevent="view(o)"
+        @click="view(o)"
+      >
         <div class="order__head">
           <NlStatusChip :status="o.status" :text="o.statusLabel" :dot="o.status === 'IN_SERVICE'" />
           <span class="order__fee is-num">{{ formatMoney(o.fee) }}</span>
@@ -125,14 +134,22 @@ onMounted(loadOrders)
         <!-- ADR-0025：代办类订单没有医院 / 科室 -->
         <div class="order__hosp">{{ o.hospital || o.serviceTypeLabel }}</div>
         <div class="nl-caption nl-text-muted order__meta">
-          <template v-if="o.hospital">{{ o.serviceTypeLabel }} · </template>
-          <template v-if="o.department">{{ o.department }} · </template>
+          <template v-if="o.hospital">{{ o.serviceTypeLabel }} ·</template>
+          <template v-if="o.department">{{ o.department }} ·</template>
           <template v-if="o.elderName">{{ o.elderName }}</template>
-          <template v-if="o.elderAge != null"> {{ o.elderAge }}岁</template>
+          <template v-if="o.elderAge != null">{{ o.elderAge }}岁</template>
           · {{ formatVisitTime(o.visitTime) }}
         </div>
         <div class="order__id is-num">{{ o.orderNo }}</div>
-        <el-button v-if="o.status !== 'PENDING'" type="primary" plain @keydown.stop @click.stop="router.push(`/chat/${o.id}`)">联系对方</el-button>
+        <el-button
+          v-if="o.status !== 'PENDING'"
+          type="primary"
+          plain
+          @keydown.stop
+          @click.stop="router.push(`/chat/${o.id}`)"
+        >
+          联系对方
+        </el-button>
       </li>
     </ul>
 
@@ -148,7 +165,8 @@ onMounted(loadOrders)
     />
 
     <p v-if="!loading && orders.length" class="nl-caption nl-text-weak list-foot">
-      共 {{ total }} 单<template v-if="total > size"> · 第 {{ page }} / {{ totalPages }} 页</template>
+      共 {{ total }} 单
+      <template v-if="total > size">· 第 {{ page }} / {{ totalPages }} 页</template>
     </p>
 
     <template #tabbar>

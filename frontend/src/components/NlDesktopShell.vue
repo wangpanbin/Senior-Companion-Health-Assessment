@@ -87,13 +87,17 @@ function goBack() {
     <header class="nl-desktop-shell__topbar">
       <div :class="['nl-desktop-shell__inner', { 'nl-desktop-shell__inner--wide': wide }]">
         <div class="nl-desktop-shell__left">
-          <button
-            v-if="showBack"
-            class="nl-desktop-shell__back"
-            aria-label="返回"
-            @click="goBack"
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <button v-if="showBack" class="nl-desktop-shell__back" aria-label="返回" @click="goBack">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M15 6l-6 6 6 6" />
             </svg>
           </button>

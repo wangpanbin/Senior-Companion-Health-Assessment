@@ -14,9 +14,7 @@
  *   - 详情弹窗 < 768 fullscreen（T-08 同样的全屏模式先在 admin 落地，业务侧逐 view 推广）
  */
 import { ref, computed, onMounted } from 'vue'
-import {
-  NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlAdminTable
-} from '@/components'
+import { NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { useResponsive } from '@/composables/useResponsive'
 import { listAllOrders } from '@/api/admin'
 import { formatDateTime, formatMoney } from '@/utils/format'
@@ -96,13 +94,13 @@ function openView(row) {
 
 /** 列定义（desktop 全展示；mobile 仅展示 mobileFields 命中的 4 字段） */
 const columns = [
-  { key: 'orderNo',      label: '订单号',   width: 180 },
-  { key: 'elderName',    label: '就诊人',   width: 100 },
-  { key: 'hospital',     label: '医院',     minWidth: 180 },
-  { key: 'companionName', label: '陪诊员',  width: 100 },
-  { key: 'fee',          label: '服务费',   width: 100, formatter: (v) => formatMoney(v), align: 'right' },
-  { key: 'status',       label: '状态',     width: 100 },
-  { key: 'createTime',   label: '创建时间', width: 160, formatter: (v) => formatDateTime(v) }
+  { key: 'orderNo', label: '订单号', width: 180 },
+  { key: 'elderName', label: '就诊人', width: 100 },
+  { key: 'hospital', label: '医院', minWidth: 180 },
+  { key: 'companionName', label: '陪诊员', width: 100 },
+  { key: 'fee', label: '服务费', width: 100, formatter: (v) => formatMoney(v), align: 'right' },
+  { key: 'status', label: '状态', width: 100 },
+  { key: 'createTime', label: '创建时间', width: 160, formatter: (v) => formatDateTime(v) }
 ]
 const mobileFields = ['orderNo', 'elderName', 'status', 'fee']
 
@@ -183,7 +181,13 @@ onMounted(loadList)
       </template>
       <template #actions="{ row }">
         <el-button text size="small" type="primary" @click="openView(row)">查看</el-button>
-        <el-button text size="small" @click="$router.push({ name: 'AdminChatViewer', query: { orderId: row.id } })">查看沟通记录</el-button>
+        <el-button
+          text
+          size="small"
+          @click="$router.push({ name: 'AdminChatViewer', query: { orderId: row.id } })"
+        >
+          查看沟通记录
+        </el-button>
       </template>
     </NlAdminTable>
 
@@ -200,27 +204,41 @@ onMounted(loadList)
 
   <el-dialog v-model="viewVisible" title="订单详情" width="560px" :fullscreen="isXs" align-center>
     <div v-if="viewOrder" class="order-view">
-      <section class="ov-row"><span class="ov-label">订单号</span><span>{{ viewOrder.orderNo }}</span></section>
-      <section class="ov-row"><span class="ov-label">就诊人</span><span>{{ viewOrder.elderName }}</span></section>
-      <section class="ov-row"><span class="ov-label">医院</span><span>{{ viewOrder.hospital }}</span></section>
+      <section class="ov-row">
+        <span class="ov-label">订单号</span>
+        <span>{{ viewOrder.orderNo }}</span>
+      </section>
+      <section class="ov-row">
+        <span class="ov-label">就诊人</span>
+        <span>{{ viewOrder.elderName }}</span>
+      </section>
+      <section class="ov-row">
+        <span class="ov-label">医院</span>
+        <span>{{ viewOrder.hospital }}</span>
+      </section>
       <section v-if="viewOrder.department" class="ov-row">
-        <span class="ov-label">科室</span><span>{{ viewOrder.department }}</span>
+        <span class="ov-label">科室</span>
+        <span>{{ viewOrder.department }}</span>
       </section>
       <section v-if="viewOrder.visitTime" class="ov-row">
-        <span class="ov-label">就诊时间</span><span>{{ formatDateTime(viewOrder.visitTime) }}</span>
+        <span class="ov-label">就诊时间</span>
+        <span>{{ formatDateTime(viewOrder.visitTime) }}</span>
       </section>
       <section class="ov-row">
-        <span class="ov-label">陪诊员</span><span>{{ viewOrder.companionName || '未接单' }}</span>
+        <span class="ov-label">陪诊员</span>
+        <span>{{ viewOrder.companionName || '未接单' }}</span>
       </section>
       <section class="ov-row">
-        <span class="ov-label">服务费</span><span class="is-num">{{ formatMoney(viewOrder.fee) }}</span>
+        <span class="ov-label">服务费</span>
+        <span class="is-num">{{ formatMoney(viewOrder.fee) }}</span>
       </section>
       <section class="ov-row">
         <span class="ov-label">状态</span>
         <NlStatusChip :status="viewOrder.status" :text="viewOrder.statusLabel" />
       </section>
       <section class="ov-row">
-        <span class="ov-label">创建时间</span><span>{{ formatDateTime(viewOrder.createTime) }}</span>
+        <span class="ov-label">创建时间</span>
+        <span>{{ formatDateTime(viewOrder.createTime) }}</span>
       </section>
     </div>
     <template #footer>

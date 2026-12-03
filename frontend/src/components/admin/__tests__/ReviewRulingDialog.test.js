@@ -51,7 +51,7 @@ const stubs = {
     emits: ['update:modelValue', 'input'],
     template:
       '<textarea class="el-input-stub" :value="modelValue" ' +
-      '@input="$emit(\'update:modelValue\', $event.target.value); $emit(\'input\', $event.target.value)"></textarea>'
+      "@input=\"$emit('update:modelValue', $event.target.value); $emit('input', $event.target.value)\"></textarea>"
   },
   ElButton: {
     props: ['type', 'loading', 'disabled', 'size'],
@@ -146,9 +146,10 @@ describe('ReviewRulingDialog · 评价有效性裁定', () => {
     // 第一次请求悬而未决 —— 模拟网络慢 / 用户手快连点
     let release = null
     rulingReviewMock.mockImplementation(
-      () => new Promise((resolve) => {
-        release = resolve
-      })
+      () =>
+        new Promise((resolve) => {
+          release = resolve
+        })
     )
     const wrapper = mountDialog()
     await fillReason(wrapper, '家属描述与打卡记录明显不符，证据充分')

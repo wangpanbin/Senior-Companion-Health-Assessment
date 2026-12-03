@@ -44,8 +44,13 @@ const router = useRouter()
 const userStore = useUserStore()
 const roleLabel = computed(() => userStore.roleLabel || '用户')
 const chatWriter = computed(() => userStore.isFamily || userStore.isCompanion)
-const { total: chatUnread, error: chatUnreadError, handleMessage: onChatMessage } = useChatUnread({
-  enabled: chatWriter, subscribe: false
+const {
+  total: chatUnread,
+  error: chatUnreadError,
+  handleMessage: onChatMessage
+} = useChatUnread({
+  enabled: chatWriter,
+  subscribe: false
 })
 
 /**
@@ -147,10 +152,14 @@ const hasAny = computed(() => messages.value.length > 0)
 
 onMounted(() => {
   load()
-  polling = startUnreadPolling(60000, (n) => {
-    // 轮询只更新红点数；列表内的已读态由本页本地维护
-    void n
-  }, chatWriter.value ? onChatMessage : undefined)
+  polling = startUnreadPolling(
+    60000,
+    (n) => {
+      // 轮询只更新红点数；列表内的已读态由本页本地维护
+      void n
+    },
+    chatWriter.value ? onChatMessage : undefined
+  )
 })
 
 onBeforeUnmount(() => {
@@ -170,14 +179,26 @@ onBeforeUnmount(() => {
       <NlCard v-if="chatWriter" class="msg-chat-entry">
         <button type="button" class="msg-chat-entry__btn" @click="router.push('/chat')">
           <span class="msg-chat-entry__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.8L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z" />
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-4-.8L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"
+              />
             </svg>
           </span>
           <span class="msg-chat-entry__body">
             <span class="msg-chat-entry__title">订单沟通</span>
             <span class="nl-caption nl-text-muted">
-              {{ chatUnreadError ? '未读数暂不可用' : `${chatUnread} 条未读` }} · 与陪诊员沟通本次陪诊安排
+              {{ chatUnreadError ? '未读数暂不可用' : `${chatUnread} 条未读` }} ·
+              与陪诊员沟通本次陪诊安排
             </span>
           </span>
           <el-badge :value="chatUnread" :hidden="chatUnread === 0" :max="99" />
@@ -213,7 +234,16 @@ onBeforeUnmount(() => {
 
       <NlCard v-else title="站内信" plain>
         <ul role="list" class="msg-list">
-          <li v-for="item in messages" :key="item.id" role="button" tabindex="0" class="msg-item" @keydown.enter.prevent="openItem(item)" @keydown.space.prevent="openItem(item)" @click="openItem(item)">
+          <li
+            v-for="item in messages"
+            :key="item.id"
+            role="button"
+            tabindex="0"
+            class="msg-item"
+            @keydown.enter.prevent="openItem(item)"
+            @keydown.space.prevent="openItem(item)"
+            @click="openItem(item)"
+          >
             <NlIconBox :tone="toneOf(item.type)" :size="36">
               <svg
                 viewBox="0 0 16 16"

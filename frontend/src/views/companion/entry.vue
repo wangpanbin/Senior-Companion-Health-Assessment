@@ -16,7 +16,15 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { NlPhoneShell, NlMobileOnlyPage, NlCard, NlStatusChip, NlNoticeBar, NlSkeleton, NlEmpty } from '@/components'
+import {
+  NlPhoneShell,
+  NlMobileOnlyPage,
+  NlCard,
+  NlStatusChip,
+  NlNoticeBar,
+  NlSkeleton,
+  NlEmpty
+} from '@/components'
 import { getMyCompanionApplication, applyCompanion } from '@/api/user'
 import { uploadFile } from '@/api/file'
 import { confirmThen } from '@/utils/confirm'
@@ -197,7 +205,10 @@ async function submit() {
   submitting.value = true
   try {
     // 字段级校验交给 el-form + rules：错误落在对应字段下方，一次全标出
-    const valid = await formRef.value.validate().then(() => true, () => false)
+    const valid = await formRef.value.validate().then(
+      () => true,
+      () => false
+    )
     if (!valid) return
 
     const f = form.value
@@ -252,180 +263,191 @@ onMounted(loadApplication)
 <template>
   <!-- mobile-only 路由（ADR-0008）：宽屏下由 NlMobileOnlyPage 换成 NlMobileOnlyNotice -->
   <NlMobileOnlyPage>
-  <NlPhoneShell :nav="{ title: '陪诊员入驻' }">
-    <NlSkeleton v-if="loading" :count="3" class="pad" />
+    <NlPhoneShell :nav="{ title: '陪诊员入驻' }">
+      <NlSkeleton v-if="loading" :count="3" class="pad" />
 
-    <NlEmpty
-      v-else-if="loadError"
-      type="network"
-      title="资质状态加载失败"
-      description="无法确认您是否已提交过资质，请重试"
-      action-text="重试"
-      @action="reloadApplication"
-    />
+      <NlEmpty
+        v-else-if="loadError"
+        type="network"
+        title="资质状态加载失败"
+        description="无法确认您是否已提交过资质，请重试"
+        action-text="重试"
+        @action="reloadApplication"
+      />
 
-    <!-- 已提交：展示审核状态 -->
-    <template v-else-if="submitted">
-      <NlNoticeBar v-if="app.auditStatus === 'PENDING'" tone="success">
-        资质审核中，请耐心等待。审核结果将通过站内信通知。
-      </NlNoticeBar>
-      <NlNoticeBar v-else-if="app.auditStatus === 'APPROVED'" tone="success">
-        资质已通过，现在可以开始接单了。
-      </NlNoticeBar>
-      <NlNoticeBar v-else-if="app.auditStatus === 'REJECTED'" tone="danger">
-        资质未通过：{{ app.rejectReason || '请联系管理员' }}
-      </NlNoticeBar>
+      <!-- 已提交：展示审核状态 -->
+      <template v-else-if="submitted">
+        <NlNoticeBar v-if="app.auditStatus === 'PENDING'" tone="success">
+          资质审核中，请耐心等待。审核结果将通过站内信通知。
+        </NlNoticeBar>
+        <NlNoticeBar v-else-if="app.auditStatus === 'APPROVED'" tone="success">
+          资质已通过，现在可以开始接单了。
+        </NlNoticeBar>
+        <NlNoticeBar v-else-if="app.auditStatus === 'REJECTED'" tone="danger">
+          资质未通过：{{ app.rejectReason || '请联系管理员' }}
+        </NlNoticeBar>
 
-      <NlCard plain>
-        <div class="status">
-          <NlStatusChip scope="audit" :status="app.auditStatus" />
-          <span class="nl-caption nl-text-muted">
-            {{ app.auditStatus === 'PENDING' ? '预计 1-3 个工作日反馈' : '' }}
-            {{ app.auditStatus === 'APPROVED' ? '可前往接单大厅接单' : '' }}
-            {{ app.auditStatus === 'REJECTED' ? '可修改后重新提交' : '' }}
-          </span>
+        <NlCard plain>
+          <div class="status">
+            <NlStatusChip scope="audit" :status="app.auditStatus" />
+            <span class="nl-caption nl-text-muted">
+              {{ app.auditStatus === 'PENDING' ? '预计 1-3 个工作日反馈' : '' }}
+              {{ app.auditStatus === 'APPROVED' ? '可前往接单大厅接单' : '' }}
+              {{ app.auditStatus === 'REJECTED' ? '可修改后重新提交' : '' }}
+            </span>
+          </div>
+        </NlCard>
+
+        <div v-if="app.auditStatus === 'REJECTED'" class="submit-bar">
+          <el-button
+            type="primary"
+            size="large"
+            round
+            class="submit-bar__btn"
+            :disabled="submitting"
+            @click="reApply"
+          >
+            重新提交资质
+          </el-button>
         </div>
-      </NlCard>
+        <div v-else-if="app.auditStatus === 'APPROVED'" class="submit-bar">
+          <el-button
+            type="primary"
+            size="large"
+            round
+            class="submit-bar__btn"
+            @click="router.push('/companion/hall')"
+          >
+            去接单大厅
+          </el-button>
+        </div>
+      </template>
 
-      <div v-if="app.auditStatus === 'REJECTED'" class="submit-bar">
-        <el-button
-          type="primary"
-          size="large"
-          round
-          class="submit-bar__btn"
-          :disabled="submitting"
-          @click="reApply"
-        >
-          重新提交资质
-        </el-button>
-      </div>
-      <div v-else-if="app.auditStatus === 'APPROVED'" class="submit-bar">
-        <el-button type="primary" size="large" round class="submit-bar__btn" @click="router.push('/companion/hall')">
-          去接单大厅
-        </el-button>
-      </div>
-    </template>
-
-    <!-- 未提交：填写表单 -->
-    <template v-else>
-      <!--
+      <!-- 未提交：填写表单 -->
+      <template v-else>
+        <!--
         一个 el-form 罩住三张卡片：字段级错误统一落在对应字段下方（P2-1）。
         .apply-form 补上原来由 NlPhoneShell 的 gap 提供的卡片间距。
       -->
-      <el-form
-        ref="formRef"
-        class="apply-form"
-        :model="form"
-        :rules="rules"
-        size="large"
-        label-position="top"
-      >
-        <!-- 实名信息 -->
-        <NlCard title="实名信息">
-          <el-form-item label="真实姓名" prop="realName" required>
-            <el-input v-model="form.realName" placeholder="请输入身份证上的姓名" maxlength="20" />
-          </el-form-item>
-          <el-form-item label="身份证号" prop="idCard" required>
-            <el-input v-model="form.idCard" placeholder="18 位身份证号" maxlength="18" />
-          </el-form-item>
-        </NlCard>
-
-        <!-- 接单偏好 -->
-        <NlCard title="接单偏好">
-          <p class="nl-caption nl-text-muted">选择常驻区域与可接单时段（可多选）</p>
-          <el-form-item label="服务区域" prop="serviceArea" required>
-            <div class="chips">
-              <button
-                v-for="a in areas"
-                :key="a"
-                :class="['chips__item', { 'is-active': form.serviceArea === a }]"
-                @click="pickArea(a)"
-              >
-                {{ a }}
-              </button>
-            </div>
-          </el-form-item>
-          <el-form-item label="可接单时段" prop="periods" required>
-            <el-checkbox-group v-model="form.periods" class="periods">
-              <el-checkbox v-for="p in periodOptions" :key="p.key" :label="p.key">
-                {{ p.label }}
-              </el-checkbox>
-            </el-checkbox-group>
-          </el-form-item>
-        </NlCard>
-
-        <!-- 证件（真实上传：COMPANION_CERT） -->
-        <NlCard title="资质证件" plain>
-          <p class="nl-caption nl-text-weak cert-tip">
-            支持 jpg / png / webp / pdf，单文件 ≤ 10MB。
-          </p>
-          <el-form-item label="证件材料" prop="certificates" required>
-            <ul class="files">
-              <li v-for="(c, i) in form.certificates" :key="i" class="file">
-                <div class="file__row">
-                  <el-input v-model="c.name" placeholder="证件名称，如：健康证" maxlength="50" />
-                  <label class="cert-upload" :class="{ 'is-loading': uploadingCertIndex === i }">
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,application/pdf"
-                      :disabled="uploadingCertIndex === i"
-                      @change="onCertFileChange(i, $event)"
-                    />
-                    <span v-if="uploadingCertIndex === i">上传中…</span>
-                    <span v-else-if="c.url">重新上传</span>
-                    <span v-else>选择文件</span>
-                  </label>
-                  <el-button
-                    v-if="form.certificates.length > 1"
-                    text size="small" type="danger" @click="removeCert(i)"
-                  >删除</el-button>
-                </div>
-                <p v-if="c.url" class="nl-caption nl-text-weak cert-url">{{ c.url }}</p>
-              </li>
-            </ul>
-            <el-button text type="primary" size="small" @click="addCert">+ 添加证件</el-button>
-          </el-form-item>
-          <el-form-item label="健康证有效期" prop="healthCertExpire">
-            <el-date-picker
-              v-model="form.healthCertExpire"
-              type="date"
-              value-format="YYYY-MM-DD"
-              placeholder="选填：选择健康证有效期"
-              :disabled-date="notBeforeToday"
-              style="width: 100%"
-            />
-            <p class="nl-caption nl-text-weak cert-tip">
-              过期后将无法接单；留空表示暂未补录，可在重新提交资质时填写。
-            </p>
-          </el-form-item>
-        </NlCard>
-
-        <!-- 补充说明 -->
-        <NlCard title="补充说明（选填）">
-          <el-input
-            v-model="form.remark"
-            type="textarea"
-            :rows="3"
-            maxlength="200"
-            placeholder="如：3 年陪诊经验，熟悉省医院各科室"
-          />
-        </NlCard>
-      </el-form>
-
-      <div class="submit-bar">
-        <el-button
-          type="primary"
+        <el-form
+          ref="formRef"
+          class="apply-form"
+          :model="form"
+          :rules="rules"
           size="large"
-          round
-          class="submit-bar__btn"
-          :loading="submitting"
-          @click="submit"
+          label-position="top"
         >
-          提交审核
-        </el-button>
-      </div>
-    </template>
-  </NlPhoneShell>
+          <!-- 实名信息 -->
+          <NlCard title="实名信息">
+            <el-form-item label="真实姓名" prop="realName" required>
+              <el-input v-model="form.realName" placeholder="请输入身份证上的姓名" maxlength="20" />
+            </el-form-item>
+            <el-form-item label="身份证号" prop="idCard" required>
+              <el-input v-model="form.idCard" placeholder="18 位身份证号" maxlength="18" />
+            </el-form-item>
+          </NlCard>
+
+          <!-- 接单偏好 -->
+          <NlCard title="接单偏好">
+            <p class="nl-caption nl-text-muted">选择常驻区域与可接单时段（可多选）</p>
+            <el-form-item label="服务区域" prop="serviceArea" required>
+              <div class="chips">
+                <button
+                  v-for="a in areas"
+                  :key="a"
+                  :class="['chips__item', { 'is-active': form.serviceArea === a }]"
+                  @click="pickArea(a)"
+                >
+                  {{ a }}
+                </button>
+              </div>
+            </el-form-item>
+            <el-form-item label="可接单时段" prop="periods" required>
+              <el-checkbox-group v-model="form.periods" class="periods">
+                <el-checkbox v-for="p in periodOptions" :key="p.key" :label="p.key">
+                  {{ p.label }}
+                </el-checkbox>
+              </el-checkbox-group>
+            </el-form-item>
+          </NlCard>
+
+          <!-- 证件（真实上传：COMPANION_CERT） -->
+          <NlCard title="资质证件" plain>
+            <p class="nl-caption nl-text-weak cert-tip">
+              支持 jpg / png / webp / pdf，单文件 ≤ 10MB。
+            </p>
+            <el-form-item label="证件材料" prop="certificates" required>
+              <ul class="files">
+                <li v-for="(c, i) in form.certificates" :key="i" class="file">
+                  <div class="file__row">
+                    <el-input v-model="c.name" placeholder="证件名称，如：健康证" maxlength="50" />
+                    <label class="cert-upload" :class="{ 'is-loading': uploadingCertIndex === i }">
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        :disabled="uploadingCertIndex === i"
+                        @change="onCertFileChange(i, $event)"
+                      />
+                      <span v-if="uploadingCertIndex === i">上传中…</span>
+                      <span v-else-if="c.url">重新上传</span>
+                      <span v-else>选择文件</span>
+                    </label>
+                    <el-button
+                      v-if="form.certificates.length > 1"
+                      text
+                      size="small"
+                      type="danger"
+                      @click="removeCert(i)"
+                    >
+                      删除
+                    </el-button>
+                  </div>
+                  <p v-if="c.url" class="nl-caption nl-text-weak cert-url">{{ c.url }}</p>
+                </li>
+              </ul>
+              <el-button text type="primary" size="small" @click="addCert">+ 添加证件</el-button>
+            </el-form-item>
+            <el-form-item label="健康证有效期" prop="healthCertExpire">
+              <el-date-picker
+                v-model="form.healthCertExpire"
+                type="date"
+                value-format="YYYY-MM-DD"
+                placeholder="选填：选择健康证有效期"
+                :disabled-date="notBeforeToday"
+                style="width: 100%"
+              />
+              <p class="nl-caption nl-text-weak cert-tip">
+                过期后将无法接单；留空表示暂未补录，可在重新提交资质时填写。
+              </p>
+            </el-form-item>
+          </NlCard>
+
+          <!-- 补充说明 -->
+          <NlCard title="补充说明（选填）">
+            <el-input
+              v-model="form.remark"
+              type="textarea"
+              :rows="3"
+              maxlength="200"
+              placeholder="如：3 年陪诊经验，熟悉省医院各科室"
+            />
+          </NlCard>
+        </el-form>
+
+        <div class="submit-bar">
+          <el-button
+            type="primary"
+            size="large"
+            round
+            class="submit-bar__btn"
+            :loading="submitting"
+            @click="submit"
+          >
+            提交审核
+          </el-button>
+        </div>
+      </template>
+    </NlPhoneShell>
   </NlMobileOnlyPage>
 </template>
 

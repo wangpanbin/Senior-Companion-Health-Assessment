@@ -127,7 +127,12 @@ defineExpose({ reload: load })
     />
 
     <ul v-else class="fav" role="list">
-      <li v-for="c in shown" :key="c.companionId" class="fav__item" :class="{ 'is-off': !c.available }">
+      <li
+        v-for="c in shown"
+        :key="c.companionId"
+        class="fav__item"
+        :class="{ 'is-off': !c.available }"
+      >
         <NlAvatar :fallback="(c.companionName || '?').slice(0, 1)" :size="40" tone="warning" />
 
         <div class="fav__body">

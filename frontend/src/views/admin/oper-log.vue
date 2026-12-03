@@ -59,11 +59,11 @@ function onPageChange(p) {
 
 /** 列定义（desktop 5 列；mobile 关键 4 字段：时间 / 操作人 / 动作 / 对象） */
 const columns = [
-  { key: 'operTime',      label: '时间',     width: 170, formatter: (v) => formatDateTime(v) },
-  { key: 'operatorName',  label: '操作人',   width: 100 },
-  { key: 'operTypeLabel', label: '动作',     width: 140 },
-  { key: 'targetDesc',    label: '对象',     width: 200 },
-  { key: 'remark',        label: '详情',     minWidth: 280, clamp: 2 }
+  { key: 'operTime', label: '时间', width: 170, formatter: (v) => formatDateTime(v) },
+  { key: 'operatorName', label: '操作人', width: 100 },
+  { key: 'operTypeLabel', label: '动作', width: 140 },
+  { key: 'targetDesc', label: '对象', width: 200 },
+  { key: 'remark', label: '详情', minWidth: 280, clamp: 2 }
 ]
 const mobileFields = ['operTime', 'operatorName', 'operTypeLabel', 'targetDesc']
 

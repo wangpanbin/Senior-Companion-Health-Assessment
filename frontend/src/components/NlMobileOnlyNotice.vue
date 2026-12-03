@@ -41,13 +41,24 @@ function continueOnDesktop() {
   <div class="nl-mobile-only">
     <div class="nl-mobile-only__card">
       <div class="nl-mobile-only__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          width="40"
+          height="40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect x="7" y="2" width="10" height="20" rx="2.5" />
           <path d="M11 18.5h2" />
         </svg>
       </div>
 
-      <h2 class="nl-mobile-only__title">请在手机上使用{{ routeTitle ? `「${routeTitle}」` : '此功能' }}</h2>
+      <h2 class="nl-mobile-only__title">
+        请在手机上使用{{ routeTitle ? `「${routeTitle}」` : '此功能' }}
+      </h2>
 
       <p class="nl-mobile-only__desc">
         该功能依赖手机的拍照上传 / 实时定位等能力，电脑上无法完成，因此未做桌面适配。

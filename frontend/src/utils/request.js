@@ -112,7 +112,10 @@ service.interceptors.response.use(
     ElMessage.closeAll()
     ElMessage.error(body.message || '操作失败')
     return Promise.reject(
-      Object.assign(new Error(body.message || '操作失败'), { code: body.code, data: body.data ?? null })
+      Object.assign(new Error(body.message || '操作失败'), {
+        code: body.code,
+        data: body.data ?? null
+      })
     )
   },
   async (error) => {
@@ -121,7 +124,9 @@ service.interceptors.response.use(
     /* ---------- 网络层异常 ---------- */
     if (!response) {
       ElMessage.closeAll()
-      ElMessage.error(error.code === 'ECONNABORTED' ? '请求超时，请检查网络' : '网络异常，请稍后重试')
+      ElMessage.error(
+        error.code === 'ECONNABORTED' ? '请求超时，请检查网络' : '网络异常，请稍后重试'
+      )
       return Promise.reject(error)
     }
 
@@ -237,11 +242,10 @@ function handleLogout(message) {
         ? '/login'
         : `/login?redirect=${encodeURIComponent(current)}`
     }
+  }).catch(() => {
+    // 用户手动关闭（未跳转）：复位，否则本会话后续的会话失效再也不会提示
+    logoutPromptOpen = false
   })
-    .catch(() => {
-      // 用户手动关闭（未跳转）：复位，否则本会话后续的会话失效再也不会提示
-      logoutPromptOpen = false
-    })
 }
 
 export default service

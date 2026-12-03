@@ -114,7 +114,12 @@ onBeforeUnmount(() => {
           :aria-current="String(selectedId) === String(item.orderId) ? 'true' : undefined"
           @click="emit('select', item.orderId)"
         >
-          <NlAvatar class="chat-conversations__avatar" :fallback="initialOf(item)" :size="40" tone="primary" />
+          <NlAvatar
+            class="chat-conversations__avatar"
+            :fallback="initialOf(item)"
+            :size="40"
+            tone="primary"
+          />
           <div class="chat-conversations__main">
             <div class="chat-conversations__row">
               <strong class="chat-conversations__name">{{ titleOf(item) }}</strong>
@@ -124,7 +129,9 @@ onBeforeUnmount(() => {
               <span class="chat-conversations__order">{{ item.orderNo }}</span>
               <time class="chat-conversations__time">{{ timeOf(item) }}</time>
             </div>
-            <span class="chat-conversations__place">{{ item.hospital }} · {{ item.orderStatusLabel }}</span>
+            <span class="chat-conversations__place">
+              {{ item.hospital }} · {{ item.orderStatusLabel }}
+            </span>
             <span class="chat-conversations__preview">
               {{
                 admin

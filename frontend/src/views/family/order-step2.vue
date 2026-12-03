@@ -136,9 +136,10 @@ function syncDraft() {
   // 让下游（step3 提交、打卡距离校验）不必为两种形态各写一套
   // requiresHospital=false 时即使草稿里有旧医院也不采用 —— 否则会把上一次陪诊
   // 选的医院地址当成这次代办单的服务地址提交（ADR-0025）
-  const picked = requiresHospital.value && selectedHospital.value
-    ? hospitals.find((h) => h.code === selectedHospital.value)
-    : null
+  const picked =
+    requiresHospital.value && selectedHospital.value
+      ? hospitals.find((h) => h.code === selectedHospital.value)
+      : null
   const hospital = picked || {
     code: '',
     name: '',
@@ -313,9 +314,10 @@ function next() {
   // 让下游（step3 提交、打卡距离校验）不必为两种形态各写一套
   // requiresHospital=false 时即使草稿里有旧医院也不采用 —— 否则会把上一次陪诊
   // 选的医院地址当成这次代办单的服务地址提交（ADR-0025）
-  const picked = requiresHospital.value && selectedHospital.value
-    ? hospitals.find((h) => h.code === selectedHospital.value)
-    : null
+  const picked =
+    requiresHospital.value && selectedHospital.value
+      ? hospitals.find((h) => h.code === selectedHospital.value)
+      : null
   const hospital = picked || {
     code: '',
     name: '',
@@ -348,11 +350,11 @@ onBeforeRouteLeave(async (to) => {
   if (draft.isComplete) return true
   // confirmThen 把「用户是否点了确认」变成布尔：点「继续填写」返回 false → 留在本页
   const ok = await confirmThen(() =>
-    ElMessageBox.confirm(
-      '本次填写的就诊信息还不完整，离开将丢失。确定离开吗？',
-      '确认离开',
-      { confirmButtonText: '确定离开', cancelButtonText: '继续填写', type: 'warning' }
-    )
+    ElMessageBox.confirm('本次填写的就诊信息还不完整，离开将丢失。确定离开吗？', '确认离开', {
+      confirmButtonText: '确定离开',
+      cancelButtonText: '继续填写',
+      type: 'warning'
+    })
   )
   if (!ok) return false
   // 用户明确要放弃 → 清掉草稿，避免残留的选择漏进下一单
@@ -385,7 +387,10 @@ onBeforeRouteLeave(async (to) => {
       <h2 class="nl-h2 block__title">选择医院</h2>
       <ul role="list" class="hospital-list">
         <li
-v-for="h in hospitals" :key="h.code" role="button" tabindex="0"
+          v-for="h in hospitals"
+          :key="h.code"
+          role="button"
+          tabindex="0"
           :class="['hospital-item', { 'is-active': selectedHospital === h.code }]"
           @keydown.enter.prevent="pickHospital(h)"
           @keydown.space.prevent="pickHospital(h)"
@@ -399,7 +404,17 @@ v-for="h in hospitals" :key="h.code" role="button" tabindex="0"
             <p class="nl-caption nl-text-muted hospital-item__addr">{{ h.address }}</p>
           </div>
           <span class="hospital-item__radio" aria-hidden="true">
-            <svg v-if="selectedHospital === h.code" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              v-if="selectedHospital === h.code"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M3 8l3.5 3.5L13 5" />
             </svg>
           </span>
@@ -451,7 +466,10 @@ v-for="h in hospitals" :key="h.code" role="button" tabindex="0"
       <h2 class="nl-h2 block__title">就诊日期</h2>
       <ul role="list" class="date-track">
         <li
-v-for="d in dates" :key="d.idx" role="button" tabindex="0"
+          v-for="d in dates"
+          :key="d.idx"
+          role="button"
+          tabindex="0"
           :class="['date-item', { 'is-active': selectedDate === d.idx }]"
           @keydown.enter.prevent="pickDate(d.idx)"
           @keydown.space.prevent="pickDate(d.idx)"
@@ -471,7 +489,10 @@ v-for="d in dates" :key="d.idx" role="button" tabindex="0"
       </p>
       <ul role="list" class="slot-grid">
         <li
-v-for="s in slots" :key="s.idx" role="button" tabindex="0"
+          v-for="s in slots"
+          :key="s.idx"
+          role="button"
+          tabindex="0"
           :class="[
             'slot-item',
             {
@@ -492,7 +513,9 @@ v-for="s in slots" :key="s.idx" role="button" tabindex="0"
     <template #cta>
       <div class="cta">
         <span v-if="previewFee" class="cta__fee is-num">
-          服务费 <strong>¥{{ previewFee }}</strong>{{ offHoursHint }}
+          服务费
+          <strong>¥{{ previewFee }}</strong>
+          {{ offHoursHint }}
         </span>
         <span v-else-if="quoteError" class="cta__fee cta__fee--error">{{ quoteError }}</span>
         <el-button type="primary" size="large" round class="cta__btn" @click="next">

@@ -35,15 +35,24 @@ defineProps({
       <div class="page-ph__title">
         <span class="page-ph__code">{{ code }}</span>
         <span>{{ title }}</span>
-        <NlStatusChip :tone="priority === 'P0' ? 'warning' : priority === 'P1' ? 'info' : 'neutral'" :text="priority" />
+        <NlStatusChip
+          :tone="priority === 'P0' ? 'warning' : priority === 'P1' ? 'info' : 'neutral'"
+          :text="priority"
+        />
         <el-tag v-if="role" size="small" effect="plain" type="info">{{ role }}</el-tag>
       </div>
     </template>
     <p v-if="goal" class="nl-body nl-text-muted">{{ goal }}</p>
 
     <div v-if="module || api" class="page-ph__meta">
-      <div v-if="module"><strong>对应模块：</strong>{{ module }}</div>
-      <div v-if="api"><strong>接口文档：</strong><code>{{ api }}</code></div>
+      <div v-if="module">
+        <strong>对应模块：</strong>
+        {{ module }}
+      </div>
+      <div v-if="api">
+        <strong>接口文档：</strong>
+        <code>{{ api }}</code>
+      </div>
     </div>
 
     <NlEmpty

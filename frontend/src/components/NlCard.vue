@@ -24,10 +24,7 @@ defineProps({
 
 <template>
   <section
-    :class="[
-      'nl-card',
-      { 'nl-card--plain': plain, 'nl-card--hover': hover }
-    ]"
+    :class="['nl-card', { 'nl-card--plain': plain, 'nl-card--hover': hover }]"
     :style="{ padding: typeof padding === 'number' ? `${padding}px` : padding }"
   >
     <header v-if="title || $slots.extra" class="nl-card__head">
@@ -63,7 +60,9 @@ defineProps({
 
   &--hover {
     cursor: pointer;
-    transition: border-color 0.2s, transform 0.2s;
+    transition:
+      border-color 0.2s,
+      transform 0.2s;
 
     &:hover {
       border-color: var(--nl-primary);

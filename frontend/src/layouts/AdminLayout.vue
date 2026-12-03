@@ -130,7 +130,9 @@ function handleToggleSidebar() {
 
 async function handleLogout() {
   // confirmThen 把「用户是否点了确认」变成布尔：取消时静默返回 false，不执行登出
-  const ok = await confirmThen(() => ElMessageBox.confirm('确定要退出登录吗？', '提示', { type: 'warning' }))
+  const ok = await confirmThen(() =>
+    ElMessageBox.confirm('确定要退出登录吗？', '提示', { type: 'warning' })
+  )
   if (!ok) return
   await userStore.logout()
   ElMessage.success('已退出登录')
@@ -177,12 +179,7 @@ onBeforeUnmount(() => {
         <el-menu-item v-for="m in menus" :key="m.path" :index="m.path">
           <el-icon><component :is="m.icon" /></el-icon>
           <template #title>
-            <el-badge
-              :value="m.badge"
-              :hidden="!m.badge"
-              :max="99"
-              class="admin__menu-badge"
-            >
+            <el-badge :value="m.badge" :hidden="!m.badge" :max="99" class="admin__menu-badge">
               <span class="admin__menu-title">{{ m.title }}</span>
             </el-badge>
           </template>
@@ -194,23 +191,26 @@ onBeforeUnmount(() => {
       <!-- ==================== 顶栏 ==================== -->
       <el-header class="admin__header">
         <div class="admin__header-left">
-          <el-button text :title="sidebar.collapsed ? '展开侧栏' : '收起侧栏'" @click="handleToggleSidebar">
+          <el-button
+            text
+            :title="sidebar.collapsed ? '展开侧栏' : '收起侧栏'"
+            @click="handleToggleSidebar"
+          >
             <el-icon size="20">
               <component :is="sidebar.collapsed ? 'Expand' : 'Fold'" />
             </el-icon>
           </el-button>
           <span class="admin__page-title">{{ pageTitle }}</span>
-          <el-tag v-if="pageModule" size="small" type="info" effect="plain">{{ pageModule }}</el-tag>
+          <el-tag v-if="pageModule" size="small" type="info" effect="plain">
+            {{ pageModule }}
+          </el-tag>
         </div>
 
         <div class="admin__header-right">
           <!-- 适老化总开关：桌面后台恒为宽屏，老人模式按 ADR-0007 Q4 = II 禁用 -->
           <div class="admin__elder-switch">
             <span class="admin__elder-label">老人模式</span>
-            <el-tooltip
-              content="桌面端已按设计禁用老人模式（仅手机形态生效）"
-              placement="bottom"
-            >
+            <el-tooltip content="桌面端已按设计禁用老人模式（仅手机形态生效）" placement="bottom">
               <el-switch
                 :model-value="appStore.elderlyMode"
                 size="large"

@@ -264,7 +264,8 @@ describe('NlAdminTable · 空态', () => {
     expect(wrapper.find('.nl-admin-table__desktop').exists()).toBe(true)
   })
 
-  it('mobile 空数据走移动空态（NlEmpty）', () => {    setResponsive('md')
+  it('mobile 空数据走移动空态（NlEmpty）', () => {
+    setResponsive('md')
     const wrapper = mount(NlAdminTable, {
       props: { data: [], columns: sampleColumns, mobileFields: ['orderNo'] },
       global: { stubs }

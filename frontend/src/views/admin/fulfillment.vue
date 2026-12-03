@@ -21,17 +21,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { NlCard, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { ElMessage } from 'element-plus'
-import {
-
-  getFulfillmentSummary,
-
-  listFulfillmentRisks,
-
-  reassignOrder,
-
-  listUsers
-
-} from '@/api/admin'
+import { getFulfillmentSummary, listFulfillmentRisks, reassignOrder, listUsers } from '@/api/admin'
 import { getOrder } from '@/api/order'
 import { formatDateTime } from '@/utils/format'
 import { fulfillmentTone } from '@/utils/fulfillment'
@@ -57,7 +47,10 @@ const page = ref(1)
 const size = ref(10)
 const risk = ref('')
 
-const riskOptions = [{ key: '', label: '全部' }, ...CARDS.map((c) => ({ key: c.risk, label: c.label }))]
+const riskOptions = [
+  { key: '', label: '全部' },
+  ...CARDS.map((c) => ({ key: c.risk, label: c.label }))
+]
 
 function toneOf(riskName) {
   return fulfillmentTone(riskName)
@@ -273,14 +266,10 @@ async function submitReassign() {
   }
 }
 
-
-
 onMounted(() => {
-
   loadSummary()
 
   loadList()
-
 })
 </script>
 
@@ -298,7 +287,12 @@ onMounted(() => {
     />
 
     <section v-else class="counters">
-      <div v-for="c in CARDS" :key="c.key" class="counters__item" :class="`is-${toneOf(c.risk).key}`">
+      <div
+        v-for="c in CARDS"
+        :key="c.key"
+        class="counters__item"
+        :class="`is-${toneOf(c.risk).key}`"
+      >
         <span class="counters__dot" aria-hidden="true" />
         <div class="counters__body">
           <div class="counters__num is-num">{{ summary?.[c.key] ?? 0 }}</div>
@@ -395,20 +389,44 @@ onMounted(() => {
     />
 
     <ul v-else-if="detail" class="detail">
-      <li><span>订单号</span><span class="is-num">{{ detail.orderNo }}</span></li>
-      <li><span>当前状态</span><span>{{ detail.statusLabel }}</span></li>
-      <li><span>就诊人</span><span>{{ detail.elderName }}</span></li>
-      <li><span>陪诊医院</span><span>{{ detail.hospital }} · {{ detail.department }}</span></li>
-      <li><span>就诊时间</span><span class="is-num">{{ formatDateTime(detail.visitTime) }}</span></li>
-      <li><span>医院地址</span><span>{{ detail.address }}</span></li>
-      <li><span>下单时间</span><span class="is-num">{{ formatDateTime(detail.createTime) }}</span></li>
-      <li v-if="detail.remark"><span>家属备注</span><span>{{ detail.remark }}</span></li>
+      <li>
+        <span>订单号</span>
+        <span class="is-num">{{ detail.orderNo }}</span>
+      </li>
+      <li>
+        <span>当前状态</span>
+        <span>{{ detail.statusLabel }}</span>
+      </li>
+      <li>
+        <span>就诊人</span>
+        <span>{{ detail.elderName }}</span>
+      </li>
+      <li>
+        <span>陪诊医院</span>
+        <span>{{ detail.hospital }} · {{ detail.department }}</span>
+      </li>
+      <li>
+        <span>就诊时间</span>
+        <span class="is-num">{{ formatDateTime(detail.visitTime) }}</span>
+      </li>
+      <li>
+        <span>医院地址</span>
+        <span>{{ detail.address }}</span>
+      </li>
+      <li>
+        <span>下单时间</span>
+        <span class="is-num">{{ formatDateTime(detail.createTime) }}</span>
+      </li>
+      <li v-if="detail.remark">
+        <span>家属备注</span>
+        <span>{{ detail.remark }}</span>
+      </li>
       <li class="detail__risk">
         <span>履约状态</span>
         <span>
           {{ detail.fulfillmentRiskLabel }}
-          <template v-if="detail.waitMinutes"> · 已等待 {{ detail.waitMinutes }} 分钟</template>
-          <template v-if="detail.urgeCount"> · 已催 {{ detail.urgeCount }} 次</template>
+          <template v-if="detail.waitMinutes">· 已等待 {{ detail.waitMinutes }} 分钟</template>
+          <template v-if="detail.urgeCount">· 已催 {{ detail.urgeCount }} 次</template>
         </span>
       </li>
     </ul>
@@ -564,8 +582,6 @@ onMounted(() => {
 }
 
 .pager {
-
-
   display: flex;
   justify-content: flex-end;
   margin-top: var(--nl-space-3);

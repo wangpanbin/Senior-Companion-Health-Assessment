@@ -31,12 +31,28 @@ const now = computed(() => {
         <rect x="10" y="3" width="3" height="11" rx="1" />
         <rect x="15" y="0" width="3" height="14" rx="1" />
       </svg>
-      <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        width="16"
+        height="14"
+        viewBox="0 0 16 14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path d="M1 5a10 10 0 0 1 14 0" />
         <path d="M4 8a6 6 0 0 1 8 0" />
         <path d="M7 11a2 2 0 0 1 2 0" />
       </svg>
-      <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1.2">
+      <svg
+        width="22"
+        height="14"
+        viewBox="0 0 22 14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.2"
+      >
         <rect x="0.5" y="0.5" width="18" height="13" rx="3" />
         <rect x="2" y="2" width="13" height="10" rx="1.5" fill="currentColor" stroke="none" />
         <rect x="20" y="5" width="2" height="4" rx="1" fill="currentColor" stroke="none" />

@@ -16,8 +16,17 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { FirstAidKit, Bell } from '@element-plus/icons-vue'
 import {
-  NlPhoneShell, NlDesktopShell, NlAppTabBar, NlCard, NlAvatar, NlStatusChip,
-  NlSkeleton, NlEmpty, NlNoticeBar, NlUserMenu, NlSosPanel
+  NlPhoneShell,
+  NlDesktopShell,
+  NlAppTabBar,
+  NlCard,
+  NlAvatar,
+  NlStatusChip,
+  NlSkeleton,
+  NlEmpty,
+  NlNoticeBar,
+  NlUserMenu,
+  NlSosPanel
 } from '@/components'
 import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
@@ -72,8 +81,23 @@ const medLoading = ref(false)
 const medError = ref(false)
 const todayMeds = ref([])
 /** 空态判断先排除 loading / error：没取到 ≠ 没有（P1-4） */
-const medEmpty = computed(() => !medLoading.value && !medError.value && !profileLoading.value && !profileError.value && !hasElderId.value)
-const medNoData = computed(() => !medLoading.value && !medError.value && !profileLoading.value && !profileError.value && hasElderId.value && todayMeds.value.length === 0)
+const medEmpty = computed(
+  () =>
+    !medLoading.value &&
+    !medError.value &&
+    !profileLoading.value &&
+    !profileError.value &&
+    !hasElderId.value
+)
+const medNoData = computed(
+  () =>
+    !medLoading.value &&
+    !medError.value &&
+    !profileLoading.value &&
+    !profileError.value &&
+    hasElderId.value &&
+    todayMeds.value.length === 0
+)
 
 /* ===== 最近订单（只读） ===== */
 const orderLoading = ref(false)
@@ -162,14 +186,46 @@ function goMedication() {
     :status-time="today"
   >
     <template #nav-right>
-      <button class="elder-home__navbtn" :title="appStore.elderlyMode ? '退出老人模式' : '开启老人模式'" @click="toggleElderly">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <text x="12" y="16" text-anchor="middle" font-size="14" fill="currentColor" stroke="none" font-family="serif">大</text>
+      <button
+        class="elder-home__navbtn"
+        :title="appStore.elderlyMode ? '退出老人模式' : '开启老人模式'"
+        @click="toggleElderly"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <text
+            x="12"
+            y="16"
+            text-anchor="middle"
+            font-size="14"
+            fill="currentColor"
+            stroke="none"
+            font-family="serif"
+          >
+            大
+          </text>
           <circle cx="12" cy="12" r="11" />
         </svg>
       </button>
       <button class="elder-home__navbtn" title="消息" @click="goMessage">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M6 8a6 6 0 1 1 12 0v4l2 3H4l2-3V8z" />
           <path d="M10 19a2 2 0 0 0 4 0" />
         </svg>
@@ -215,7 +271,9 @@ function goMedication() {
       <template #title>
         <div class="block-head">
           <span class="nl-h2">今日服药提醒</span>
-          <span v-if="hasElderId && todayMeds.length" class="nl-caption">{{ todayMeds.length }} 项</span>
+          <span v-if="hasElderId && todayMeds.length" class="nl-caption">
+            {{ todayMeds.length }} 项
+          </span>
         </div>
       </template>
 
@@ -249,9 +307,17 @@ function goMedication() {
           <div class="med-item__body">
             <div class="med-item__row">
               <span class="nl-h3">{{ m.medicineName }}</span>
-              <NlStatusChip scope="task" :status="m.status" :text="m.statusLabel" :dot="m.status === 'PENDING'" />
+              <NlStatusChip
+                scope="task"
+                :status="m.status"
+                :text="m.statusLabel"
+                :dot="m.status === 'PENDING'"
+              />
             </div>
-            <p class="nl-caption nl-text-muted">{{ m.dosage }}<template v-if="m.mealRelationLabel"> · {{ m.mealRelationLabel }}</template></p>
+            <p class="nl-caption nl-text-muted">
+              {{ m.dosage }}
+              <template v-if="m.mealRelationLabel">· {{ m.mealRelationLabel }}</template>
+            </p>
           </div>
         </li>
       </ul>
@@ -294,24 +360,34 @@ function goMedication() {
       <ul v-else-if="recentOrders.length" class="order-list">
         <li v-for="o in recentOrders" :key="o.id" class="order-item">
           <div class="order-item__head">
-            <NlStatusChip :status="o.status" :text="o.statusLabel" :dot="o.status === 'PENDING' || o.status === 'IN_SERVICE'" />
+            <NlStatusChip
+              :status="o.status"
+              :text="o.statusLabel"
+              :dot="o.status === 'PENDING' || o.status === 'IN_SERVICE'"
+            />
             <span class="order-item__fee is-num">{{ formatMoney(o.fee) }}</span>
           </div>
           <div class="order-item__hospital">{{ o.hospital || o.serviceTypeLabel }}</div>
           <div class="nl-caption nl-text-muted order-item__meta">
-            {{ o.department }}<template v-if="o.elderAge != null"> · {{ o.elderAge }}岁</template> · {{ formatVisitTime(o.visitTime) }}
+            {{ o.department }}
+            <template v-if="o.elderAge != null">· {{ o.elderAge }}岁</template>
+            · {{ formatVisitTime(o.visitTime) }}
           </div>
-          <div v-if="o.companionName" class="nl-caption nl-text-weak">陪诊员：{{ o.companionName }}</div>
-          <el-button v-if="o.companionName" type="primary" plain @click="router.push(`/chat/${o.id}`)">查看沟通（只读）</el-button>
+          <div v-if="o.companionName" class="nl-caption nl-text-weak">
+            陪诊员：{{ o.companionName }}
+          </div>
+          <el-button
+            v-if="o.companionName"
+            type="primary"
+            plain
+            @click="router.push(`/chat/${o.id}`)"
+          >
+            查看沟通（只读）
+          </el-button>
         </li>
       </ul>
 
-      <NlEmpty
-        v-else
-        type="empty"
-        title="暂无陪诊订单"
-        description="您的家属会为您预约陪诊服务"
-      />
+      <NlEmpty v-else type="empty" title="暂无陪诊订单" description="您的家属会为您预约陪诊服务" />
     </NlCard>
 
     <template #tabbar>
@@ -355,7 +431,9 @@ function goMedication() {
       <template #title>
         <div class="block-head">
           <span class="nl-h2">今日服药提醒</span>
-          <span v-if="hasElderId && todayMeds.length" class="nl-caption">{{ todayMeds.length }} 项</span>
+          <span v-if="hasElderId && todayMeds.length" class="nl-caption">
+            {{ todayMeds.length }} 项
+          </span>
         </div>
       </template>
 
@@ -385,9 +463,17 @@ function goMedication() {
           <div class="med-item__body">
             <div class="med-item__row">
               <span class="nl-h3">{{ m.medicineName }}</span>
-              <NlStatusChip scope="task" :status="m.status" :text="m.statusLabel" :dot="m.status === 'PENDING'" />
+              <NlStatusChip
+                scope="task"
+                :status="m.status"
+                :text="m.statusLabel"
+                :dot="m.status === 'PENDING'"
+              />
             </div>
-            <p class="nl-caption nl-text-muted">{{ m.dosage }}<template v-if="m.mealRelationLabel"> · {{ m.mealRelationLabel }}</template></p>
+            <p class="nl-caption nl-text-muted">
+              {{ m.dosage }}
+              <template v-if="m.mealRelationLabel">· {{ m.mealRelationLabel }}</template>
+            </p>
           </div>
         </li>
       </ul>
@@ -437,23 +523,27 @@ function goMedication() {
           <div class="desktop-orders__main">
             <div class="desktop-orders__hospital">{{ o.hospital || o.serviceTypeLabel }}</div>
             <div class="nl-caption nl-text-muted is-num">
-              {{ o.department }}<template v-if="o.elderAge != null"> · {{ o.elderAge }}岁</template> · {{ formatVisitTime(o.visitTime) }}
+              {{ o.department }}
+              <template v-if="o.elderAge != null">· {{ o.elderAge }}岁</template>
+              · {{ formatVisitTime(o.visitTime) }}
             </div>
           </div>
           <span class="nl-caption nl-text-weak desktop-orders__comp">
             {{ o.companionName ? `陪诊员：${o.companionName}` : orderStatusText('PENDING') }}
           </span>
           <span class="is-num desktop-orders__fee">{{ formatMoney(o.fee) }}</span>
-          <el-button v-if="o.companionName" type="primary" plain @click="router.push(`/chat/${o.id}`)">查看沟通（只读）</el-button>
+          <el-button
+            v-if="o.companionName"
+            type="primary"
+            plain
+            @click="router.push(`/chat/${o.id}`)"
+          >
+            查看沟通（只读）
+          </el-button>
         </li>
       </ul>
 
-      <NlEmpty
-        v-else
-        type="empty"
-        title="暂无陪诊订单"
-        description="您的家属会为您预约陪诊服务"
-      />
+      <NlEmpty v-else type="empty" title="暂无陪诊订单" description="您的家属会为您预约陪诊服务" />
     </NlCard>
   </NlDesktopShell>
 </template>

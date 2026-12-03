@@ -35,7 +35,10 @@ import { formatDateTime, FEEDBACK_TYPE_TEXT } from '@/utils/format'
  * <p>不在本页另抄一份：格式化的那份是 {@code FEEDBACK_STATUS_TEXT /
  * FEEDBACK_TYPE_TEXT}，抄一份就会两处各改一次、迟早对不上。</p>
  */
-const FEEDBACK_TYPES = Object.entries(FEEDBACK_TYPE_TEXT).map(([value, label]) => ({ value, label }))
+const FEEDBACK_TYPES = Object.entries(FEEDBACK_TYPE_TEXT).map(([value, label]) => ({
+  value,
+  label
+}))
 
 const MAX_IMAGES = 3
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -194,8 +197,9 @@ onMounted(loadList)
 <template>
   <NlPageShell title="产品反馈">
     <NlNoticeBar tone="primary">
-      这里提的是<strong>产品本身</strong>的建议（界面、流程、功能缺失）。
-      若涉及某笔陪诊订单的服务纠纷，请到该订单详情页发起投诉。
+      这里提的是
+      <strong>产品本身</strong>
+      的建议（界面、流程、功能缺失）。 若涉及某笔陪诊订单的服务纠纷，请到该订单详情页发起投诉。
     </NlNoticeBar>
 
     <!-- ==================== 提交 ==================== -->
@@ -309,7 +313,8 @@ onMounted(loadList)
             处理结果：{{ h.handleResult }}
           </p>
           <span class="nl-caption nl-text-weak is-num">
-            #{{ h.id }}<template v-if="h.createTime"> · {{ formatDateTime(h.createTime) }}</template>
+            #{{ h.id }}
+            <template v-if="h.createTime">· {{ formatDateTime(h.createTime) }}</template>
           </span>
         </li>
       </ul>

@@ -105,7 +105,12 @@ const overviewMetrics = computed(() => {
   const o = overview.value
   if (!o) return []
   return [
-    { key: 'today', label: '今日订单', value: String(o.todayOrderCount ?? 0), hint: '今日新增下单' },
+    {
+      key: 'today',
+      label: '今日订单',
+      value: String(o.todayOrderCount ?? 0),
+      hint: '今日新增下单'
+    },
     {
       key: 'completed',
       label: '完成订单',
@@ -420,8 +425,8 @@ async function loadEffectMetrics() {
     const seen = new Set()
     const options = []
     for (const m of dict?.metrics || []) {
-      if (!m?.calculatorKey) continue          // 没有计算器 → 不可算
-      if (seen.has(m.calculatorKey)) continue   // 别名去重：一个计算器只出一个选项
+      if (!m?.calculatorKey) continue // 没有计算器 → 不可算
+      if (seen.has(m.calculatorKey)) continue // 别名去重：一个计算器只出一个选项
       seen.add(m.calculatorKey)
       options.push({ value: m.key, label: m.name || m.key })
     }
@@ -487,7 +492,12 @@ function effectParams() {
 
 /** 四个日期都齐了、且起止不颠倒才能发请求 */
 const effectCustomReady = computed(() => {
-  const { compareFrom: cf, compareTo: ct, from: f, to: t } = {
+  const {
+    compareFrom: cf,
+    compareTo: ct,
+    from: f,
+    to: t
+  } = {
     compareFrom: effectCompareFrom.value,
     compareTo: effectCompareTo.value,
     from: effectFrom.value,
@@ -834,12 +844,7 @@ onBeforeUnmount(() => {
         </article>
       </div>
 
-      <NlEmpty
-        v-else
-        type="empty"
-        title="暂无待处理异常"
-        description="四类异常当前都没有命中"
-      />
+      <NlEmpty v-else type="empty" title="暂无待处理异常" description="四类异常当前都没有命中" />
     </NlCard>
 
     <!-- ==================== 趋势 ==================== -->
@@ -1088,12 +1093,7 @@ onBeforeUnmount(() => {
 
       <div class="eff__ctrls">
         <el-select v-model="effectMetric" class="eff__select" placeholder="选择指标">
-          <el-option
-            v-for="m in effectMetrics"
-            :key="m.value"
-            :label="m.label"
-            :value="m.value"
-          />
+          <el-option v-for="m in effectMetrics" :key="m.value" :label="m.label" :value="m.value" />
         </el-select>
 
         <!-- 字典取不到时不静默：明确告诉运营「这份清单可能与后端不一致」 -->

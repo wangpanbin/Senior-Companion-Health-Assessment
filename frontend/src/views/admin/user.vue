@@ -256,13 +256,13 @@ async function copyIssuedPassword() {
  *     与手机号同口径（AGENTS.md §0.1：/api/admin/** 一律脱敏）。
  */
 const columns = [
-  { key: 'username',   label: '账号',     width: 130 },
-  { key: 'nickname',   label: '昵称',     minWidth: 120 },
-  { key: 'role',       label: '角色',     width: 110 },
-  { key: 'phone',      label: '手机号',   width: 150 },
-  { key: 'realName',   label: '姓名',     minWidth: 120 },
+  { key: 'username', label: '账号', width: 130 },
+  { key: 'nickname', label: '昵称', minWidth: 120 },
+  { key: 'role', label: '角色', width: 110 },
+  { key: 'phone', label: '手机号', width: 150 },
+  { key: 'realName', label: '姓名', minWidth: 120 },
   { key: 'createTime', label: '注册时间', minWidth: 170, formatter: (v) => formatDateTime(v) },
-  { key: 'status',     label: '状态',     width: 80 }
+  { key: 'status', label: '状态', width: 80 }
 ]
 const mobileFields = ['username', 'role', 'status']
 
@@ -447,12 +447,7 @@ onMounted(loadList)
       <el-button @click="resetDialogVisible = false">
         {{ resetDone ? '完成' : '取消' }}
       </el-button>
-      <el-button
-        v-if="!resetDone"
-        type="primary"
-        :loading="resetSubmitting"
-        @click="submitReset"
-      >
+      <el-button v-if="!resetDone" type="primary" :loading="resetSubmitting" @click="submitReset">
         确认重置
       </el-button>
     </template>

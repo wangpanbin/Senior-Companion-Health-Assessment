@@ -17,7 +17,15 @@
  * 合规红线：一期只有线上记账 + 线下结算，严禁「在线支付 / 提现 / 原路退回」字样。
  */
 import { ref, computed, onMounted } from 'vue'
-import { NlPageShell, NlAppTabBar, NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlNoticeBar } from '@/components'
+import {
+  NlPageShell,
+  NlAppTabBar,
+  NlCard,
+  NlStatusChip,
+  NlSkeleton,
+  NlEmpty,
+  NlNoticeBar
+} from '@/components'
 import OrderFeeItems from '@/components/OrderFeeItems.vue'
 import { listMyOrders } from '@/api/order'
 import { getCompanionWorkbenchIncome } from '@/api/statistics'
@@ -108,9 +116,7 @@ onMounted(() => {
 
 <template>
   <NlPageShell title="我的收入" :has-tabs="true" :back="false">
-    <NlNoticeBar tone="primary">
-      一期为线上记账 + 线下结算，金额以管理员结算为准。
-    </NlNoticeBar>
+    <NlNoticeBar tone="primary">一期为线上记账 + 线下结算，金额以管理员结算为准。</NlNoticeBar>
 
     <!-- ============ 区间 KPI（后端口径，前端只展示） ============ -->
     <section class="kpi">
@@ -178,7 +184,9 @@ onMounted(() => {
               />
             </div>
           </div>
-          <div class="bill__fee is-num">{{ formatMoney(b.actualFee != null ? b.actualFee : b.fee) }}</div>
+          <div class="bill__fee is-num">
+            {{ formatMoney(b.actualFee != null ? b.actualFee : b.fee) }}
+          </div>
           <el-button
             link
             type="primary"
@@ -225,12 +233,16 @@ onMounted(() => {
 
     &--success {
       background: var(--nl-success-bg);
-      .kpi__val { color: var(--nl-success-text); }
+      .kpi__val {
+        color: var(--nl-success-text);
+      }
     }
 
     &--primary {
       background: var(--nl-primary-ghost);
-      .kpi__val { color: var(--nl-primary-text); }
+      .kpi__val {
+        color: var(--nl-primary-text);
+      }
     }
   }
 

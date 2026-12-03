@@ -53,16 +53,12 @@ const isSm = computed(() => props.size === 'sm')
 async function handleLogout() {
   // confirmThen 把「用户是否点了确认」变成布尔：点「取消 / 关闭」返回 false → 不执行登出
   const ok = await confirmThen(() =>
-    ElMessageBox.confirm(
-      '退出后将无法接收订单通知，是否继续？',
-      '退出登录',
-      {
-        type: 'warning',
-        confirmButtonText: '退出',
-        cancelButtonText: '再想想',
-        closeOnClickModal: false
-      }
-    )
+    ElMessageBox.confirm('退出后将无法接收订单通知，是否继续？', '退出登录', {
+      type: 'warning',
+      confirmButtonText: '退出',
+      cancelButtonText: '再想想',
+      closeOnClickModal: false
+    })
   )
   if (!ok) return
   await userStore.logout()
@@ -137,7 +133,9 @@ function onCommand(cmd) {
   background: var(--nl-bg-sunken);
   border: 1px solid var(--nl-border);
   border-radius: 999px;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 
   &:hover,
   &:focus-visible {

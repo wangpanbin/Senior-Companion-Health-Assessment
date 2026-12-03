@@ -18,18 +18,31 @@ import { ref, onMounted, onBeforeUnmount, watch, nextTick, computed } from 'vue'
 import * as echarts from 'echarts/core'
 import { LineChart, BarChart, PieChart } from 'echarts/charts'
 import {
-  TitleComponent, TooltipComponent, GridComponent, LegendComponent, DataZoomComponent
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  LegendComponent,
+  DataZoomComponent
 } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { NlCard, NlSkeleton, NlEmpty } from '@/components'
 import {
-  getOverview, getOrderTrend, getCompanionRank, getMedicationMissedStat
+  getOverview,
+  getOrderTrend,
+  getCompanionRank,
+  getMedicationMissedStat
 } from '@/api/statistics'
 import { lastNDays } from '@/utils/format'
 
 echarts.use([
-  LineChart, BarChart, PieChart,
-  TitleComponent, TooltipComponent, GridComponent, LegendComponent, DataZoomComponent,
+  LineChart,
+  BarChart,
+  PieChart,
+  TitleComponent,
+  TooltipComponent,
+  GridComponent,
+  LegendComponent,
+  DataZoomComponent,
   CanvasRenderer
 ])
 
@@ -49,9 +62,9 @@ function rangeParams() {
 
 /* ============ 数据来源（全部来自后端，不再写死） ============ */
 const loading = ref(true)
-const overview = ref(null)          // 总览（嵌套结构）
-const orderTrend = ref(null)        // 订单趋势 ChartDataVO
-const companionTop = ref([])        // 陪诊员排行
+const overview = ref(null) // 总览（嵌套结构）
+const orderTrend = ref(null) // 订单趋势 ChartDataVO
+const companionTop = ref([]) // 陪诊员排行
 
 // KPI 直接从总览里取，完成率后端已经算成 "86.13%" 这种字符串，这里只做展示裁剪
 const kpi = computed(() => {
@@ -91,7 +104,13 @@ function token(name) {
 /** 令牌色值 → rgba(...)：渐变的半透明停靠点用得上 */
 function withAlpha(color, alpha) {
   const hex = color.replace('#', '').trim()
-  const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex
+  const full =
+    hex.length === 3
+      ? hex
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : hex
   if (full.length !== 6) return color
   const r = parseInt(full.slice(0, 2), 16)
   const g = parseInt(full.slice(2, 4), 16)
@@ -153,36 +172,43 @@ function renderOrderChart() {
       itemStyle: { color },
       lineStyle: { width: 2, color },
       // 只有第一条序列加面积渐变，避免多条线叠在一起看不清
-      areaStyle: idx === 0
-        ? {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: withAlpha(palette.primary, 0.25) },
-              { offset: 1, color: withAlpha(palette.primary, 0) }
-            ])
-          }
-        : undefined
+      areaStyle:
+        idx === 0
+          ? {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: withAlpha(palette.primary, 0.25) },
+                { offset: 1, color: withAlpha(palette.primary, 0) }
+              ])
+            }
+          : undefined
     }
   })
 
-  orderChart.setOption({
-    grid: { top: 36, left: 36, right: 12, bottom: 24 },
-    tooltip: { trigger: 'axis' },
-    legend: series.length > 1 ? { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8 } : undefined,
-    xAxis: {
-      type: 'category',
-      data: categories,
-      boundaryGap: false,
-      axisLine: { lineStyle: { color: palette.border } },
-      axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) }
+  orderChart.setOption(
+    {
+      grid: { top: 36, left: 36, right: 12, bottom: 24 },
+      tooltip: { trigger: 'axis' },
+      legend:
+        series.length > 1
+          ? { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8 }
+          : undefined,
+      xAxis: {
+        type: 'category',
+        data: categories,
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: palette.border } },
+        axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) },
+        splitLine: { lineStyle: { color: palette.divider } }
+      },
+      series
     },
-    yAxis: {
-      type: 'value',
-      axisLine: { show: false },
-      axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) },
-      splitLine: { lineStyle: { color: palette.divider } }
-    },
-    series
-  }, true)
+    true
+  )
 }
 
 /* ============ 渲染：完成率环形 ============ */
@@ -192,23 +218,26 @@ function renderCompletionChart() {
 
   const rate = kpi.value.completionRate
   const palette = chartPalette()
-  completionChart.setOption({
-    series: [
-      {
-        type: 'pie',
-        radius: ['70%', '88%'],
-        avoidLabelOverlap: false,
-        startAngle: 90,
-        itemStyle: { borderRadius: 6, borderColor: palette.card, borderWidth: 2 },
-        label: { show: false },
-        labelLine: { show: false },
-        data: [
-          { value: rate, name: '已完成', itemStyle: { color: palette.success } },
-          { value: Math.max(100 - rate, 0), name: '未完成', itemStyle: { color: palette.border } }
-        ]
-      }
-    ]
-  }, true)
+  completionChart.setOption(
+    {
+      series: [
+        {
+          type: 'pie',
+          radius: ['70%', '88%'],
+          avoidLabelOverlap: false,
+          startAngle: 90,
+          itemStyle: { borderRadius: 6, borderColor: palette.card, borderWidth: 2 },
+          label: { show: false },
+          labelLine: { show: false },
+          data: [
+            { value: rate, name: '已完成', itemStyle: { color: palette.success } },
+            { value: Math.max(100 - rate, 0), name: '未完成', itemStyle: { color: palette.border } }
+          ]
+        }
+      ]
+    },
+    true
+  )
 }
 
 /* ============ 渲染：漏服率 ============ */
@@ -231,40 +260,47 @@ function renderMissedChart() {
 
   const palette = chartPalette()
 
-  missedChart.setOption({
-    grid: { top: 16, left: 36, right: 12, bottom: 22 },
-    tooltip: { trigger: 'axis', valueFormatter: (v) => `${v}%` },
-    xAxis: {
-      type: 'category',
-      data: categories,
-      axisLine: { lineStyle: { color: palette.border } },
-      axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-micro', 10) }
-    },
-    yAxis: {
-      type: 'value',
-      axisLine: { show: false },
-      axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-micro', 10), formatter: '{value}%' },
-      splitLine: { lineStyle: { color: palette.divider } }
-    },
-    series: [
-      {
-        name: '漏服率',
-        type: 'line',
-        data: rateData,
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 5,
-        itemStyle: { color: palette.warning },
-        lineStyle: { width: 2, color: palette.warning },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: withAlpha(palette.warning, 0.25) },
-            { offset: 1, color: withAlpha(palette.warning, 0) }
-          ])
+  missedChart.setOption(
+    {
+      grid: { top: 16, left: 36, right: 12, bottom: 22 },
+      tooltip: { trigger: 'axis', valueFormatter: (v) => `${v}%` },
+      xAxis: {
+        type: 'category',
+        data: categories,
+        axisLine: { lineStyle: { color: palette.border } },
+        axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-micro', 10) }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        axisLabel: {
+          color: palette.text3,
+          fontSize: tokenPx('--nl-font-micro', 10),
+          formatter: '{value}%'
+        },
+        splitLine: { lineStyle: { color: palette.divider } }
+      },
+      series: [
+        {
+          name: '漏服率',
+          type: 'line',
+          data: rateData,
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 5,
+          itemStyle: { color: palette.warning },
+          lineStyle: { width: 2, color: palette.warning },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: withAlpha(palette.warning, 0.25) },
+              { offset: 1, color: withAlpha(palette.warning, 0) }
+            ])
+          }
         }
-      }
-    ]
-  }, true)
+      ]
+    },
+    true
+  )
 }
 
 /* ============ 渲染：用户构成（角色分布柱状图） ============ */
@@ -278,37 +314,40 @@ function renderGrowthChart() {
   const data = [u.elderCount || 0, u.familyCount || 0, u.companionCount || 0, u.adminCount || 0]
   const palette = chartPalette()
 
-  growthChart.setOption({
-    grid: { top: 20, left: 36, right: 12, bottom: 24 },
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    xAxis: {
-      type: 'category',
-      data: cats,
-      axisLine: { lineStyle: { color: palette.border } },
-      axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) }
-    },
-    yAxis: {
-      type: 'value',
-      axisLine: { show: false },
-      axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) },
-      splitLine: { lineStyle: { color: palette.divider } }
-    },
-    series: [
-      {
-        type: 'bar',
-        data,
-        barWidth: '46%',
-        itemStyle: {
-          borderRadius: [6, 6, 0, 0],
-          // 渐变两端同源：深色用 --nl-purple，浅色是它叠在白底上的淡紫
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: palette.purple },
-            { offset: 1, color: withAlpha(palette.purple, 0.65) }
-          ])
+  growthChart.setOption(
+    {
+      grid: { top: 20, left: 36, right: 12, bottom: 24 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      xAxis: {
+        type: 'category',
+        data: cats,
+        axisLine: { lineStyle: { color: palette.border } },
+        axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: { show: false },
+        axisLabel: { color: palette.text3, fontSize: tokenPx('--nl-font-caption', 11) },
+        splitLine: { lineStyle: { color: palette.divider } }
+      },
+      series: [
+        {
+          type: 'bar',
+          data,
+          barWidth: '46%',
+          itemStyle: {
+            borderRadius: [6, 6, 0, 0],
+            // 渐变两端同源：深色用 --nl-purple，浅色是它叠在白底上的淡紫
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: palette.purple },
+              { offset: 1, color: withAlpha(palette.purple, 0.65) }
+            ])
+          }
         }
-      }
-    ]
-  }, true)
+      ]
+    },
+    true
+  )
 }
 
 function renderAll() {
@@ -541,7 +580,8 @@ watch(range, loadDashboard)
   grid-template-columns: 1fr;
   gap: $nl-space-4;
 
-  &__main, &__side {
+  &__main,
+  &__side {
     margin: 0;
   }
 }
@@ -556,9 +596,15 @@ watch(range, loadDashboard)
   width: 100%;
   height: 280px;
 
-  &--lg { height: 300px; }
-  &--sm { height: 220px; }
-  &--ring { height: 220px; }
+  &--lg {
+    height: 300px;
+  }
+  &--sm {
+    height: 220px;
+  }
+  &--ring {
+    height: 220px;
+  }
 }
 
 .completion {
@@ -618,9 +664,18 @@ watch(range, loadDashboard)
 
     /* R2：白字在这三个底色上只有 2.0~2.5:1，不达 AA；换 --nl-text-1 后
        6~8:1，金/银/铜的识别度完全保留。底色收进 --nl-rank-* 令牌。 */
-    &.is-top-1 { color: var(--nl-text-1); background: var(--nl-rank-1); }
-    &.is-top-2 { color: var(--nl-text-1); background: var(--nl-rank-2); }
-    &.is-top-3 { color: var(--nl-text-1); background: var(--nl-rank-3); }
+    &.is-top-1 {
+      color: var(--nl-text-1);
+      background: var(--nl-rank-1);
+    }
+    &.is-top-2 {
+      color: var(--nl-text-1);
+      background: var(--nl-rank-2);
+    }
+    &.is-top-3 {
+      color: var(--nl-text-1);
+      background: var(--nl-rank-3);
+    }
   }
 
   &__name {

@@ -162,7 +162,7 @@ const ElDatePickerStub = {
   emits: ['update:modelValue', 'change'],
   template:
     '<input class="el-date-picker-stub" :placeholder="placeholder" :value="modelValue" ' +
-    '@input="$emit(\'update:modelValue\', $event.target.value); $emit(\'change\', $event.target.value)" />'
+    "@input=\"$emit('update:modelValue', $event.target.value); $emit('change', $event.target.value)\" />"
 }
 
 const ElSelectStub = {
@@ -261,7 +261,9 @@ describe('运营驾驶舱 · 异常中心', () => {
 
   it('每张卡片的「去处理」linkUrl 在前端路由表里真实存在', async () => {
     const wrapper = await mountOps()
-    const links = wrapper.findAll('.ops__exceptions .exc__go').map((el) => el.attributes('data-link'))
+    const links = wrapper
+      .findAll('.ops__exceptions .exc__go')
+      .map((el) => el.attributes('data-link'))
     expect(links.length).toBe(4)
     for (const link of links) {
       expect(link, '卡片必须带后端下发的 linkUrl').toBeTruthy()

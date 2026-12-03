@@ -172,7 +172,16 @@ onBeforeUnmount(() => {
   <section class="sos-card" aria-label="一键紧急求助">
     <div class="sos-card__top">
       <div class="sos-card__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          width="26"
+          height="26"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
           <path d="M2 8c0-2.2.7-4.3 2-6" />
@@ -193,7 +202,16 @@ onBeforeUnmount(() => {
       @click="triggerSos"
     >
       <span class="sos-card__trigger-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="12" cy="12" r="9" />
           <path d="M12 8v5" />
           <circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none" />
@@ -205,12 +223,15 @@ onBeforeUnmount(() => {
     <!-- 诚实告知边界：本功能会本机响铃并向当前在途接单陪诊员与绑定家属发送站内信与实时弹窗提醒，
          不自动通知外部急救机构。 -->
     <p class="sos-card__note">
-      点击后本设备立即响铃，并同步提醒<strong>当前在途接单陪诊员与绑定家属</strong>；
-      不会自动通知急救机构，如需外部救援请同时拨打 120。
+      点击后本设备立即响铃，并同步提醒
+      <strong>当前在途接单陪诊员与绑定家属</strong>
+      ； 不会自动通知急救机构，如需外部救援请同时拨打 120。
     </p>
 
     <p v-if="lastResolvedAt" class="sos-card__history">
-      上次求助已于 <span class="is-num">{{ lastResolvedAt }}</span> 确认安全并解除
+      上次求助已于
+      <span class="is-num">{{ lastResolvedAt }}</span>
+      确认安全并解除
     </p>
 
     <el-dialog
@@ -231,7 +252,16 @@ onBeforeUnmount(() => {
         aria-live="assertive"
       >
         <div class="sos-modal__beacon" :class="{ 'is-ringing': !muted }">
-          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="38"
+            height="38"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
           </svg>
@@ -239,7 +269,7 @@ onBeforeUnmount(() => {
 
         <h3 id="sos-modal-title" class="sos-modal__title">紧急求助铃声提醒中</h3>
         <p class="sos-modal__status">
-          <template v-if="elderName">求助人：{{ elderName }} · </template>
+          <template v-if="elderName">求助人：{{ elderName }} ·</template>
           <template v-if="!audioSupported">当前设备不支持自动发声，已开启全屏紧急提醒</template>
           <template v-else-if="muted">铃声已暂停，仍处于求助提醒状态</template>
           <template v-else>系统内高音警报持续响铃中，请保持原地等待协助</template>
@@ -263,13 +293,17 @@ onBeforeUnmount(() => {
             'is-warn': notifyStatus === 'none' || notifyStatus === 'failed'
           }"
         >
-          <template v-if="notifyStatus === 'sending'">正在向当前在途陪诊员与绑定家属发送紧急提醒…</template>
+          <template v-if="notifyStatus === 'sending'">
+            正在向当前在途陪诊员与绑定家属发送紧急提醒…
+          </template>
           <template v-else-if="notifyStatus === 'notified'">
             已同步通知
             <template v-if="notifiedCount > 0">在途陪诊员（{{ notifiedCount }} 人）</template>
             <template v-if="notifiedCount > 0 && notifiedFamilyCount > 0">、</template>
-            <template v-if="notifiedFamilyCount > 0">绑定家属（{{ notifiedFamilyCount }} 人）</template>
-            <template v-if="notifiedOrderNo"> · 订单 {{ notifiedOrderNo }}</template>
+            <template v-if="notifiedFamilyCount > 0">
+              绑定家属（{{ notifiedFamilyCount }} 人）
+            </template>
+            <template v-if="notifiedOrderNo">· 订单 {{ notifiedOrderNo }}</template>
           </template>
           <template v-else-if="notifyStatus === 'duplicate'">
             刚刚已经发出过一次紧急提醒，本次不重复通知；求助提醒仍在持续，请保持原地等待

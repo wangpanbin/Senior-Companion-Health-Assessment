@@ -73,10 +73,34 @@ const rules = {
  * 所以卡片的作用只有一个 —— 省掉演示时手打账号。
  */
 const ROLE_CARDS = [
-  { role: 'ELDER',     label: '老年患者', hint: '只读视图 · 字号最大', tone: 'success', account: 'elder001' },
-  { role: 'FAMILY',    label: '家属',     hint: '下单 · 绑定老人 · 看进度', tone: 'primary', account: 'fam001' },
-  { role: 'COMPANION', label: '陪诊员',   hint: '抢单 · 6 节点打卡 · 收入', tone: 'warning', account: 'comp001' },
-  { role: 'ADMIN',     label: '管理员',   hint: '数据看板 · 审资质 · 调纠纷', tone: 'purple', account: 'admin' }
+  {
+    role: 'ELDER',
+    label: '老年患者',
+    hint: '只读视图 · 字号最大',
+    tone: 'success',
+    account: 'elder001'
+  },
+  {
+    role: 'FAMILY',
+    label: '家属',
+    hint: '下单 · 绑定老人 · 看进度',
+    tone: 'primary',
+    account: 'fam001'
+  },
+  {
+    role: 'COMPANION',
+    label: '陪诊员',
+    hint: '抢单 · 6 节点打卡 · 收入',
+    tone: 'warning',
+    account: 'comp001'
+  },
+  {
+    role: 'ADMIN',
+    label: '管理员',
+    hint: '数据看板 · 审资质 · 调纠纷',
+    tone: 'purple',
+    account: 'admin'
+  }
 ]
 
 /**
@@ -241,7 +265,14 @@ applyDemoAccount(activeRole.value)
               autocomplete="username"
             >
               <template #prefix>
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
                   <rect x="2" y="2" width="12" height="12" rx="2" />
                   <path d="M5 6h6M5 8h6M5 10h3" stroke-linecap="round" />
                 </svg>
@@ -259,7 +290,14 @@ applyDemoAccount(activeRole.value)
               @keydown.enter.prevent="handleSubmit"
             >
               <template #prefix>
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
                   <rect x="2" y="6" width="12" height="9" rx="2" />
                   <path d="M5 6V4a3 3 0 1 1 6 0v2" />
                 </svg>
@@ -276,14 +314,39 @@ applyDemoAccount(activeRole.value)
                 @keydown.enter.prevent="handleSubmit"
               >
                 <template #prefix>
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
                     <path d="M9 2L5 6M7 2L3 6" stroke-linecap="round" />
                     <path d="M14 5v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7" />
-                    <text x="8" y="13" text-anchor="middle" font-size="6" fill="currentColor" font-family="serif" stroke="none">A?</text>
+                    <text
+                      x="8"
+                      y="13"
+                      text-anchor="middle"
+                      font-size="6"
+                      fill="currentColor"
+                      font-family="serif"
+                      stroke="none"
+                    >
+                      A?
+                    </text>
                   </svg>
                 </template>
               </el-input>
-              <div role="button" tabindex="0" class="login__captcha-img" title="点击更换验证码" @keydown.enter.prevent="loadCaptcha" @keydown.space.prevent="loadCaptcha" @click="loadCaptcha">
+              <div
+                role="button"
+                tabindex="0"
+                class="login__captcha-img"
+                title="点击更换验证码"
+                @keydown.enter.prevent="loadCaptcha"
+                @keydown.space.prevent="loadCaptcha"
+                @click="loadCaptcha"
+              >
                 <img v-if="captchaImage" :src="captchaImage" alt="验证码" />
                 <span v-else class="login__captcha-empty">点击刷新</span>
               </div>
@@ -387,9 +450,15 @@ applyDemoAccount(activeRole.value)
     height: 8px;
     border-radius: $nl-radius-pill;
 
-    &.is-primary { background: var(--nl-primary-light); }
-    &.is-success { background: var(--nl-success-bg); }
-    &.is-warning { background: var(--nl-warning-bg); }
+    &.is-primary {
+      background: var(--nl-primary-light);
+    }
+    &.is-success {
+      background: var(--nl-success-bg);
+    }
+    &.is-warning {
+      background: var(--nl-warning-bg);
+    }
   }
 
   &__value-text {
@@ -456,10 +525,22 @@ applyDemoAccount(activeRole.value)
       border-color: var(--nl-border-strong);
     }
 
-    &.is-primary.is-active { background: var(--nl-primary-light);  border-color: var(--nl-primary);  }
-    &.is-success.is-active { background: var(--nl-success-bg);   border-color: var(--nl-success); }
-    &.is-warning.is-active { background: var(--nl-warning-bg);   border-color: var(--nl-warning); }
-    &.is-purple.is-active  { background: var(--nl-purple-bg);    border-color: var(--nl-purple);  }
+    &.is-primary.is-active {
+      background: var(--nl-primary-light);
+      border-color: var(--nl-primary);
+    }
+    &.is-success.is-active {
+      background: var(--nl-success-bg);
+      border-color: var(--nl-success);
+    }
+    &.is-warning.is-active {
+      background: var(--nl-warning-bg);
+      border-color: var(--nl-warning);
+    }
+    &.is-purple.is-active {
+      background: var(--nl-purple-bg);
+      border-color: var(--nl-purple);
+    }
   }
 
   &__rolecard-label {
@@ -583,9 +664,15 @@ applyDemoAccount(activeRole.value)
 
     /* 品牌块翻白：白底 logo 盒 + 主色心形（眼睛透白）。
        双类名压过组件自身的单类名规则，不依赖样式注入顺序 */
-    :deep(.nl-auth-brand__logo) { background: var(--nl-bg-card); }
-    :deep(.nl-auth-brand__heart) { fill: var(--nl-primary); }
-    :deep(.nl-auth-brand__eyes) { stroke: var(--nl-text-inverse); }
+    :deep(.nl-auth-brand__logo) {
+      background: var(--nl-bg-card);
+    }
+    :deep(.nl-auth-brand__heart) {
+      fill: var(--nl-primary);
+    }
+    :deep(.nl-auth-brand__eyes) {
+      stroke: var(--nl-text-inverse);
+    }
   }
 
   .login .login__brand {

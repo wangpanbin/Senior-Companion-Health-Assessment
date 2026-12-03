@@ -63,7 +63,9 @@ const recentCheckins = computed(() => checkins.value.slice(-5).reverse())
  * 但 PENDING 等「尚无进度」的订单 progress 为空，回退到订单自身状态，
  * 否则该徽标会整块消失。
  */
-const statusLabel = computed(() => progress.value?.orderStatusLabel || order.value?.statusLabel || '')
+const statusLabel = computed(
+  () => progress.value?.orderStatusLabel || order.value?.statusLabel || ''
+)
 
 /** 摘要行：折叠态一行说完「谁 + 到哪一步 + 多少」。 */
 const summary = computed(() => {
@@ -107,7 +109,8 @@ defineExpose({ summary })
           <div class="order-info__fact">
             <dt>就诊人</dt>
             <dd>
-              {{ order.elderName }}<template v-if="order.elderAge != null"> · {{ order.elderAge }} 岁</template>
+              {{ order.elderName }}
+              <template v-if="order.elderAge != null">· {{ order.elderAge }} 岁</template>
             </dd>
           </div>
           <div class="order-info__fact">
@@ -133,9 +136,16 @@ defineExpose({ summary })
           <el-button text size="small" @click="flow.retryProgress()">重试</el-button>
         </template>
 
-        <template v-else-if="progress">          <div class="order-info__progress">
+        <template v-else-if="progress">
+          <div class="order-info__progress">
             <span class="order-info__progress-value is-num">{{ percent }}%</span>
-            <span class="order-info__progress-bar" role="progressbar" :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100">
+            <span
+              class="order-info__progress-bar"
+              role="progressbar"
+              :aria-valuenow="percent"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
               <span class="order-info__progress-fill" :style="{ width: `${percent}%` }" />
             </span>
           </div>
@@ -163,10 +173,16 @@ defineExpose({ summary })
         <h3 class="order-info__title">陪诊员</h3>
 
         <div class="order-info__person">
-          <NlAvatar :fallback="(order.companionName || '陪').slice(0, 1)" :size="48" tone="warning" />
+          <NlAvatar
+            :fallback="(order.companionName || '陪').slice(0, 1)"
+            :size="48"
+            tone="warning"
+          />
           <div class="order-info__person-body">
             <div class="order-info__person-name">{{ order.companionName || '陪诊员' }}</div>
-            <div class="nl-caption nl-text-muted">{{ scoreText }} · 累计 {{ companion?.orderCount ?? 0 }} 单</div>
+            <div class="nl-caption nl-text-muted">
+              {{ scoreText }} · 累计 {{ companion?.orderCount ?? 0 }} 单
+            </div>
           </div>
         </div>
 
@@ -213,7 +229,9 @@ defineExpose({ summary })
             <div class="order-info__checkin-head">
               <span class="order-info__checkin-node">{{ item.nodeLabel }}</span>
               <span v-if="item.isAbnormal" class="order-info__checkin-flag">异常</span>
-              <time class="order-info__checkin-time is-num">{{ formatDateTime(item.checkinTime) }}</time>
+              <time class="order-info__checkin-time is-num">
+                {{ formatDateTime(item.checkinTime) }}
+              </time>
             </div>
             <p v-if="item.address" class="order-info__checkin-address">{{ item.address }}</p>
           </li>
@@ -521,7 +539,12 @@ defineExpose({ summary })
   &__skeleton-row {
     display: block;
     height: 48px;
-    background: linear-gradient(90deg, var(--nl-bg-sunken) 25%, var(--nl-divider) 37%, var(--nl-bg-sunken) 63%);
+    background: linear-gradient(
+      90deg,
+      var(--nl-bg-sunken) 25%,
+      var(--nl-divider) 37%,
+      var(--nl-bg-sunken) 63%
+    );
     background-size: 400% 100%;
     border-radius: var(--nl-radius-card);
     animation: order-info-shimmer 1.4s ease infinite;

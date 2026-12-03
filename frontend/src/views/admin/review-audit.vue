@@ -125,12 +125,9 @@ function onPageChange(p) {
  * 与申诉入口（投诉管理页）共用 `useReviewRuling` 的三件套：可见性 / 目标评价 /
  * loading，以及「已裁定过的评价不再给裁」那道判断。
  */
-const {
-  rulingVisible,
-  rulingTarget,
-  openRulingWith,
-  handleRulingSuccess
-} = useReviewRuling({ reload: reloadAfterMutate })
+const { rulingVisible, rulingTarget, openRulingWith, handleRulingSuccess } = useReviewRuling({
+  reload: reloadAfterMutate
+})
 
 /** 巡查页的评价对象就是行数据本身，不需要反查 */
 function openRuling(row) {
@@ -139,14 +136,14 @@ function openRuling(row) {
 
 /** 列定义（desktop 8 列；mobile 关键 4 字段：评分 / 有效性 / 陪诊员 / 评价时间） */
 const columns = [
-  { key: 'id',            label: '评价编号', width: 90 },
-  { key: 'orderNo',       label: '关联订单', width: 180 },
-  { key: 'score',         label: '评分',     width: 80 },
-  { key: 'familyName',    label: '评价家属', width: 100 },
-  { key: 'companionName', label: '陪诊员',   width: 100 },
-  { key: 'content',       label: '评价内容', minWidth: 200, clamp: 3 },
-  { key: 'valid',         label: '有效性',   width: 110 },
-  { key: 'createTime',    label: '评价时间', width: 160, formatter: (v) => formatDateTime(v) }
+  { key: 'id', label: '评价编号', width: 90 },
+  { key: 'orderNo', label: '关联订单', width: 180 },
+  { key: 'score', label: '评分', width: 80 },
+  { key: 'familyName', label: '评价家属', width: 100 },
+  { key: 'companionName', label: '陪诊员', width: 100 },
+  { key: 'content', label: '评价内容', minWidth: 200, clamp: 3 },
+  { key: 'valid', label: '有效性', width: 110 },
+  { key: 'createTime', label: '评价时间', width: 160, formatter: (v) => formatDateTime(v) }
 ]
 const mobileFields = ['score', 'valid', 'companionName', 'createTime']
 

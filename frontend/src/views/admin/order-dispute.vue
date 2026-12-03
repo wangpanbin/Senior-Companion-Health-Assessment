@@ -130,13 +130,13 @@ async function forceTerminate() {
 
 /** 列定义（desktop 8 列；mobile 关键 4 字段：订单号 / 就诊人 / 状态 / 操作） */
 const columns = [
-  { key: 'orderNo',       label: '订单号',   width: 180 },
-  { key: 'elderName',     label: '就诊人',   width: 100 },
-  { key: 'companionName', label: '陪诊员',   width: 100 },
-  { key: 'hospital',      label: '医院',     minWidth: 180 },
-  { key: 'fee',           label: '服务费',   width: 100, formatter: (v) => formatMoney(v), align: 'right' },
-  { key: 'status',        label: '状态',     width: 120 },
-  { key: 'createTime',    label: '创建时间', width: 160, formatter: (v) => formatDateTime(v) }
+  { key: 'orderNo', label: '订单号', width: 180 },
+  { key: 'elderName', label: '就诊人', width: 100 },
+  { key: 'companionName', label: '陪诊员', width: 100 },
+  { key: 'hospital', label: '医院', minWidth: 180 },
+  { key: 'fee', label: '服务费', width: 100, formatter: (v) => formatMoney(v), align: 'right' },
+  { key: 'status', label: '状态', width: 120 },
+  { key: 'createTime', label: '创建时间', width: 160, formatter: (v) => formatDateTime(v) }
 ]
 const mobileFields = ['orderNo', 'elderName', 'status']
 
@@ -187,7 +187,13 @@ onMounted(loadList)
       </template>
       <template #actions="{ row }">
         <el-button type="primary" text size="small" @click="open(row)">处理</el-button>
-        <el-button text size="small" @click="$router.push({ name: 'AdminChatViewer', query: { orderId: row.id } })">查看沟通记录</el-button>
+        <el-button
+          text
+          size="small"
+          @click="$router.push({ name: 'AdminChatViewer', query: { orderId: row.id } })"
+        >
+          查看沟通记录
+        </el-button>
       </template>
     </NlAdminTable>
 
@@ -223,7 +229,9 @@ onMounted(loadList)
       </section>
 
       <p class="nl-body dispute__desc">
-        医院：{{ detail.hospital }} · 科室：{{ detail.department || '—' }} · 就诊时间：{{ formatDateTime(detail.visitTime) }}
+        医院：{{ detail.hospital }} · 科室：{{ detail.department || '—' }} · 就诊时间：{{
+          formatDateTime(detail.visitTime)
+        }}
       </p>
       <p class="nl-body dispute__desc">
         服务费：{{ formatMoney(detail.fee) }} · 当前状态：

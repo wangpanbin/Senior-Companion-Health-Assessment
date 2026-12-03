@@ -63,7 +63,17 @@ onBeforeUnmount(() => {
 <template>
   <footer ref="rootRef" class="nl-compliance-root">
     <div ref="barRef" class="nl-compliance" role="note">
-      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <circle cx="8" cy="8" r="7" />
         <path d="M8 5v3.5" />
         <circle cx="8" cy="11" r="0.6" fill="currentColor" />
@@ -127,7 +137,9 @@ onBeforeUnmount(() => {
   @media (max-width: 767px) {
     position: fixed;
     right: 0;
-    bottom: calc(#{$nl-tabbar-height} + #{$nl-tabbar-padding-v} * 2 + env(safe-area-inset-bottom, 0));
+    bottom: calc(
+      #{$nl-tabbar-height} + #{$nl-tabbar-padding-v} * 2 + env(safe-area-inset-bottom, 0)
+    );
     left: 0;
     z-index: 9;
     padding-bottom: calc(var(--nl-space-3) + env(safe-area-inset-bottom, 0));

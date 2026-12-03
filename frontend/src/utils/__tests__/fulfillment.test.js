@@ -87,7 +87,9 @@ describe('fulfillment 展示口径', () => {
     })
 
     it('非待接单不出标记', () => {
-      expect(fulfillmentBadge(pendingOrder({ status: 'COMPLETED', fulfillmentRisk: 'URGENT' }))).toBeNull()
+      expect(
+        fulfillmentBadge(pendingOrder({ status: 'COMPLETED', fulfillmentRisk: 'URGENT' }))
+      ).toBeNull()
     })
 
     it('有风险时用后端下发的文案，不自己拼', () => {

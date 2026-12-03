@@ -29,9 +29,15 @@ import { usePagedList } from '@/composables/usePagedList'
  *
  * <p>不在本页另抄一份：抄一份就会两处各改一次、迟早对不上。</p>
  */
-const FEEDBACK_TYPES = Object.entries(FEEDBACK_TYPE_TEXT).map(([value, label]) => ({ value, label }))
+const FEEDBACK_TYPES = Object.entries(FEEDBACK_TYPE_TEXT).map(([value, label]) => ({
+  value,
+  label
+}))
 
-const STATUS_OPTIONS = Object.entries(FEEDBACK_STATUS_TEXT).map(([value, label]) => ({ value, label }))
+const STATUS_OPTIONS = Object.entries(FEEDBACK_STATUS_TEXT).map(([value, label]) => ({
+  value,
+  label
+}))
 
 /** 筛选条件；date 是 [开始, 结束] 两段字符串（value-format=YYYY-MM-DD） */
 const filter = ref({ status: '', type: '', keyword: '', date: [] })
@@ -185,7 +191,9 @@ onMounted(loadList)
 <template>
   <NlCard title="产品反馈" plain>
     <p class="nl-caption nl-text-muted">
-      用户提的是<strong>产品本身</strong>的建议（界面 / 流程 / 功能缺失），与陪诊订单的服务纠纷无关 ——
+      用户提的是
+      <strong>产品本身</strong>
+      的建议（界面 / 流程 / 功能缺失），与陪诊订单的服务纠纷无关 ——
       后者在「投诉管理」里。处理说明会经站内信原样发给提交人，请写成用户能看懂的话。
     </p>
 

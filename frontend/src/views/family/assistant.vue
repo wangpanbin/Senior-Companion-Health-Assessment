@@ -49,12 +49,7 @@ const listRef = ref(null)
 const DISCLAIMER = '本助手只解答平台服务规则问题，不提供医疗诊断与用药建议'
 
 /** 引导问题（让家属一眼知道能问什么） */
-const presets = [
-  '陪诊费怎么算？',
-  '下了单还能取消吗？',
-  '我的订单到哪了？',
-  '帮我找个合适的陪诊员'
-]
+const presets = ['陪诊费怎么算？', '下了单还能取消吗？', '我的订单到哪了？', '帮我找个合适的陪诊员']
 
 /** 从订单详情页「问助手」进来时带上订单 ID */
 const orderId = computed(() => {
@@ -200,7 +195,8 @@ function applyDraft(message) {
   }
 
   const nav = navigateActionOf(message)
-  const target = nav?.payload?.path || (payload.elderId ? '/family/order/step2' : '/family/order/step1')
+  const target =
+    nav?.payload?.path || (payload.elderId ? '/family/order/step2' : '/family/order/step1')
   ElMessage.success('已填好下单信息，请确认后提交')
   router.push(target)
 }
@@ -221,11 +217,7 @@ onMounted(loadHistory)
 
 <template>
   <!-- ==================== Mobile 形态 ==================== -->
-  <NlPhoneShell
-    v-if="isMobile"
-    :nav="{ title: '智能助手', back: true }"
-    :has-tabs="false"
-  >
+  <NlPhoneShell v-if="isMobile" :nav="{ title: '智能助手', back: true }" :has-tabs="false">
     <div class="asst">
       <NlNoticeBar tone="warning" class="asst__disclaimer">
         {{ DISCLAIMER }}
@@ -312,14 +304,7 @@ onMounted(loadHistory)
 
       <!-- 引导问题（与 Desktop 形态同一组）—— 老人家属在手机上更需要可点的入口 -->
       <div class="asst__presets">
-        <el-button
-          v-for="p in presets"
-          :key="p"
-          size="small"
-          round
-          plain
-          @click="send(p)"
-        >
+        <el-button v-for="p in presets" :key="p" size="small" round plain @click="send(p)">
           {{ p }}
         </el-button>
       </div>
@@ -388,7 +373,12 @@ onMounted(loadHistory)
           </div>
 
           <!-- 等待 AI 回复的「正在输入」占位（与 Mobile 形态同款） -->
-          <div v-if="sending" class="asst__row is-assistant" role="status" aria-label="助手正在输入">
+          <div
+            v-if="sending"
+            class="asst__row is-assistant"
+            role="status"
+            aria-label="助手正在输入"
+          >
             <div class="asst__bubble asst__bubble--typing">
               <span class="asst__typing-dot" />
               <span class="asst__typing-dot" />
@@ -398,14 +388,7 @@ onMounted(loadHistory)
         </div>
 
         <div class="asst__presets">
-          <el-button
-            v-for="p in presets"
-            :key="p"
-            size="small"
-            round
-            plain
-            @click="send(p)"
-          >
+          <el-button v-for="p in presets" :key="p" size="small" round plain @click="send(p)">
             {{ p }}
           </el-button>
         </div>

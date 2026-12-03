@@ -36,7 +36,10 @@ vi.mock('@/components', async (importOriginal) => {
   const actual = await importOriginal()
   return {
     ...actual,
-    NlPageShell: { name: 'NlPageShell', template: '<div class="nl-page-shell-stub"><slot /></div>' },
+    NlPageShell: {
+      name: 'NlPageShell',
+      template: '<div class="nl-page-shell-stub"><slot /></div>'
+    },
     NlAppTabBar: { name: 'NlAppTabBar', template: '<div class="nl-app-tabbar-stub" />' }
   }
 })
@@ -215,7 +218,11 @@ describe('工作台 · 正常路径', () => {
   })
 
   it('改了接口返回值，页面数字跟着变（前端没有另算一套）', async () => {
-    overviewMock.mockResolvedValue({ ...OVERVIEW, periodIncome: '1111.11', completionRate: '88.00%' })
+    overviewMock.mockResolvedValue({
+      ...OVERVIEW,
+      periodIncome: '1111.11',
+      completionRate: '88.00%'
+    })
     incomeMock.mockResolvedValue({ ...INCOME, actualIncome: '2222.22' })
     const wrapper = await mountWorkbench()
     const text = wrapper.text()

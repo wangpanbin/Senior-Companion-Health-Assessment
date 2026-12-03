@@ -36,7 +36,15 @@ import { today } from '@/utils/format'
  * 那份常量与后端 `ValidationPatterns` 同源；改动时前后端一起改，
  * 避免出现「前端比后端松 → 前端放行、后端 400」的割裂。
  */
-import { PHONE_RE, PHONE_MSG, ID_CARD_RE, ID_CARD_MSG, NAME_MSG, NAME_MIN, NAME_MAX } from '@/constants/validation'
+import {
+  PHONE_RE,
+  PHONE_MSG,
+  ID_CARD_RE,
+  ID_CARD_MSG,
+  NAME_MSG,
+  NAME_MIN,
+  NAME_MAX
+} from '@/constants/validation'
 
 const router = useRouter()
 const tab = ref('create')
@@ -149,8 +157,16 @@ async function submitCreate() {
   })
   // 剔除空串可选字段，让后端按「未填」处理（与后端 Optional 正则口径一致）
   ;[
-    'idCard', 'phone', 'address', 'emergencyContact', 'emergencyPhone',
-    'medicalHistory', 'allergyHistory', 'mobilityLevel', 'favoriteHospital', 'remark'
+    'idCard',
+    'phone',
+    'address',
+    'emergencyContact',
+    'emergencyPhone',
+    'medicalHistory',
+    'allergyHistory',
+    'mobilityLevel',
+    'favoriteHospital',
+    'remark'
   ].forEach((k) => {
     if (!data[k]) delete data[k]
   })
@@ -188,14 +204,36 @@ function submit() {
 
     <NlCard>
       <!-- ============ 绑定已有老人 ============ -->
-      <el-form v-if="tab === 'bind'" ref="bindFormRef" :model="bindForm" :rules="bindRules" size="large" label-position="top">
+      <el-form
+        v-if="tab === 'bind'"
+        ref="bindFormRef"
+        :model="bindForm"
+        :rules="bindRules"
+        size="large"
+        label-position="top"
+      >
         <el-form-item label="老人手机号" prop="phone" required>
           <!-- P2-3：type="tel" + inputmode="numeric" → 手机上直接弹出数字键盘 -->
-          <el-input v-model="bindForm.phone" type="tel" inputmode="numeric" placeholder="请输入老人注册时的手机号" maxlength="11" />
+          <el-input
+            v-model="bindForm.phone"
+            type="tel"
+            inputmode="numeric"
+            placeholder="请输入老人注册时的手机号"
+            maxlength="11"
+          />
         </el-form-item>
         <el-form-item label="与老人关系" prop="relation" required>
-          <el-select v-model="bindForm.relation" placeholder="请选择您与老人的关系" style="width: 100%">
-            <el-option v-for="r in relationOptions" :key="r.value" :label="r.label" :value="r.value" />
+          <el-select
+            v-model="bindForm.relation"
+            placeholder="请选择您与老人的关系"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="r in relationOptions"
+              :key="r.value"
+              :label="r.label"
+              :value="r.value"
+            />
           </el-select>
         </el-form-item>
         <p class="nl-caption nl-text-muted">
@@ -204,13 +242,22 @@ function submit() {
       </el-form>
 
       <!-- ============ 新建老人档案 ============ -->
-      <el-form v-else ref="createFormRef" :model="createForm" :rules="createRules" size="large" label-position="top">
+      <el-form
+        v-else
+        ref="createFormRef"
+        :model="createForm"
+        :rules="createRules"
+        size="large"
+        label-position="top"
+      >
         <el-form-item label="姓名" prop="name" required>
           <el-input v-model="createForm.name" placeholder="请输入老人姓名" maxlength="20" />
         </el-form-item>
         <el-form-item label="性别" prop="gender" required>
           <el-radio-group v-model="createForm.gender">
-            <el-radio-button v-for="g in genderOptions" :key="g.value" :value="g.value">{{ g.label }}</el-radio-button>
+            <el-radio-button v-for="g in genderOptions" :key="g.value" :value="g.value">
+              {{ g.label }}
+            </el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="出生日期" prop="birthDate" required>
@@ -229,36 +276,93 @@ function submit() {
             数字键盘没有字母键，末位 X 打不出来（18 位身份证里约 1/16 以 X 结尾）。
             保持默认文本键盘，type="text" 也不触发数字键盘。
           -->
-          <el-input v-model="createForm.idCard" type="text" placeholder="18 位身份证号，加密存储" maxlength="18" />
+          <el-input
+            v-model="createForm.idCard"
+            type="text"
+            placeholder="18 位身份证号，加密存储"
+            maxlength="18"
+          />
         </el-form-item>
         <el-form-item label="老人联系电话（选填）" prop="phone">
-          <el-input v-model="createForm.phone" type="tel" inputmode="numeric" placeholder="11 位手机号" maxlength="11" />
+          <el-input
+            v-model="createForm.phone"
+            type="tel"
+            inputmode="numeric"
+            placeholder="11 位手机号"
+            maxlength="11"
+          />
         </el-form-item>
         <el-form-item label="常用地址（选填）" prop="address">
-          <el-input v-model="createForm.address" placeholder="文字地址，一期不做地图导航" maxlength="200" />
+          <el-input
+            v-model="createForm.address"
+            placeholder="文字地址，一期不做地图导航"
+            maxlength="200"
+          />
         </el-form-item>
         <el-form-item label="紧急联系人姓名（选填）" prop="emergencyContact">
-          <el-input v-model="createForm.emergencyContact" placeholder="紧急联系人姓名" maxlength="20" />
+          <el-input
+            v-model="createForm.emergencyContact"
+            placeholder="紧急联系人姓名"
+            maxlength="20"
+          />
         </el-form-item>
         <el-form-item label="紧急联系人电话（选填）" prop="emergencyPhone">
-          <el-input v-model="createForm.emergencyPhone" type="tel" inputmode="numeric" placeholder="11 位手机号" maxlength="11" />
+          <el-input
+            v-model="createForm.emergencyPhone"
+            type="tel"
+            inputmode="numeric"
+            placeholder="11 位手机号"
+            maxlength="11"
+          />
         </el-form-item>
         <el-form-item label="行动能力（选填）" prop="mobilityLevel">
-          <el-select v-model="createForm.mobilityLevel" placeholder="用于匹配陪诊员" clearable style="width: 100%">
-            <el-option v-for="m in mobilityOptions" :key="m.value" :label="m.label" :value="m.value" />
+          <el-select
+            v-model="createForm.mobilityLevel"
+            placeholder="用于匹配陪诊员"
+            clearable
+            style="width: 100%"
+          >
+            <el-option
+              v-for="m in mobilityOptions"
+              :key="m.value"
+              :label="m.label"
+              :value="m.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="常去医院（选填）" prop="favoriteHospital">
-          <el-input v-model="createForm.favoriteHospital" placeholder="如：海南省人民医院" maxlength="100" />
+          <el-input
+            v-model="createForm.favoriteHospital"
+            placeholder="如：海南省人民医院"
+            maxlength="100"
+          />
         </el-form-item>
         <el-form-item label="病史备注（选填）" prop="medicalHistory">
-          <el-input v-model="createForm.medicalHistory" type="textarea" :rows="2" placeholder="仅记录，系统不做诊断、不给用药建议" maxlength="500" />
+          <el-input
+            v-model="createForm.medicalHistory"
+            type="textarea"
+            :rows="2"
+            placeholder="仅记录，系统不做诊断、不给用药建议"
+            maxlength="500"
+          />
         </el-form-item>
         <el-form-item label="过敏史备注（选填）" prop="allergyHistory">
-          <el-input v-model="createForm.allergyHistory" type="textarea" :rows="2" placeholder="如：青霉素过敏" maxlength="500" />
+          <el-input
+            v-model="createForm.allergyHistory"
+            type="textarea"
+            :rows="2"
+            placeholder="如：青霉素过敏"
+            maxlength="500"
+          />
         </el-form-item>
         <el-form-item label="备注（选填）" prop="remark">
-          <el-input v-model="createForm.remark" type="textarea" :rows="2" placeholder="如：听力较差，沟通需大声" maxlength="200" />
+          <el-input
+            v-model="createForm.remark"
+            type="textarea"
+            :rows="2"
+            placeholder="如：听力较差，沟通需大声"
+            maxlength="200"
+          />
         </el-form-item>
       </el-form>
     </NlCard>

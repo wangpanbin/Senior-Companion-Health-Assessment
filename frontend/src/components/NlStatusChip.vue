@@ -45,7 +45,15 @@ const props = defineProps({
     type: String,
     default: 'order',
     validator: oneOf([
-      'order', 'audit', 'complaint', 'feedback', 'task', 'plan', 'user', 'bind', 'payment',
+      'order',
+      'audit',
+      'complaint',
+      'feedback',
+      'task',
+      'plan',
+      'user',
+      'bind',
+      'payment',
       'fulfillment'
     ])
   },
@@ -162,7 +170,7 @@ const ICON_SHAPE = {
   warning: 'alert', // 待核对：感叹号
   info: 'dot', // 进行中：实心点
   purple: 'dot',
-  neutral: 'ring', // 待处理：空心点
+  neutral: 'ring' // 待处理：空心点
 }
 
 const shape = computed(() => ICON_SHAPE[resolved.value.tone] || 'ring')
@@ -228,11 +236,29 @@ const shape = computed(() => ICON_SHAPE[resolved.value.tone] || 'ring')
 
   /* chip 内是文字，必须用「文字版」状态令牌（原色在浅底上只有 2.1~4.0:1）。
      §2.3 的六档已把「文字色 + 浅底」配好，这里一一对应，不再另调。 */
-  &--success { color: var(--nl-state-done); background: var(--nl-state-done-bg); }
-  &--warning { color: var(--nl-state-warn); background: var(--nl-state-warn-bg); }
-  &--danger  { color: var(--nl-state-danger); background: var(--nl-state-danger-bg); }
-  &--info    { color: var(--nl-state-active); background: var(--nl-state-active-bg); }
-  &--purple  { color: var(--nl-purple-text); background: var(--nl-purple-bg); }
-  &--neutral { color: var(--nl-state-pending); background: var(--nl-state-pending-bg); }
+  &--success {
+    color: var(--nl-state-done);
+    background: var(--nl-state-done-bg);
+  }
+  &--warning {
+    color: var(--nl-state-warn);
+    background: var(--nl-state-warn-bg);
+  }
+  &--danger {
+    color: var(--nl-state-danger);
+    background: var(--nl-state-danger-bg);
+  }
+  &--info {
+    color: var(--nl-state-active);
+    background: var(--nl-state-active-bg);
+  }
+  &--purple {
+    color: var(--nl-purple-text);
+    background: var(--nl-purple-bg);
+  }
+  &--neutral {
+    color: var(--nl-state-pending);
+    background: var(--nl-state-pending-bg);
+  }
 }
 </style>

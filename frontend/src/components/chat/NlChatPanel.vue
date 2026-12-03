@@ -196,7 +196,9 @@ onBeforeUnmount(() => {
           </p>
         </div>
       </div>
-      <el-button class="chat-panel__refresh" text :loading="syncing" @click="refresh">刷新记录</el-button>
+      <el-button class="chat-panel__refresh" text :loading="syncing" @click="refresh">
+        刷新记录
+      </el-button>
     </header>
     <NlNoticeBar tone="warning">不做诊断、不开药方，紧急情况请拨打 120。</NlNoticeBar>
     <NlNoticeBar v-if="!canWrite" class="chat-panel__readonly">

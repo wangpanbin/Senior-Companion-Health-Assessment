@@ -199,21 +199,25 @@ async function reject() {
 
 /** 列定义（desktop 9 列；mobile 关键 4 字段：账号 / 姓名 / 状态 / 操作） */
 const columns = [
-  { key: 'id',         label: '编号',     width: 100 },
-  { key: 'username',   label: '账号',     width: 110 },
-  { key: 'realName',   label: '姓名',     width: 80 },
-  { key: 'phone',      label: '手机号',   width: 120 },
-  { key: 'idCard',     label: '身份证号', width: 170 },
-  { key: 'certCount',  label: '证件数',   width: 80 },
+  { key: 'id', label: '编号', width: 100 },
+  { key: 'username', label: '账号', width: 110 },
+  { key: 'realName', label: '姓名', width: 80 },
+  { key: 'phone', label: '手机号', width: 120 },
+  { key: 'idCard', label: '身份证号', width: 170 },
+  { key: 'certCount', label: '证件数', width: 80 },
   { key: 'submitTime', label: '提交时间', width: 160, formatter: (v) => formatDateTime(v) },
-  { key: 'auditStatus', label: '状态',    width: 120 }
+  { key: 'auditStatus', label: '状态', width: 120 }
 ]
 const mobileFields = ['username', 'realName', 'auditStatus']
 /**
  * 空态标题（表格 fallback 与 NlEmpty 共用同一口径，别写两份三元）。
  */
 const emptyTitle = computed(() =>
-  tab.value === 'PENDING' ? '暂无待审申请' : tab.value === 'APPROVED' ? '尚无通过记录' : '尚无驳回记录'
+  tab.value === 'PENDING'
+    ? '暂无待审申请'
+    : tab.value === 'APPROVED'
+      ? '尚无通过记录'
+      : '尚无驳回记录'
 )
 /**
  * 空态说明句。
@@ -263,12 +267,7 @@ onBeforeUnmount(revokeCertUrls)
       @action="onPrevPage"
     />
 
-    <NlEmpty
-      v-else-if="isEmpty"
-      type="empty"
-      :title="emptyTitle"
-      :description="emptyDesc"
-    />
+    <NlEmpty v-else-if="isEmpty" type="empty" :title="emptyTitle" :description="emptyDesc" />
 
     <NlAdminTable
       v-else
@@ -333,7 +332,15 @@ onBeforeUnmount(revokeCertUrls)
           <li v-for="f in reviewFiles" :key="f.name">
             <div class="certs__thumb">
               <img v-if="f.url" :src="f.url" :alt="f.name" class="certs__img" />
-              <svg v-else viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <svg
+                v-else
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <circle cx="9" cy="11" r="2" />
                 <path d="M21 17l-5-5-9 9" />

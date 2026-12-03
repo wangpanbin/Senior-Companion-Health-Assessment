@@ -128,9 +128,7 @@ async function submit() {
     <!-- 品牌头：与登录页同一来源（NlAuthBrand）；默认标题是 p，页面级 h1 留给壳顶栏 -->
     <NlAuthBrand class="auth-brand" :size="48" />
 
-    <NlNoticeBar tone="info">
-      验证码由系统生成并自动填充，仅用于确认本人身份。
-    </NlNoticeBar>
+    <NlNoticeBar tone="info">验证码由系统生成并自动填充，仅用于确认本人身份。</NlNoticeBar>
 
     <NlCard title="填写信息">
       <el-form
@@ -197,7 +195,9 @@ async function submit() {
         </el-button>
 
         <p class="form__back">
-          <el-link type="primary" underline="never" @click="router.push('/login')">返回登录</el-link>
+          <el-link type="primary" underline="never" @click="router.push('/login')">
+            返回登录
+          </el-link>
         </p>
       </el-form>
     </NlCard>

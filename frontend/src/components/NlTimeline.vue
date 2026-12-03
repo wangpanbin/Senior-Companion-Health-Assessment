@@ -23,14 +23,20 @@ defineEmits(['click'])
 
 <template>
   <ol class="nl-timeline">
-    <li
-      v-for="(s, i) in steps"
-      :key="s.key"
-      :class="['nl-timeline__node', `is-${s.status}`]"
-    >
+    <li v-for="(s, i) in steps" :key="s.key" :class="['nl-timeline__node', `is-${s.status}`]">
       <div class="nl-timeline__dotcol">
         <span class="nl-timeline__dot">
-          <svg v-if="s.status === 'done'" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            v-if="s.status === 'done'"
+            viewBox="0 0 16 16"
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M3 8l3.5 3.5L13 5" />
           </svg>
         </span>
@@ -42,7 +48,10 @@ defineEmits(['click'])
           <span v-if="s.time" class="nl-caption is-num nl-timeline__time">{{ s.time }}</span>
         </div>
         <p v-if="s.description" class="nl-caption nl-timeline__desc">{{ s.description }}</p>
-        <div v-if="$slots[s.key] || (s.status === 'current' && $slots.current)" class="nl-timeline__action">
+        <div
+          v-if="$slots[s.key] || (s.status === 'current' && $slots.current)"
+          class="nl-timeline__action"
+        >
           <!--
             优先渲染「按节点名」的插槽（<template #DEPART>），没有时回退到通用的
             #current 插槽。这里必须显式判断再回退：只写 <slot :name="s.key" /> 的话，
@@ -160,7 +169,8 @@ defineEmits(['click'])
 }
 
 @keyframes nl-timeline-pulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 0 6px var(--nl-state-active-ring);
   }
   50% {

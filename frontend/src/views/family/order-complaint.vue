@@ -69,9 +69,7 @@ const form = ref({
 const formRef = ref(null)
 
 const rules = {
-  type: [
-    { required: true, message: '请选择投诉类型', trigger: 'change' }
-  ],
+  type: [{ required: true, message: '请选择投诉类型', trigger: 'change' }],
   content: [
     {
       required: true,
@@ -263,14 +261,19 @@ watch(orderId, () => {
             <NlStatusChip :status="order.status" :text="order.statusLabel" />
           </div>
           <div class="nl-caption nl-text-muted order-sum__meta">
-            {{ order.department }}<template v-if="order.elderName"> · {{ order.elderName }}</template><template v-if="order.elderAge != null"> {{ order.elderAge }}岁</template>
+            {{ order.department }}
+            <template v-if="order.elderName">· {{ order.elderName }}</template>
+            <template v-if="order.elderAge != null">{{ order.elderAge }}岁</template>
             · {{ formatVisitTime(order.visitTime) }}
           </div>
           <div class="nl-caption nl-text-muted order-sum__meta">
-            <template v-if="order.companionName">陪诊员：{{ order.companionName }}</template><template v-else>尚无陪诊员</template>
+            <template v-if="order.companionName">陪诊员：{{ order.companionName }}</template>
+            <template v-else>尚无陪诊员</template>
             · 服务费 {{ formatMoney(order.fee) }}
           </div>
-          <div v-if="order.orderNo" class="nl-caption nl-text-weak is-num order-sum__no">{{ order.orderNo }}</div>
+          <div v-if="order.orderNo" class="nl-caption nl-text-weak is-num order-sum__no">
+            {{ order.orderNo }}
+          </div>
         </div>
       </NlCard>
 
@@ -284,7 +287,10 @@ watch(orderId, () => {
           <el-form-item prop="type">
             <ul role="list" class="types">
               <li
-v-for="t in COMPLAINT_TYPES" :key="t.value" role="button" tabindex="0"
+                v-for="t in COMPLAINT_TYPES"
+                :key="t.value"
+                role="button"
+                tabindex="0"
                 :class="['types__item', { 'is-active': form.type === t.value }]"
                 @keydown.enter.prevent="selectType(t.value)"
                 @keydown.space.prevent="selectType(t.value)"
@@ -320,7 +326,10 @@ v-for="t in COMPLAINT_TYPES" :key="t.value" role="button" tabindex="0"
             <el-button text size="small" type="danger" @click="removeEvidence(i)">删除</el-button>
           </li>
         </ul>
-        <label class="evi-upload" :class="{ 'is-disabled': form.evidence.length >= 6 || uploadingEvidence }">
+        <label
+          class="evi-upload"
+          :class="{ 'is-disabled': form.evidence.length >= 6 || uploadingEvidence }"
+        >
           <input
             type="file"
             accept="image/*"
@@ -335,7 +344,14 @@ v-for="t in COMPLAINT_TYPES" :key="t.value" role="button" tabindex="0"
 
       <!-- 提交 -->
       <div class="submit-bar">
-        <el-button type="primary" size="large" round class="submit-bar__btn" :loading="submitting" @click="submit">
+        <el-button
+          type="primary"
+          size="large"
+          round
+          class="submit-bar__btn"
+          :loading="submitting"
+          @click="submit"
+        >
           提交投诉
         </el-button>
       </div>
@@ -363,9 +379,12 @@ v-for="t in COMPLAINT_TYPES" :key="t.value" role="button" tabindex="0"
               <NlStatusChip scope="complaint" :status="h.status" :text="h.statusLabel" />
             </div>
             <p class="nl-caption nl-text-muted">{{ h.content }}</p>
-            <p v-if="h.handleResult" class="nl-caption nl-text-2 hist__result">处理结果：{{ h.handleResult }}</p>
+            <p v-if="h.handleResult" class="nl-caption nl-text-2 hist__result">
+              处理结果：{{ h.handleResult }}
+            </p>
             <span class="nl-caption nl-text-weak is-num">
-              {{ h.orderNo || ('#' + h.id) }}<template v-if="h.createTime"> · {{ formatDateTime(h.createTime) }}</template>
+              {{ h.orderNo || '#' + h.id }}
+              <template v-if="h.createTime">· {{ formatDateTime(h.createTime) }}</template>
             </span>
           </li>
         </ul>

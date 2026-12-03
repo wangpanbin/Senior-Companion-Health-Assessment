@@ -166,9 +166,7 @@ describe('常用陪诊员卡片 · 不可接单的收藏保留并标注', () => 
   })
 
   it('服务端没给原因时用兜底文案，不出现空白提示', async () => {
-    listFavoriteCompanionsMock.mockResolvedValue([
-      { ...UNAVAILABLE_ITEM, unavailableReason: null }
-    ])
+    listFavoriteCompanionsMock.mockResolvedValue([{ ...UNAVAILABLE_ITEM, unavailableReason: null }])
     const wrapper = await mountCard()
     expect(wrapper.text()).toContain('该陪诊员当前无法接单')
   })

@@ -40,7 +40,9 @@ describe('medicationBucket · 四桶判定', () => {
   })
 
   it('后端下发了 bucket 就以后端为准（前端不二次推导）', () => {
-    expect(bucketOf({ bucket: 'LATE_TAKEN', status: 'TAKEN', wasMissed: false })).toBe(BUCKET.LATE_TAKEN)
+    expect(bucketOf({ bucket: 'LATE_TAKEN', status: 'TAKEN', wasMissed: false })).toBe(
+      BUCKET.LATE_TAKEN
+    )
     expect(bucketOf({ bucket: 'MISSED', status: 'TAKEN' })).toBe(BUCKET.MISSED)
   })
 

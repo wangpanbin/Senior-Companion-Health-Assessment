@@ -39,11 +39,7 @@ function goHome() {
 
 <template>
   <div class="error-403">
-    <NlEmpty
-      type="403"
-      title="无权限访问"
-      :description="description"
-    >
+    <NlEmpty type="403" title="无权限访问" :description="description">
       <template #action>
         <el-button type="primary" round @click="goHome">{{ homeLabel }}</el-button>
         <el-button round @click="router.back()">返回上一页</el-button>

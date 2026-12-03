@@ -24,14 +24,26 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import {
-  NlPhoneShell, NlMobileOnlyPage, NlTimeline, NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlNoticeBar,
+  NlPhoneShell,
+  NlMobileOnlyPage,
+  NlTimeline,
+  NlCard,
+  NlStatusChip,
+  NlSkeleton,
+  NlEmpty,
+  NlNoticeBar,
   NlMapPanel
 } from '@/components'
 import VitalSignForm from '@/components/health/VitalSignForm.vue'
 import { getOrder, startService, completeService } from '@/api/order'
 import {
-  getProgress, listCheckins, checkin, uploadExecutionPhoto, connectProgressSocket,
-  getLocation, setLocationSharing
+  getProgress,
+  listCheckins,
+  checkin,
+  uploadExecutionPhoto,
+  connectProgressSocket,
+  getLocation,
+  setLocationSharing
 } from '@/api/execution'
 import { getCompanionVitals, withdrawCompanionVital } from '@/api/vitalSign'
 import { formatVisitTime, formatMoney, formatTime, formatDateTime } from '@/utils/format'
@@ -114,9 +126,7 @@ const vitalsLoading = ref(false)
 const withdrawingVital = ref(null)
 const READABLE_STATUSES = ['IN_SERVICE', 'COMPLETED', 'REVIEWED']
 
-const orderStatus = computed(
-  () => progress.value?.orderStatus || order.value?.status || ''
-)
+const orderStatus = computed(() => progress.value?.orderStatus || order.value?.status || '')
 const subable = computed(
   () => orderStatus.value === 'ACCEPTED' || orderStatus.value === 'IN_SERVICE'
 )
@@ -255,11 +265,7 @@ const steps = computed(() => {
       status,
       time: t ? formatTime(t) : '',
       description:
-        status === 'current'
-          ? '点击打卡完成该节点'
-          : status === 'todo'
-            ? '请先完成上一个节点'
-            : ''
+        status === 'current' ? '点击打卡完成该节点' : status === 'todo' ? '请先完成上一个节点' : ''
     }
   })
 })
@@ -602,251 +608,283 @@ onBeforeUnmount(() => {
 <template>
   <!-- mobile-only 路由（ADR-0008）：宽屏下由 NlMobileOnlyPage 换成 NlMobileOnlyNotice -->
   <NlMobileOnlyPage>
-  <NlPhoneShell :nav="{ title: '订单执行' }">
-    <NlSkeleton v-if="loading" :count="3" class="pad" />
+    <NlPhoneShell :nav="{ title: '订单执行' }">
+      <NlSkeleton v-if="loading" :count="3" class="pad" />
 
-    <NlEmpty
-      v-else-if="loadError"
-      type="network"
-      title="订单数据加载失败"
-      action-text="重试"
-      @action="loadAll"
-    />
+      <NlEmpty
+        v-else-if="loadError"
+        type="network"
+        title="订单数据加载失败"
+        action-text="重试"
+        @action="loadAll"
+      />
 
-    <NlEmpty
-      v-else-if="!order"
-      type="empty"
-      title="未找到该订单"
-      description="订单可能不存在或您无查看权限"
-    />
+      <NlEmpty
+        v-else-if="!order"
+        type="empty"
+        title="未找到该订单"
+        description="订单可能不存在或您无查看权限"
+      />
 
-    <template v-else>
-      <!-- 订单摘要 -->
-      <NlCard class="summary">
-        <div class="summary__title">
-          {{ order.hospital }}
-          <span class="nl-caption nl-text-muted">· {{ order.department }}</span>
-        </div>
-        <div class="nl-caption nl-text-muted summary__line">
-          服务时间 <span class="is-num">{{ formatVisitTime(order.visitTime) }}</span>
-          <template v-if="order.address"> · {{ order.address }}</template>
-        </div>
-        <div class="nl-caption nl-text-muted summary__line">
-          <template v-if="order.elderName">就诊人 {{ order.elderName }}<template v-if="order.elderAge != null"> · {{ order.elderAge }}岁</template></template>
-          · 服务费 <span class="is-num">{{ formatMoney(order.fee) }}</span>
-        </div>
-        <div class="summary__row">
-          <NlStatusChip :status="orderStatus" :text="progress?.orderStatusLabel || order?.statusLabel" :dot="subable" />
-          <span class="nl-caption nl-text-muted is-num">
-            进度 {{ progress?.progressPercent != null ? progress.progressPercent : 0 }}%
-          </span>
-        </div>
-        <el-button v-if="canReadVitals" link type="primary" class="vitals-jump" @click="jumpToVitals">
-          ↓ 本单体征记录
-        </el-button>
-        <el-button v-if="order.companionId" type="primary" plain @click="$router.push(`/chat/${orderId}`)">联系对方</el-button>
-      </NlCard>
-
-      <!-- 6 节点时间线 -->
-      <NlCard title="服务节点">
-        <p class="nl-caption nl-text-muted node-hint">
-          节点顺序不可回退 · 同节点只可打卡一次 · 当前节点脉冲高亮
-        </p>
-        <NlTimeline :steps="steps">
-          <template #current>
-            <el-button
-              v-if="subable && progress?.nextNode"
-              type="primary"
-              round
-              size="default"
-              :loading="checking"
-              class="check-btn"
-              @click="doCheckin"
-            >
-              打卡 · {{ nodeLabels[progress.nextNode] }}
-            </el-button>
-          </template>
-        </NlTimeline>
-      </NlCard>
-
-      <!-- 本单体征（V4 · P2-2）：服务中可代录，已完成 / 已评价只读回看 -->
-      <NlCard v-if="canReadVitals" id="order-vitals" title="本单体征记录">
-        <p class="nl-caption nl-text-muted node-hint">
-          <template v-if="canWriteVitals">
-            记录会进入这位老人的体征时间线，家属与老人端可查看；本单已录入的记录在下方列出
-          </template>
-          <template v-else>
-            订单已结束，仅可回看本单已录入的体征记录，不可再录入或撤回
-          </template>
-        </p>
-
-        <VitalSignForm
-          v-if="canWriteVitals"
-          mode="companion"
-          :order-id="orderId"
-          @created="handleVitalCreated"
-        />
-
-        <p v-if="vitalsLoading" class="nl-caption nl-text-muted vitals-loading">正在加载本单记录…</p>
-        <NlEmpty
-          v-else-if="!orderVitals.length"
-          title="本单暂无体征记录"
-          :description="canWriteVitals ? '可在上方录入血压、血糖或体重' : '本单没有代录过体征记录'"
-        />
-        <ul v-else class="vlist">
-          <li v-for="v in orderVitals" :key="v.id" class="vrow">
-            <div class="vrow__main">
-              <span class="nl-h3">{{ v.vitalTypeLabel }}</span>
-              <span class="vrow__value is-num">{{ v.valueText }}</span>
-            </div>
-            <div class="vrow__meta">
-              <span class="nl-caption nl-text-muted is-num">{{ formatDateTime(v.measuredAt) }}</span>
-              <el-button
-                v-if="canWriteVitals"
-                link
-                type="danger"
-                size="small"
-                :loading="withdrawingVital === v.id"
-                @click="handleWithdrawVital(v)"
-              >
-                撤回
-              </el-button>
-            </div>
-          </li>
-        </ul>
-      </NlCard>
-
-      <!-- 打卡记录 -->
-      <NlCard v-if="checkins.length" title="打卡记录">
-        <ul class="clist">
-          <li v-for="c in checkins" :key="c.id" class="crow">
-            <div class="crow__main">
-              <span class="nl-h3">{{ c.nodeLabel }}</span>
-              <span class="nl-caption nl-text-muted is-num">{{ formatDateTime(c.checkinTime) }}</span>
-            </div>
-            <div v-if="c.address" class="nl-caption nl-text-weak crow__addr">{{ c.address }}</div>
-            <div v-if="c.isAbnormal" class="nl-caption crow__abn">异常打卡（距离校验未通过）</div>
-          </li>
-        </ul>
-      </NlCard>
-
-      <!-- 当前定位 + 地图（ADR-0022）：地图打不开时自动降级为文字卡片 -->
-      <NlCard title="当前定位">
-        <template #extra>
-          <span :class="['on-site', location.lng && location.lat ? 'is-ok' : 'is-fail']">
-            <span class="dot" />
-            {{ location.getting ? '定位中…' : location.lng && location.lat ? '已获取' : '未获取' }}
-          </span>
-        </template>
-        <div class="loc">
-          <NlMapPanel
-            :order-lng="orderPoint.lng"
-            :order-lat="orderPoint.lat"
-            :point="mapPoint"
-            :checkins="mapCheckins"
-            :distance-meters="locationInfo?.distanceMeters ?? null"
-            :sharing-enabled="sharingEnabled"
-            :height="180"
-            :show-updated-at="false"
-          />
-          <div v-if="location.lng && location.lat" class="loc__coord is-num">
-            经度 {{ location.lng }} · 纬度 {{ location.lat }}
+      <template v-else>
+        <!-- 订单摘要 -->
+        <NlCard class="summary">
+          <div class="summary__title">
+            {{ order.hospital }}
+            <span class="nl-caption nl-text-muted">· {{ order.department }}</span>
+          </div>
+          <div class="nl-caption nl-text-muted summary__line">
+            服务时间
+            <span class="is-num">{{ formatVisitTime(order.visitTime) }}</span>
+            <template v-if="order.address">· {{ order.address }}</template>
+          </div>
+          <div class="nl-caption nl-text-muted summary__line">
+            <template v-if="order.elderName">
+              就诊人 {{ order.elderName }}
+              <template v-if="order.elderAge != null">· {{ order.elderAge }}岁</template>
+            </template>
+            · 服务费
+            <span class="is-num">{{ formatMoney(order.fee) }}</span>
+          </div>
+          <div class="summary__row">
+            <NlStatusChip
+              :status="orderStatus"
+              :text="progress?.orderStatusLabel || order?.statusLabel"
+              :dot="subable"
+            />
+            <span class="nl-caption nl-text-muted is-num">
+              进度 {{ progress?.progressPercent != null ? progress.progressPercent : 0 }}%
+            </span>
           </div>
           <el-button
+            v-if="canReadVitals"
+            link
+            type="primary"
+            class="vitals-jump"
+            @click="jumpToVitals"
+          >
+            ↓ 本单体征记录
+          </el-button>
+          <el-button
+            v-if="order.companionId"
             type="primary"
             plain
-            round
-            size="small"
-            :loading="location.getting"
-            @click="refreshLocation"
+            @click="$router.push(`/chat/${orderId}`)"
           >
-            刷新定位
+            联系对方
           </el-button>
+        </NlCard>
 
-          <!--
+        <!-- 6 节点时间线 -->
+        <NlCard title="服务节点">
+          <p class="nl-caption nl-text-muted node-hint">
+            节点顺序不可回退 · 同节点只可打卡一次 · 当前节点脉冲高亮
+          </p>
+          <NlTimeline :steps="steps">
+            <template #current>
+              <el-button
+                v-if="subable && progress?.nextNode"
+                type="primary"
+                round
+                size="default"
+                :loading="checking"
+                class="check-btn"
+                @click="doCheckin"
+              >
+                打卡 · {{ nodeLabels[progress.nextNode] }}
+              </el-button>
+            </template>
+          </NlTimeline>
+        </NlCard>
+
+        <!-- 本单体征（V4 · P2-2）：服务中可代录，已完成 / 已评价只读回看 -->
+        <NlCard v-if="canReadVitals" id="order-vitals" title="本单体征记录">
+          <p class="nl-caption nl-text-muted node-hint">
+            <template v-if="canWriteVitals">
+              记录会进入这位老人的体征时间线，家属与老人端可查看；本单已录入的记录在下方列出
+            </template>
+            <template v-else>订单已结束，仅可回看本单已录入的体征记录，不可再录入或撤回</template>
+          </p>
+
+          <VitalSignForm
+            v-if="canWriteVitals"
+            mode="companion"
+            :order-id="orderId"
+            @created="handleVitalCreated"
+          />
+
+          <p v-if="vitalsLoading" class="nl-caption nl-text-muted vitals-loading">
+            正在加载本单记录…
+          </p>
+          <NlEmpty
+            v-else-if="!orderVitals.length"
+            title="本单暂无体征记录"
+            :description="
+              canWriteVitals ? '可在上方录入血压、血糖或体重' : '本单没有代录过体征记录'
+            "
+          />
+          <ul v-else class="vlist">
+            <li v-for="v in orderVitals" :key="v.id" class="vrow">
+              <div class="vrow__main">
+                <span class="nl-h3">{{ v.vitalTypeLabel }}</span>
+                <span class="vrow__value is-num">{{ v.valueText }}</span>
+              </div>
+              <div class="vrow__meta">
+                <span class="nl-caption nl-text-muted is-num">
+                  {{ formatDateTime(v.measuredAt) }}
+                </span>
+                <el-button
+                  v-if="canWriteVitals"
+                  link
+                  type="danger"
+                  size="small"
+                  :loading="withdrawingVital === v.id"
+                  @click="handleWithdrawVital(v)"
+                >
+                  撤回
+                </el-button>
+              </div>
+            </li>
+          </ul>
+        </NlCard>
+
+        <!-- 打卡记录 -->
+        <NlCard v-if="checkins.length" title="打卡记录">
+          <ul class="clist">
+            <li v-for="c in checkins" :key="c.id" class="crow">
+              <div class="crow__main">
+                <span class="nl-h3">{{ c.nodeLabel }}</span>
+                <span class="nl-caption nl-text-muted is-num">
+                  {{ formatDateTime(c.checkinTime) }}
+                </span>
+              </div>
+              <div v-if="c.address" class="nl-caption nl-text-weak crow__addr">{{ c.address }}</div>
+              <div v-if="c.isAbnormal" class="nl-caption crow__abn">异常打卡（距离校验未通过）</div>
+            </li>
+          </ul>
+        </NlCard>
+
+        <!-- 当前定位 + 地图（ADR-0022）：地图打不开时自动降级为文字卡片 -->
+        <NlCard title="当前定位">
+          <template #extra>
+            <span :class="['on-site', location.lng && location.lat ? 'is-ok' : 'is-fail']">
+              <span class="dot" />
+              {{
+                location.getting ? '定位中…' : location.lng && location.lat ? '已获取' : '未获取'
+              }}
+            </span>
+          </template>
+          <div class="loc">
+            <NlMapPanel
+              :order-lng="orderPoint.lng"
+              :order-lat="orderPoint.lat"
+              :point="mapPoint"
+              :checkins="mapCheckins"
+              :distance-meters="locationInfo?.distanceMeters ?? null"
+              :sharing-enabled="sharingEnabled"
+              :height="180"
+              :show-updated-at="false"
+            />
+            <div v-if="location.lng && location.lat" class="loc__coord is-num">
+              经度 {{ location.lng }} · 纬度 {{ location.lat }}
+            </div>
+            <el-button
+              type="primary"
+              plain
+              round
+              size="small"
+              :loading="location.getting"
+              @click="refreshLocation"
+            >
+              刷新定位
+            </el-button>
+
+            <!--
             位置共享开关（ADR-0022 D12/D13）：
             位置是一个真实工作者的行踪信息，陪诊员可随时暂停；
             **暂停不影响打卡** —— 那是履约证据，不归这个开关管。
           -->
-          <div v-if="subable" class="loc__share">
-            <div class="loc__share-label">
-              <span>共享实时位置给家属</span>
-              <span class="nl-caption nl-text-weak">
-                关闭后家属看不到你的实时位置，打卡不受影响
-              </span>
+            <div v-if="subable" class="loc__share">
+              <div class="loc__share-label">
+                <span>共享实时位置给家属</span>
+                <span class="nl-caption nl-text-weak">
+                  关闭后家属看不到你的实时位置，打卡不受影响
+                </span>
+              </div>
+              <el-switch
+                :model-value="sharingEnabled"
+                :loading="sharingSaving"
+                aria-label="共享实时位置给家属"
+                @update:model-value="toggleSharing"
+              />
             </div>
-            <el-switch
-              :model-value="sharingEnabled"
-              :loading="sharingSaving"
-              aria-label="共享实时位置给家属"
-              @update:model-value="toggleSharing"
-            />
+            <NlNoticeBar v-if="locationFailed" tone="warning">
+              定位暂时不可用，请检查浏览器定位权限；打卡仍需先刷新定位
+            </NlNoticeBar>
+            <p class="nl-caption nl-text-weak loc__note">
+              地图只显示与医院的直线距离（仅供参考），不做路线规划与导航；
+              位置由本机上报，锁屏或切到后台时会暂停。
+            </p>
           </div>
-          <NlNoticeBar v-if="locationFailed" tone="warning">
-            定位暂时不可用，请检查浏览器定位权限；打卡仍需先刷新定位
-          </NlNoticeBar>
-          <p class="nl-caption nl-text-weak loc__note">
-            地图只显示与医院的直线距离（仅供参考），不做路线规划与导航；
-            位置由本机上报，锁屏或切到后台时会暂停。
-          </p>
-        </div>
-      </NlCard>
+        </NlCard>
 
-      <!-- 现场照 / 取药凭证 -->
-      <NlCard v-if="subable" title="现场照 / 取药凭证">
-        <ul class="photos">
-          <li v-for="(u, i) in photoUrls" :key="u" class="photo">
-            <span class="photo__url nl-caption is-num">{{ u }}</span>
-            <el-button text size="small" type="danger" @click="removePhoto(i)">删除</el-button>
-          </li>
-        </ul>
-        <div class="upload">
-          <input type="file" accept="image/*" :disabled="uploading" @change="onPhotoChange" />
-          <span class="nl-caption nl-text-weak">支持 jpg/png/webp，单张 ≤10MB，最多 6 张</span>
-        </div>
-      </NlCard>
+        <!-- 现场照 / 取药凭证 -->
+        <NlCard v-if="subable" title="现场照 / 取药凭证">
+          <ul class="photos">
+            <li v-for="(u, i) in photoUrls" :key="u" class="photo">
+              <span class="photo__url nl-caption is-num">{{ u }}</span>
+              <el-button text size="small" type="danger" @click="removePhoto(i)">删除</el-button>
+            </li>
+          </ul>
+          <div class="upload">
+            <input type="file" accept="image/*" :disabled="uploading" @change="onPhotoChange" />
+            <span class="nl-caption nl-text-weak">支持 jpg/png/webp，单张 ≤10MB，最多 6 张</span>
+          </div>
+        </NlCard>
 
-      <!-- 开始 / 完成服务 -->
-      <NlCard v-if="subable" title="服务状态">
-        <el-button
-          v-if="orderStatus === 'ACCEPTED'"
-          type="primary"
-          round
-          size="large"
-          class="act-btn"
-          :loading="starting"
-          @click="doStart"
-        >
-          开始服务
-        </el-button>
-        <template v-else-if="orderStatus === 'IN_SERVICE'">
-          <el-input
-            v-model="summary"
-            type="textarea"
-            :rows="3"
-            maxlength="500"
-            placeholder="服务小结（仅记录过程，如：09:10 到院、全程陪同就诊、协助取药）"
-          />
+        <!-- 开始 / 完成服务 -->
+        <NlCard v-if="subable" title="服务状态">
           <el-button
+            v-if="orderStatus === 'ACCEPTED'"
             type="primary"
             round
             size="large"
             class="act-btn"
-            :loading="completing"
-            @click="doComplete"
+            :loading="starting"
+            @click="doStart"
           >
-            完成服务
+            开始服务
           </el-button>
-        </template>
-        <!--
+          <template v-else-if="orderStatus === 'IN_SERVICE'">
+            <el-input
+              v-model="summary"
+              type="textarea"
+              :rows="3"
+              maxlength="500"
+              placeholder="服务小结（仅记录过程，如：09:10 到院、全程陪同就诊、协助取药）"
+            />
+            <el-button
+              type="primary"
+              round
+              size="large"
+              class="act-btn"
+              :loading="completing"
+              @click="doComplete"
+            >
+              完成服务
+            </el-button>
+          </template>
+          <!--
           推送断开时必须显式提示：原来 v-if="connected" 让这行直接不渲染，
           用户不知道自己看的是过期进度（范式同 family/order-detail.vue）。
         -->
-        <NlNoticeBar v-if="!connected" tone="warning">实时推送未连接 · 进度可能有延迟，请重新进入页面查看</NlNoticeBar>
-        <p v-else class="nl-caption nl-text-muted live">● 实时进度已连接</p>
-      </NlCard>
-    </template>
-  </NlPhoneShell>
+          <NlNoticeBar v-if="!connected" tone="warning">
+            实时推送未连接 · 进度可能有延迟，请重新进入页面查看
+          </NlNoticeBar>
+          <p v-else class="nl-caption nl-text-muted live">● 实时进度已连接</p>
+        </NlCard>
+      </template>
+    </NlPhoneShell>
   </NlMobileOnlyPage>
 </template>
 
@@ -946,8 +984,18 @@ onBeforeUnmount(() => {
     border-radius: 50%;
   }
 
-  &.is-ok { color: var(--nl-success-text); .dot { background: var(--nl-success); } }
-  &.is-fail { color: var(--nl-danger-text); .dot { background: var(--nl-danger); } }
+  &.is-ok {
+    color: var(--nl-success-text);
+    .dot {
+      background: var(--nl-success);
+    }
+  }
+  &.is-fail {
+    color: var(--nl-danger-text);
+    .dot {
+      background: var(--nl-danger);
+    }
+  }
 }
 
 .loc {

@@ -85,7 +85,9 @@ defineProps({
     padding: var(--nl-gap-section) 0 calc(var(--nl-gap-section) + 20px);
 
     &.has-tabs {
-      padding-bottom: calc(#{$nl-tabbar-height} + #{$nl-tabbar-padding-v} * 2 + env(safe-area-inset-bottom, 0));
+      padding-bottom: calc(
+        #{$nl-tabbar-height} + #{$nl-tabbar-padding-v} * 2 + env(safe-area-inset-bottom, 0)
+      );
     }
 
     &.has-cta {
@@ -122,7 +124,9 @@ defineProps({
 
       &.has-tabs {
         // 让 has-tabs 走窄屏专属底部 padding（缩小 tabbar 安全留白）
-        padding-bottom: calc(#{$nl-tabbar-height} + #{$nl-tabbar-padding-v} + env(safe-area-inset-bottom, 0));
+        padding-bottom: calc(
+          #{$nl-tabbar-height} + #{$nl-tabbar-padding-v} + env(safe-area-inset-bottom, 0)
+        );
       }
     }
 

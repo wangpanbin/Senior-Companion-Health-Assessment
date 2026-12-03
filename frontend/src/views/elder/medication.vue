@@ -15,7 +15,16 @@
  *    其他角色 / 未建档的 ELDER 该字段不存在（NON_NULL）。为空时页面降级为入口引导空态。
  */
 import { ref, computed, onMounted, watch } from 'vue'
-import { NlPageShell, NlAppTabBar, NlCard, NlStatusChip, NlNoticeBar, NlComplianceBar, NlSkeleton, NlEmpty } from '@/components'
+import {
+  NlPageShell,
+  NlAppTabBar,
+  NlCard,
+  NlStatusChip,
+  NlNoticeBar,
+  NlComplianceBar,
+  NlSkeleton,
+  NlEmpty
+} from '@/components'
 import { getProfile } from '@/api/user'
 import { getTodayTasks, getMedicationCalendar, listMedicationPlans } from '@/api/medication'
 import { formatTime, today } from '@/utils/format'
@@ -83,12 +92,16 @@ const calendarCells = computed(() => {
 const weeks = ['一', '二', '三', '四', '五', '六', '日']
 
 function prev() {
-  if (curMonth.value === 1) { curYear.value--; curMonth.value = 12 }
-  else curMonth.value--
+  if (curMonth.value === 1) {
+    curYear.value--
+    curMonth.value = 12
+  } else curMonth.value--
 }
 function next() {
-  if (curMonth.value === 12) { curYear.value++; curMonth.value = 1 }
-  else curMonth.value++
+  if (curMonth.value === 12) {
+    curYear.value++
+    curMonth.value = 1
+  } else curMonth.value++
 }
 
 /* ===== 我的用药计划 ===== */
@@ -130,8 +143,14 @@ async function loadCalendar() {
   calLoading.value = true
   try {
     const start = toDateStr(curYear.value, curMonth.value, 1)
-    const end = toDateStr(curYear.value, curMonth.value, new Date(curYear.value, curMonth.value, 0).getDate())
-    calData.value = await getMedicationCalendar({ elderId: elderId.value, startDate: start, endDate: end }) || null
+    const end = toDateStr(
+      curYear.value,
+      curMonth.value,
+      new Date(curYear.value, curMonth.value, 0).getDate()
+    )
+    calData.value =
+      (await getMedicationCalendar({ elderId: elderId.value, startDate: start, endDate: end })) ||
+      null
     calError.value = false
   } catch {
     calData.value = null
@@ -156,7 +175,9 @@ async function loadPlans() {
   }
 }
 
-watch([curYear, curMonth], () => { if (tab.value === 'calendar') loadCalendar() })
+watch([curYear, curMonth], () => {
+  if (tab.value === 'calendar') loadCalendar()
+})
 
 /**
  * 整页重取：profile 是 elderId 的来源，profile 失败时后面的用药数据根本取不到，
@@ -188,9 +209,18 @@ const calSummary = computed(() => calData.value?.summary || null)
     </NlNoticeBar>
 
     <section class="med-tabs">
-      <button :class="['med-tabs__btn', { 'is-active': tab === 'today' }]" @click="tab = 'today'">今日</button>
-      <button :class="['med-tabs__btn', { 'is-active': tab === 'calendar' }]" @click="tab = 'calendar'">月历</button>
-      <button :class="['med-tabs__btn', { 'is-active': tab === 'plan' }]" @click="tab = 'plan'">计划</button>
+      <button :class="['med-tabs__btn', { 'is-active': tab === 'today' }]" @click="tab = 'today'">
+        今日
+      </button>
+      <button
+        :class="['med-tabs__btn', { 'is-active': tab === 'calendar' }]"
+        @click="tab = 'calendar'"
+      >
+        月历
+      </button>
+      <button :class="['med-tabs__btn', { 'is-active': tab === 'plan' }]" @click="tab = 'plan'">
+        计划
+      </button>
     </section>
 
     <!--
@@ -232,9 +262,16 @@ const calSummary = computed(() => calData.value?.summary || null)
               <span class="med__time is-num">{{ formatTime(m.planTime) }}</span>
               <span class="med__name">{{ m.medicineName }}</span>
               <span class="med__spec">{{ m.dosage }}</span>
-              <NlStatusChip scope="task" :status="m.status" :text="m.statusLabel" :dot="m.status === 'PENDING'" />
+              <NlStatusChip
+                scope="task"
+                :status="m.status"
+                :text="m.statusLabel"
+                :dot="m.status === 'PENDING'"
+              />
             </div>
-            <p v-if="m.mealRelationLabel" class="nl-caption nl-text-muted">{{ m.mealRelationLabel }}</p>
+            <p v-if="m.mealRelationLabel" class="nl-caption nl-text-muted">
+              {{ m.mealRelationLabel }}
+            </p>
           </li>
         </ul>
         <NlEmpty
@@ -243,25 +280,47 @@ const calSummary = computed(() => calData.value?.summary || null)
           title="今日无服药安排"
           description="家属暂未为您安排今天的服药计划"
         />
-        <p class="nl-caption nl-text-muted">
-          服药确认请家属在「家属端 · 用药管理」完成。
-        </p>
+        <p class="nl-caption nl-text-muted">服药确认请家属在「家属端 · 用药管理」完成。</p>
       </NlCard>
 
       <!-- 月历 -->
       <NlCard v-else-if="tab === 'calendar'" class="calendar-card">
         <div class="cal-head">
           <button class="cal-head__nav" aria-label="上个月" @click="prev">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4L6 8l4 4" /></svg>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M10 4L6 8l4 4" />
+            </svg>
           </button>
           <span class="nl-h2 is-num cal-head__title">{{ monthName }}</span>
           <button class="cal-head__nav" aria-label="下个月" @click="next">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4" /></svg>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 4l4 4-4 4" />
+            </svg>
           </button>
         </div>
 
         <div v-if="calSummary" class="cal-summary nl-caption nl-text-muted">
-          本月共 {{ calSummary.totalCount ?? 0 }} 次 · 按时已服 {{ calSummary.takenCount ?? 0 }} · 补记 {{ calSummary.lateTakenCount ?? 0 }} · 待服 {{ calSummary.pendingCount ?? 0 }} · 漏服 {{ calSummary.missedCount ?? 0 }}（漏服含补记，{{ calSummary.missedRate || '0.00%' }}）
+          本月共 {{ calSummary.totalCount ?? 0 }} 次 · 按时已服 {{ calSummary.takenCount ?? 0 }} ·
+          补记 {{ calSummary.lateTakenCount ?? 0 }} · 待服 {{ calSummary.pendingCount ?? 0 }} · 漏服
+          {{ calSummary.missedCount ?? 0 }}（漏服含补记，{{ calSummary.missedRate || '0.00%' }}）
         </div>
 
         <div class="cal-weeks">
@@ -276,7 +335,11 @@ const calSummary = computed(() => calData.value?.summary || null)
           @action="loadCalendar"
         />
         <div v-else class="cal-grid">
-          <div v-for="(c, i) in calendarCells" :key="i" :class="['cal-cell', { 'is-today': c?.isToday, 'is-empty': !c }]">
+          <div
+            v-for="(c, i) in calendarCells"
+            :key="i"
+            :class="['cal-cell', { 'is-today': c?.isToday, 'is-empty': !c }]"
+          >
             <template v-if="c">
               <span class="cal-cell__day is-num">{{ c.d }}</span>
               <i v-if="c.info" :class="['cal-cell__dot', `cal-cell__dot--${dotTone(c.info)}`]" />
@@ -302,16 +365,13 @@ const calSummary = computed(() => calData.value?.summary || null)
               <NlStatusChip scope="plan" :status="p.status" :text="p.statusLabel" />
             </div>
             <p class="nl-caption nl-text-muted">
-              {{ p.dosage }}<template v-if="p.timePoints?.length"> · {{ p.timePoints.join(' / ') }}</template><template v-if="p.mealRelationLabel"> · {{ p.mealRelationLabel }}</template>
+              {{ p.dosage }}
+              <template v-if="p.timePoints?.length">· {{ p.timePoints.join(' / ') }}</template>
+              <template v-if="p.mealRelationLabel">· {{ p.mealRelationLabel }}</template>
             </p>
           </li>
         </ul>
-        <NlEmpty
-          v-else
-          type="empty"
-          title="暂无用药计划"
-          description="家属暂未为您建立用药计划"
-        />
+        <NlEmpty v-else type="empty" title="暂无用药计划" description="家属暂未为您建立用药计划" />
       </NlCard>
     </template>
 
@@ -425,9 +485,15 @@ const calSummary = computed(() => calData.value?.summary || null)
     margin-top: 3px;
     border-radius: 50%;
 
-    &--success { background: var(--nl-success); }
-    &--warning { background: var(--nl-warning); }
-    &--danger  { background: var(--nl-danger); }
+    &--success {
+      background: var(--nl-success);
+    }
+    &--warning {
+      background: var(--nl-warning);
+    }
+    &--danger {
+      background: var(--nl-danger);
+    }
   }
 }
 

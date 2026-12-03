@@ -120,7 +120,11 @@ describe('NlSosPanel 一键 SOS 紧急求助组件', () => {
 
   it('无在途陪诊订单与接口失败时诚实提示仅本设备响铃', async () => {
     installMockAudioContext()
-    triggerElderSos.mockResolvedValueOnce({ notifiedCount: 0, notifiedFamilyCount: 0, orderNo: null })
+    triggerElderSos.mockResolvedValueOnce({
+      notifiedCount: 0,
+      notifiedFamilyCount: 0,
+      orderNo: null
+    })
 
     const wrapper = mountPanel()
     await wrapper.find('.sos-card__trigger').trigger('click')

@@ -107,7 +107,10 @@ function typeClass(record) {
         <h4 class="vital-timeline__day">{{ group.label }}</h4>
         <ul class="vital-timeline__list">
           <li v-for="record in group.items" :key="record.id" class="vital-timeline__item">
-            <span class="vital-timeline__icon" :class="`vital-timeline__icon--${typeClass(record)}`">
+            <span
+              class="vital-timeline__icon"
+              :class="`vital-timeline__icon--${typeClass(record)}`"
+            >
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <template v-if="record.vitalType === 'BLOOD_GLUCOSE'">
                   <path
@@ -154,7 +157,7 @@ function typeClass(record) {
               </div>
               <p class="vital-timeline__meta">
                 {{ timeText(record.measuredAt) }} · {{ record.sourceTypeLabel }}
-                <template v-if="record.orderId"> · 订单 {{ record.orderId }}</template>
+                <template v-if="record.orderId">· 订单 {{ record.orderId }}</template>
               </p>
             </div>
 

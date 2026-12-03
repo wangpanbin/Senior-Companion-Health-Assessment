@@ -52,7 +52,8 @@ function pick(key) {
 @use '@/styles/variables.scss' as *;
 
 .nl-tabbar {
-  padding: $nl-tabbar-padding-v $nl-tabbar-padding-h calc(#{$nl-tabbar-padding-v} + env(safe-area-inset-bottom, 0));
+  padding: $nl-tabbar-padding-v $nl-tabbar-padding-h
+    calc(#{$nl-tabbar-padding-v} + env(safe-area-inset-bottom, 0));
   background: var(--nl-bg-card);
   box-shadow: var(--nl-shadow-float);
 
@@ -78,7 +79,9 @@ function pick(key) {
     border: none;
     border-radius: 32px;
     cursor: pointer;
-    transition: background 0.18s, color 0.18s;
+    transition:
+      background 0.18s,
+      color 0.18s;
     -webkit-tap-highlight-color: transparent;
 
     &:active {

@@ -105,12 +105,7 @@ onMounted(load)
       <NlSkeleton :count="3" />
     </template>
     <template v-else-if="loadError">
-      <NlEmpty
-        type="network"
-        title="收到的评价加载失败"
-        action-text="重试"
-        @action="load"
-      />
+      <NlEmpty type="network" title="收到的评价加载失败" action-text="重试" @action="load" />
     </template>
     <template v-else-if="isEmpty">
       <!-- NlEmpty 没有 text 这个 prop，只有 title / description —— 写 text 会静默退化成「暂无数据」 -->

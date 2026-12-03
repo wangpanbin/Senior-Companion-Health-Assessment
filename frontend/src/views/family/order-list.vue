@@ -137,14 +137,28 @@ onMounted(loadOrders)
     />
 
     <ul v-else role="list" class="orders">
-      <li v-for="o in cards" :key="o.id" role="button" tabindex="0" class="order" @keydown.enter.prevent="view(o)" @keydown.space.prevent="view(o)" @click="view(o)">
+      <li
+        v-for="o in cards"
+        :key="o.id"
+        role="button"
+        tabindex="0"
+        class="order"
+        @keydown.enter.prevent="view(o)"
+        @keydown.space.prevent="view(o)"
+        @click="view(o)"
+      >
         <div class="order__head">
           <div class="order__head-main">
             <!-- 优先用后端下发的 statusLabel；chip 的 scope 只做兜底 -->
-            <NlStatusChip :status="o.status" :text="o.statusLabel" :dot="o.status === 'PENDING' || o.status === 'IN_SERVICE'" />
+            <NlStatusChip
+              :status="o.status"
+              :text="o.statusLabel"
+              :dot="o.status === 'PENDING' || o.status === 'IN_SERVICE'"
+            />
             <!-- 风险轻量标记：只占卡内一行的位置，不新增表格列 -->
             <span v-if="o.badge" class="order__risk" :class="`is-${o.badge.key}`">
-              <span class="order__risk-dot" aria-hidden="true" />{{ o.badge.label }}
+              <span class="order__risk-dot" aria-hidden="true" />
+              {{ o.badge.label }}
             </span>
           </div>
           <span class="order__fee is-num">{{ formatMoney(o.fee) }}</span>
@@ -152,13 +166,16 @@ onMounted(loadOrders)
         <!-- ADR-0025：代办类订单没有医院 / 科室，卡片头一行退化为服务类型，不渲染 "null" -->
         <div class="order__hospital">{{ o.hospital || o.serviceTypeLabel }}</div>
         <div class="nl-caption nl-text-muted order__meta">
-          <template v-if="o.hospital">{{ o.serviceTypeLabel }} · </template>
-          <template v-if="o.department">{{ o.department }} · </template>
-          {{ o.elderName }}<template v-if="o.elderAge != null"> {{ o.elderAge }}岁</template>
+          <template v-if="o.hospital">{{ o.serviceTypeLabel }} ·</template>
+          <template v-if="o.department">{{ o.department }} ·</template>
+          {{ o.elderName }}
+          <template v-if="o.elderAge != null">{{ o.elderAge }}岁</template>
           · {{ formatVisitTime(o.visitTime) }}
         </div>
         <div class="order__foot">
-          <span v-if="o.companionName" class="nl-caption nl-text-muted">陪诊员：{{ o.companionName }}</span>
+          <span v-if="o.companionName" class="nl-caption nl-text-muted">
+            陪诊员：{{ o.companionName }}
+          </span>
           <!-- 空态统一走 NlEmpty（P2-8）；卡片内嵌，故压缩成单行 -->
           <div v-else class="order__foot-empty">
             <NlEmpty type="empty" title="尚无陪诊员" />

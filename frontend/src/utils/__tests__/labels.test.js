@@ -58,21 +58,27 @@ describe('labels · 打卡节点的场景差异', () => {
   })
 
   it('代办类（ADR-0025）的地点措辞优先于场景：代取药不该说「到达医院」', () => {
-    expect(checkinNodeText('ARRIVE', {
-      scene: TEXT_SCENE.COMPANION_ACTION,
-      serviceType: 'PICKUP_MEDICINE'
-    })).toBe('到达药房')
-    expect(checkinNodeText('ARRIVE', {
-      scene: TEXT_SCENE.COMPANION_ACTION,
-      serviceType: 'PICKUP_REPORT'
-    })).toBe('到达检验楼')
+    expect(
+      checkinNodeText('ARRIVE', {
+        scene: TEXT_SCENE.COMPANION_ACTION,
+        serviceType: 'PICKUP_MEDICINE'
+      })
+    ).toBe('到达药房')
+    expect(
+      checkinNodeText('ARRIVE', {
+        scene: TEXT_SCENE.COMPANION_ACTION,
+        serviceType: 'PICKUP_REPORT'
+      })
+    ).toBe('到达检验楼')
   })
 
   it('陪诊类（ESCORT）不做地点覆盖，仍是医院的措辞', () => {
-    expect(checkinNodeText('ARRIVE', {
-      scene: TEXT_SCENE.COMPANION_ACTION,
-      serviceType: 'ESCORT'
-    })).toBe('到达医院')
+    expect(
+      checkinNodeText('ARRIVE', {
+        scene: TEXT_SCENE.COMPANION_ACTION,
+        serviceType: 'ESCORT'
+      })
+    ).toBe('到达医院')
   })
 
   it('代办类未覆盖的节点回落到场景 / 默认表', () => {
@@ -83,14 +89,24 @@ describe('labels · 打卡节点的场景差异', () => {
 describe('labels · 选项列表', () => {
   it('订单状态选项覆盖六个枚举，顺序稳定', () => {
     expect(ORDER_STATUS_OPTIONS.map((o) => o.key)).toEqual([
-      'PENDING', 'ACCEPTED', 'IN_SERVICE', 'COMPLETED', 'REVIEWED', 'CANCELLED'
+      'PENDING',
+      'ACCEPTED',
+      'IN_SERVICE',
+      'COMPLETED',
+      'REVIEWED',
+      'CANCELLED'
     ])
     expect(ORDER_STATUS_OPTIONS[0].label).toBe('待接单')
   })
 
   it('打卡节点选项与后端 CheckinNode 六节点同序', () => {
     expect(CHECKIN_NODE_OPTIONS.map((o) => o.key)).toEqual([
-      'DEPART', 'ARRIVE', 'IN_CONSULT', 'TAKE_MEDICINE', 'LEAVE', 'FINISH'
+      'DEPART',
+      'ARRIVE',
+      'IN_CONSULT',
+      'TAKE_MEDICINE',
+      'LEAVE',
+      'FINISH'
     ])
   })
 })

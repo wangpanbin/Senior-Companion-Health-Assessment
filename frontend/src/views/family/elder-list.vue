@@ -22,9 +22,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {
-  NlPageShell, NlAvatar, NlEmpty, NlSkeleton, NlStatusChip
-} from '@/components'
+import { NlPageShell, NlAvatar, NlEmpty, NlSkeleton, NlStatusChip } from '@/components'
 import { useResponsive } from '@/composables/useResponsive'
 import { listElder, getElder, updateElder, removeElder, unbindElder } from '@/api/user'
 import { confirmThen } from '@/utils/confirm'
@@ -117,11 +115,13 @@ async function unbind(e) {
   if (unbindingId.value != null) return // 已有解绑在飞，忽略连点
   unbindingId.value = e.id
   try {
-    const ok = await confirmThen(() => ElMessageBox.confirm(
-      `确定解除与「${e.name}」的绑定关系吗？解绑后您将无法直接代其预约陪诊或管理用药。`,
-      '解绑确认',
-      { type: 'warning', confirmButtonText: '确定解绑', cancelButtonText: '取消' }
-    ))
+    const ok = await confirmThen(() =>
+      ElMessageBox.confirm(
+        `确定解除与「${e.name}」的绑定关系吗？解绑后您将无法直接代其预约陪诊或管理用药。`,
+        '解绑确认',
+        { type: 'warning', confirmButtonText: '确定解绑', cancelButtonText: '取消' }
+      )
+    )
     if (!ok) return // 用户取消
     await unbindElder(e.id)
     ElMessage.success('已解绑')
@@ -137,11 +137,13 @@ async function remove(e) {
   if (removingId.value != null) return // 已有删除在飞，忽略连点
   removingId.value = e.id
   try {
-    const ok = await confirmThen(() => ElMessageBox.confirm(
-      `确定删除「${e.name}」的档案吗？该操作不可恢复，但其历史订单与用药记录仍会保留。`,
-      '删除确认',
-      { type: 'warning', confirmButtonText: '确定删除', cancelButtonText: '取消' }
-    ))
+    const ok = await confirmThen(() =>
+      ElMessageBox.confirm(
+        `确定删除「${e.name}」的档案吗？该操作不可恢复，但其历史订单与用药记录仍会保留。`,
+        '删除确认',
+        { type: 'warning', confirmButtonText: '确定删除', cancelButtonText: '取消' }
+      )
+    )
     if (!ok) return // 用户取消
     await removeElder(e.id)
     ElMessage.success('已删除档案')
@@ -209,7 +211,9 @@ const editRules = {
     }
   ],
   phone: [{ pattern: /^$|^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }],
-  emergencyPhone: [{ pattern: /^$|^1[3-9]\d{9}$/, message: '紧急联系人手机号格式不正确', trigger: 'blur' }]
+  emergencyPhone: [
+    { pattern: /^$|^1[3-9]\d{9}$/, message: '紧急联系人手机号格式不正确', trigger: 'blur' }
+  ]
 }
 
 const genderOptions = [
@@ -311,7 +315,10 @@ onMounted(loadElders)
 
     <ul v-else role="list" class="elders">
       <li
-v-for="e in elders" :key="e.id" role="button" tabindex="0"
+        v-for="e in elders"
+        :key="e.id"
+        role="button"
+        tabindex="0"
         class="elder"
         @keydown.enter.prevent="openDetail(e.id)"
         @keydown.space.prevent="openDetail(e.id)"
@@ -322,7 +329,9 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
           <div class="elder__name">
             {{ e.name }}
             <span class="elder__rel">
-              （{{ e.genderLabel }}<template v-if="e.age != null"> · {{ e.age }} 岁</template>）
+              （{{ e.genderLabel }}
+              <template v-if="e.age != null">· {{ e.age }} 岁</template>
+              ）
             </span>
             <NlStatusChip
               class="elder__bind"
@@ -332,7 +341,9 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
             />
           </div>
           <div class="nl-caption nl-text-muted is-num">{{ e.phone }}</div>
-          <div v-if="e.favoriteHospital" class="nl-caption nl-text-weak">{{ e.favoriteHospital }}</div>
+          <div v-if="e.favoriteHospital" class="nl-caption nl-text-weak">
+            {{ e.favoriteHospital }}
+          </div>
         </div>
         <div class="elder__ops" @click.stop>
           <el-button
@@ -343,7 +354,9 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
             :loading="unbindingId === e.id"
             :disabled="unbindingId != null"
             @click="unbind(e)"
-          >解绑</el-button>
+          >
+            解绑
+          </el-button>
           <el-button
             type="danger"
             plain
@@ -352,7 +365,9 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
             :loading="removingId === e.id"
             :disabled="removingId != null"
             @click="remove(e)"
-          >删除</el-button>
+          >
+            删除
+          </el-button>
         </div>
       </li>
     </ul>
@@ -383,12 +398,17 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
       <NlSkeleton v-if="detailLoading" :count="4" />
       <template v-else-if="detail">
         <div class="detail-head">
-          <NlAvatar :fallback="detail.name ? detail.name.slice(0, 1) : '?'" :size="56" tone="primary" />
+          <NlAvatar
+            :fallback="detail.name ? detail.name.slice(0, 1) : '?'"
+            :size="56"
+            tone="primary"
+          />
           <div>
             <div class="detail-head__name">
               {{ detail.name }}
               <span class="nl-caption nl-text-muted">
-                {{ detail.genderLabel }}<template v-if="detail.age != null"> · {{ detail.age }} 岁</template>
+                {{ detail.genderLabel }}
+                <template v-if="detail.age != null">· {{ detail.age }} 岁</template>
               </span>
             </div>
             <NlStatusChip scope="bind" :status="detail.bindStatus" :text="detail.bindStatusLabel" />
@@ -396,16 +416,49 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
         </div>
 
         <ul class="detail-rows">
-          <li v-if="detail.birthDate"><span>出生日期</span><b class="is-num">{{ formatDate(detail.birthDate) }}</b></li>
-          <li v-if="detail.idCard"><span>身份证号</span><b class="is-num">{{ detail.idCard }}</b></li>
-          <li v-if="detail.phone"><span>联系电话</span><b class="is-num">{{ detail.phone }}</b></li>
-          <li v-if="detail.address"><span>常用地址</span><b>{{ detail.address }}</b></li>
-          <li v-if="detail.emergencyContact"><span>紧急联系人</span><b>{{ detail.emergencyContact }}<template v-if="detail.emergencyPhone"> · {{ detail.emergencyPhone }}</template></b></li>
-          <li v-if="detail.mobilityLevelLabel"><span>行动能力</span><b>{{ detail.mobilityLevelLabel }}</b></li>
-          <li v-if="detail.relation"><span>与您关系</span><b>{{ detail.relation }}</b></li>
-          <li v-if="detail.favoriteHospital"><span>常去医院</span><b>{{ detail.favoriteHospital }}</b></li>
-          <li v-if="detail.medicalHistory"><span>病史备注</span><b>{{ detail.medicalHistory }}</b></li>
-          <li v-if="detail.allergyHistory"><span>过敏史</span><b>{{ detail.allergyHistory }}</b></li>
+          <li v-if="detail.birthDate">
+            <span>出生日期</span>
+            <b class="is-num">{{ formatDate(detail.birthDate) }}</b>
+          </li>
+          <li v-if="detail.idCard">
+            <span>身份证号</span>
+            <b class="is-num">{{ detail.idCard }}</b>
+          </li>
+          <li v-if="detail.phone">
+            <span>联系电话</span>
+            <b class="is-num">{{ detail.phone }}</b>
+          </li>
+          <li v-if="detail.address">
+            <span>常用地址</span>
+            <b>{{ detail.address }}</b>
+          </li>
+          <li v-if="detail.emergencyContact">
+            <span>紧急联系人</span>
+            <b>
+              {{ detail.emergencyContact }}
+              <template v-if="detail.emergencyPhone">· {{ detail.emergencyPhone }}</template>
+            </b>
+          </li>
+          <li v-if="detail.mobilityLevelLabel">
+            <span>行动能力</span>
+            <b>{{ detail.mobilityLevelLabel }}</b>
+          </li>
+          <li v-if="detail.relation">
+            <span>与您关系</span>
+            <b>{{ detail.relation }}</b>
+          </li>
+          <li v-if="detail.favoriteHospital">
+            <span>常去医院</span>
+            <b>{{ detail.favoriteHospital }}</b>
+          </li>
+          <li v-if="detail.medicalHistory">
+            <span>病史备注</span>
+            <b>{{ detail.medicalHistory }}</b>
+          </li>
+          <li v-if="detail.allergyHistory">
+            <span>过敏史</span>
+            <b>{{ detail.allergyHistory }}</b>
+          </li>
         </ul>
       </template>
       <NlEmpty
@@ -425,13 +478,21 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
 
     <!-- ============ 编辑档案（PUT /user/elder/{id}） ============ -->
     <el-dialog v-model="editVisible" title="编辑老人档案" width="92%" :fullscreen="isXs">
-      <el-form ref="editFormRef" :model="editForm" :rules="editRules" size="large" label-position="top">
+      <el-form
+        ref="editFormRef"
+        :model="editForm"
+        :rules="editRules"
+        size="large"
+        label-position="top"
+      >
         <el-form-item label="姓名" prop="name" required>
           <el-input v-model="editForm.name" placeholder="请输入老人姓名" maxlength="20" />
         </el-form-item>
         <el-form-item label="性别" prop="gender">
           <el-radio-group v-model="editForm.gender">
-            <el-radio-button v-for="g in genderOptions" :key="g.value" :value="g.value">{{ g.label }}</el-radio-button>
+            <el-radio-button v-for="g in genderOptions" :key="g.value" :value="g.value">
+              {{ g.label }}
+            </el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="出生日期" prop="birthDate">
@@ -445,23 +506,45 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
           />
         </el-form-item>
         <el-form-item label="行动能力" prop="mobilityLevel">
-          <el-select v-model="editForm.mobilityLevel" placeholder="用于匹配陪诊员" clearable style="width: 100%">
-            <el-option v-for="m in mobilityOptions" :key="m.value" :label="m.label" :value="m.value" />
+          <el-select
+            v-model="editForm.mobilityLevel"
+            placeholder="用于匹配陪诊员"
+            clearable
+            style="width: 100%"
+          >
+            <el-option
+              v-for="m in mobilityOptions"
+              :key="m.value"
+              :label="m.label"
+              :value="m.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="常去医院" prop="favoriteHospital">
-          <el-input v-model="editForm.favoriteHospital" placeholder="如：海南省人民医院" maxlength="100" />
+          <el-input
+            v-model="editForm.favoriteHospital"
+            placeholder="如：海南省人民医院"
+            maxlength="100"
+          />
         </el-form-item>
 
         <p class="nl-caption nl-text-muted edit-tip">
-          以下字段在详情里是<b>脱敏展示</b>的，因此留空即「不修改」；只有填了才会覆盖原值。
+          以下字段在详情里是
+          <b>脱敏展示</b>
+          的，因此留空即「不修改」；只有填了才会覆盖原值。
         </p>
 
         <el-form-item label="常用地址" prop="address">
           <el-input v-model="editForm.address" placeholder="留空则不修改" maxlength="200" />
         </el-form-item>
         <el-form-item label="老人联系电话" prop="phone">
-          <el-input v-model="editForm.phone" type="tel" inputmode="numeric" placeholder="留空则不修改" maxlength="11" />
+          <el-input
+            v-model="editForm.phone"
+            type="tel"
+            inputmode="numeric"
+            placeholder="留空则不修改"
+            maxlength="11"
+          />
         </el-form-item>
         <el-form-item label="身份证号" prop="idCard">
           <el-input v-model="editForm.idCard" placeholder="留空则不修改" maxlength="18" />
@@ -470,17 +553,41 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
           <el-input v-model="editForm.emergencyContact" placeholder="留空则不修改" maxlength="20" />
         </el-form-item>
         <el-form-item label="紧急联系人电话" prop="emergencyPhone">
-          <el-input v-model="editForm.emergencyPhone" type="tel" inputmode="numeric" placeholder="留空则不修改" maxlength="11" />
+          <el-input
+            v-model="editForm.emergencyPhone"
+            type="tel"
+            inputmode="numeric"
+            placeholder="留空则不修改"
+            maxlength="11"
+          />
         </el-form-item>
 
         <el-form-item label="病史备注" prop="medicalHistory">
-          <el-input v-model="editForm.medicalHistory" type="textarea" :rows="2" placeholder="仅记录，系统不做诊断、不给用药建议" maxlength="500" />
+          <el-input
+            v-model="editForm.medicalHistory"
+            type="textarea"
+            :rows="2"
+            placeholder="仅记录，系统不做诊断、不给用药建议"
+            maxlength="500"
+          />
         </el-form-item>
         <el-form-item label="过敏史备注" prop="allergyHistory">
-          <el-input v-model="editForm.allergyHistory" type="textarea" :rows="2" placeholder="如：青霉素过敏" maxlength="500" />
+          <el-input
+            v-model="editForm.allergyHistory"
+            type="textarea"
+            :rows="2"
+            placeholder="如：青霉素过敏"
+            maxlength="500"
+          />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="editForm.remark" type="textarea" :rows="2" placeholder="留空则不修改" maxlength="200" />
+          <el-input
+            v-model="editForm.remark"
+            type="textarea"
+            :rows="2"
+            placeholder="留空则不修改"
+            maxlength="200"
+          />
         </el-form-item>
       </el-form>
       <template #footer>

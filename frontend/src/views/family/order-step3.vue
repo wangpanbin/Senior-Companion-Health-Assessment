@@ -118,8 +118,8 @@ async function submit() {
   // confirmThen 把「用户是否点了确认」变成布尔：点「再看看」返回 false
   const ok = await confirmThen(() =>
     ElMessageBox.confirm(
-      `提交后订单将进入接单大厅，陪诊员接单后会推送通知。`
-        + `服务费约 ¥${previewFee.value} 为线上记账，最终由线下结算。`,
+      `提交后订单将进入接单大厅，陪诊员接单后会推送通知。` +
+        `服务费约 ¥${previewFee.value} 为线上记账，最终由线下结算。`,
       '确认提交',
       { confirmButtonText: '提交订单', cancelButtonText: '再看看' }
     )
@@ -174,12 +174,23 @@ function back() {
     <section class="block">
       <!-- 顶部「本服务为线下结算」提示条 (docs/design/design.md §6.3 硬约束) -->
       <div class="notice">
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 16 16"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <circle cx="8" cy="8" r="7" />
           <path d="M8 5v3.5" />
           <circle cx="8" cy="11" r="0.6" fill="currentColor" />
         </svg>
-        <span>本服务为线下结算：服务费仅做线上记账，实际费用在服务完成后由双方线下结清，平台不代收。</span>
+        <span>
+          本服务为线下结算：服务费仅做线上记账，实际费用在服务完成后由双方线下结清，平台不代收。
+        </span>
       </div>
 
       <h2 class="nl-h2 block__title">订单信息</h2>
@@ -244,7 +255,9 @@ function back() {
       <NlCard title="费用说明" class="fee-card">
         <div class="fee-row">
           <span>预估服务费</span>
-          <span class="is-num fee-row__val">{{ previewFee ? `¥${previewFee}` : '以订单为准' }}</span>
+          <span class="is-num fee-row__val">
+            {{ previewFee ? `¥${previewFee}` : '以订单为准' }}
+          </span>
         </div>
         <p class="nl-caption nl-text-muted fee-hint">
           金额由该服务类型的基础价加「夜间或周末加价」构成；具体价格以下单页实时报价为准。

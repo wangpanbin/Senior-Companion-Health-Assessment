@@ -153,7 +153,10 @@ onMounted(() => {
 
       <ul v-else role="list" class="elderpick">
         <li
-v-for="e in elders" :key="e.id" role="button" tabindex="0"
+          v-for="e in elders"
+          :key="e.id"
+          role="button"
+          tabindex="0"
           :class="['elderpick__item', { 'is-active': selectedId === e.id }]"
           @keydown.enter.prevent="pick(e.id)"
           @keydown.space.prevent="pick(e.id)"
@@ -166,12 +169,23 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
               <span class="elderpick__age">{{ e.age }} 岁</span>
             </div>
             <p class="nl-caption nl-text-muted">
-              {{ e.genderLabel }}<template v-if="e.phone"> · {{ e.phone }}</template>
-              <template v-if="e.favoriteHospital"> · {{ e.favoriteHospital }}</template>
+              {{ e.genderLabel }}
+              <template v-if="e.phone">· {{ e.phone }}</template>
+              <template v-if="e.favoriteHospital">· {{ e.favoriteHospital }}</template>
             </p>
           </div>
           <span class="elderpick__radio" aria-hidden="true">
-            <svg v-if="selectedId === e.id" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              v-if="selectedId === e.id"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M3 8l3.5 3.5L13 5" />
             </svg>
           </span>
@@ -182,9 +196,7 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
     <!-- 服务类型（ADR-0025）：价格来自后端，前端不做任何价格计算 -->
     <section class="step">
       <h2 class="nl-h2 step__title">请选择服务类型</h2>
-      <p class="nl-caption nl-text-muted">
-        代办类服务不需要选科室；费用线上记账、线下结算
-      </p>
+      <p class="nl-caption nl-text-muted">代办类服务不需要选科室；费用线上记账、线下结算</p>
 
       <NlSkeleton v-if="skuLoading" :count="3" />
 
@@ -206,7 +218,7 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
             </div>
             <p class="nl-caption nl-text-muted">
               参考时长约 {{ k.durationMinutes }} 分钟
-              <template v-if="!k.requiresDepartment"> · 无需选科室</template>
+              <template v-if="!k.requiresDepartment">· 无需选科室</template>
             </p>
           </div>
         </li>
@@ -272,7 +284,9 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
     border: 1.5px solid var(--nl-border);
     border-radius: var(--nl-radius-card);
     cursor: pointer;
-    transition: border-color 0.18s, background 0.18s;
+    transition:
+      border-color 0.18s,
+      background 0.18s;
 
     &.is-active {
       border-color: var(--nl-primary);
@@ -315,7 +329,9 @@ v-for="e in elders" :key="e.id" role="button" tabindex="0"
     border: 1.5px solid var(--nl-border);
     border-radius: var(--nl-radius-card);
     cursor: pointer;
-    transition: border-color 0.18s, background 0.18s;
+    transition:
+      border-color 0.18s,
+      background 0.18s;
 
     &.is-active {
       border-color: var(--nl-primary);
