@@ -102,4 +102,18 @@ public class OrderCreateDTO {
     @Schema(description = "备注，如「老人听力不好，请大声沟通」", example = "需协助取药")
     @Size(max = 500, message = "备注不能超过 500 个字符")
     private String remark;
+
+    /**
+     * 所选场景编码（V8 场景包，{@code docs/api/17-service-scenario.md}）。
+     *
+     * <p><b>可选</b>：不选场景是合法的主流用法，历史订单大多为空。
+     * 传了就必须是**已启用**的场景，否则 400。</p>
+     *
+     * <p>场景只决定「给用户看什么、提醒什么」，<b>不影响</b>价格、状态流转与结算 ——
+     * 一旦影响，它就会变成第二套业务模型。</p>
+     */
+    @Schema(description = "所选场景编码；可空（LONG_DISTANCE / MATERNITY / POST_OP）",
+            example = "LONG_DISTANCE")
+    @Size(max = 32, message = "场景编码不合法")
+    private String scenarioCode;
 }

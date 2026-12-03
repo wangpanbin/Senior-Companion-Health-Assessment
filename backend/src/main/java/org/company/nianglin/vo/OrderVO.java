@@ -93,6 +93,16 @@ public class OrderVO {
     @Schema(description = "服务类型中文", example = "代取药")
     private String serviceTypeLabel;
 
+    /**
+     * 所选场景编码（V8 场景包）；为空表示未选场景。
+     *
+     * <p>只返回编码、**不返回场景名**：名称是产品文案且会改，
+     * 前端从 {@code GET /api/scenario} 的目录里解析即可 ——
+     * 同一句话不该在订单 VO 里再存一份，否则改文案要同时改两处。</p>
+     */
+    @Schema(description = "所选场景编码；空表示未选场景", example = "LONG_DISTANCE")
+    private String scenarioCode;
+
     @Schema(description = "就诊时间", example = "2026-09-20 09:30:00")
     private LocalDateTime visitTime;
 
@@ -249,6 +259,8 @@ public class OrderVO {
                 // 陪诊员在大厅要判断这单自己接不接。两个字段都不含隐私信息
                 .setServiceType(o.getServiceType())
                 .setServiceTypeLabel(ServiceSkuCode.labelOf(o.getServiceType()))
+                // V8 场景包：只带编码（名称由前端从 /api/scenario 目录解析）
+                .setScenarioCode(o.getScenarioCode())
                 .setVisitTime(o.getVisitTime())
                 .setStatus(o.getStatus())
                 .setStatusLabel(OrderStatus.labelOf(o.getStatus()))

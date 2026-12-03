@@ -57,6 +57,7 @@ import org.company.nianglin.service.support.sku.ServiceSkuTerms;
 import org.company.nianglin.security.LoginUser;
 import org.company.nianglin.security.SecurityUtils;
 import org.company.nianglin.service.ElderService;
+import org.company.nianglin.service.ScenarioService;
 import org.company.nianglin.service.FulfillmentService;
 import org.company.nianglin.service.MessageService;
 import org.company.nianglin.service.OperationParamService;
@@ -150,6 +151,8 @@ public class OrderServiceImpl implements OrderService {
     private final ObjectMapper objectMapper;
     /** 订单状态流转唯一入口（ADR-0010）——本类所有改状态的路径都必须经由它 */
     private final OrderTransitionService orderTransitionService;
+    /** V8 场景包：下单时校验所选场景是否可用（只校验，不锁定模板内容） */
+    private final ScenarioService scenarioService;
     private final OrderFeeItemService orderFeeItemService;
     /** 履约保障（V3.1）——下单登记事件与风险扫描；不改订单状态 */
     private final FulfillmentService fulfillmentService;
@@ -307,6 +310,10 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException(ResultCode.ORDER_TIME_INVALID);
         }
 
+        // V8 场景包：传了就必须是已启用的场景，否则 400；不选是合法的（历史订单大多如此）。
+        // 只校验不锁定内容 —— 模板文案日后会改，订单记录的是「当时选了哪个场景」，模板是知识不是合同。
+        scenarioService.validateSelectable(dto.getScenarioCode());
+
         CompanionOrder order = new CompanionOrder();
         order.setOrderNo(orderNoGenerator.next());
         order.setFamilyId(me.userId());
@@ -315,6 +322,8 @@ public class OrderServiceImpl implements OrderService {
         // service_sku_id 是关联（便于统计与配置追溯）。SKU 停用/改价都不影响本单。
         order.setServiceSkuId(sku.getId());
         order.setServiceType(sku.getSkuCode());
+        // 空白串归一成 null：前端未选场景时常传 ""，留 " " 会让「未选」有两种表示
+        order.setScenarioCode(clearable(dto.getScenarioCode()));
         order.setHospital(hospital);
         order.setDepartment(department);
         order.setVisitTime(dto.getVisitTime());
