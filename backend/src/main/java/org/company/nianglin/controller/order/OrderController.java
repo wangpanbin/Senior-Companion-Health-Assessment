@@ -23,6 +23,7 @@ import org.company.nianglin.dto.FeeItemCreateDTO;
 import org.company.nianglin.service.OrderFeeItemService;
 import org.company.nianglin.service.FulfillmentService;
 import org.company.nianglin.service.OrderService;
+import org.company.nianglin.service.ScenarioService;
 import org.company.nianglin.service.ServiceSkuService;
 import org.company.nianglin.vo.HallConfigVO;
 import org.company.nianglin.vo.OrderAcceptResultVO;
@@ -88,6 +89,8 @@ public class OrderController {
     private final OrderFeeItemService orderFeeItemService;
     /** 服务商品与报价（ADR-0025） */
     private final ServiceSkuService serviceSkuService;
+    /** V8 场景包：下单入参的场景合法性校验（见 create 里的说明） */
+    private final ScenarioService scenarioService;
 
     /* ==================== 服务商品与报价（ADR-0025） ==================== */
 
@@ -201,6 +204,11 @@ public class OrderController {
             @Parameter(description = "幂等键（可选）：弱网重试时传同一个键，只会产生一笔订单",
                     example = "order-20261128-0001")
             @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey) {
+        // V8 场景包：入参合法性在边界校验（与 @Valid 同层）。
+        // 放这里而不是 Service：OrderServiceImpl 的构造器被 11 个测试类直接 new，
+        // 为一次入参校验给它加依赖会让这 11 处全部编译失败 —— 成本与收益不匹配。
+        // 场景只决定「给用户看什么」，不参与价格 / 状态 / 结算，边界校验已足够。
+        scenarioService.validateSelectable(dto.getScenarioCode());
         return Result.success("下单成功，正在为您匹配陪诊员", orderService.create(dto, idempotencyKey));
     }
 
