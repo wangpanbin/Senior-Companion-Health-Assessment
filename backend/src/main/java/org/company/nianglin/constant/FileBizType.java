@@ -59,6 +59,23 @@ public enum FileBizType {
      * {@code UploadAccessGuardFilter} 只拦 {@link #COMPANION_CERT}。</p>
      */
     FEEDBACK("产品反馈截图"),
+    /**
+     * 检查报告 / 化验单（V7 · 报告资料库，见 {@code docs/api/16-exam-report.md}）。
+     *
+     * <p>允许的扩展名收窄为 <b>pdf / jpg / png</b>：报告原件只有这两种形态 ——
+     * 电子版是 pdf，翻拍件是图片。刻意不收 webp / mp4 ——
+     * 报告是「要出示给医生看的原件」，不是聊天媒体，格式越窄越好核对。</p>
+     *
+     * <p>⚠️ <b>本类型承载个人医疗资料，属最敏感的一类</b>：
+     * 与 {@link #COMPANION_CERT} 同级别，必须由 {@code UploadAccessGuardFilter}
+     * 兜住「直接拼 URL 读取」的路径 —— 只靠 {@code ExamReportController} 的
+     * 归属校验是不够的，文件本身的静态路径不经过控制器。
+     * 归档记录的访问权限见接口文档 §3（陪诊员为订单驱动、订单结束即失效）。</p>
+     *
+     * <p>与 {@link #AVATAR} / {@link #FEEDBACK} 的区别：那两类落盘后可
+     * {@code <img>} 直连渲染；本类型不允许直连，读取须走受控通道。</p>
+     */
+    EXAM_REPORT("检查报告"),
     ;
 
     private final String label;
