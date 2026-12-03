@@ -80,7 +80,7 @@
 
 ## 相关
 
-- [ADR-0010](0010-order-status-single-entry.md) · 订单状态流转单一入口
+- [ADR-0010](0010-order-state-transition-single-entry.md) · 订单状态流转单一入口
 - [ADR-0011](0011-order-chat.md) · 按订单聊天（含「`CANCELLED` 后仍可互发」的决策）
 - [ADR-0022](0022-map-live-tracking.md) · 位置共享（`companion_track` 的写入与保留）
 - `docs/api/03-order.md` §5 取消订单

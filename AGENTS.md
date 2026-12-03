@@ -12,7 +12,7 @@
 
 | 项 | 约定 |
 |---|---|
-| 适用对象 | 在本仓库目录（`F:/test/Senior Companion Health Assessment/` 及子目录）下生成、修改、补全、审查代码的 AI 工具 |
+| 适用对象 | 在本仓库（仓库根及其全部子目录）下生成、修改、补全、审查代码的 AI 工具 |
 | 项目性质 | 软件工程课程设计：老年人就医陪诊与用药协同管理 |
 | 技术栈 | 不在本文件维护，以清单文件为准：后端 `backend/pom.xml`、前端 `frontend/package.json`、AI 助手服务 `ai-service/requirements.txt` |
 | 包名 / 入口 | 后端 `org.company.nianglin`；前端 `@/...` 指向 `frontend/src`（见 `frontend/vite.config.js` 的 alias） |
@@ -29,15 +29,15 @@
    localStorage 不得写入密码、身份证号、完整手机号。
    「按场景脱敏」有一张豁免台账，记录哪些位置允许返回全名、谁能看到、为什么，见
    `docs/agents/business-rules.md` §4.6。要新增「返回全名」的位置，先在台账里登记一行，再改代码。
-3. 一期不做在线支付、地图导航、IM 聊天，各自的替代形态与二期放开状态：
+3. 三个领域的产品边界。下表是**当前口径**，不是「一期 / 二期」的补丁叠加：
 
-| 领域 | 一期口径 | 二期状态 | 依据 |
-|---|---|---|---|
-| 在线支付 | 线上记账 + 线下结算 | 未放开 | — |
-| 地图导航 | 文字地址 + 签到坐标 | 仅 FAMILY 订单详情与 COMPANION 打卡页渲染百度地图，只显示直线距离；不做路线规划 / ETA / 语音导航，ELDER 与 ADMIN 不渲染 | [ADR-0022](docs/adr/0022-map-live-tracking.md) |
-| IM 聊天 | 站内信 | 仅按陪诊订单的家属 ↔ 陪诊员双向聊天；ELDER 只读、ADMIN 仲裁只读 | [ADR-0011](docs/adr/) · 契约 `docs/api/11-order-chat.md` |
+| 领域 | 当前口径 | 依据 |
+|---|---|---|
+| 在线支付 | **不做**。线上记账 + 线下结算，系统内不存在「已支付」状态 | [ADR-0009](docs/adr/0009-order-fee-item-model.md) |
+| 地图导航 | 仅 FAMILY 订单详情与 COMPANION 打卡页渲染百度地图，**只显示直线距离**；不做路线规划 / ETA / 语音导航，ELDER 与 ADMIN 不渲染 | [ADR-0022](docs/adr/0022-map-live-tracking.md) |
+| IM 聊天 | 仅按陪诊订单的家属 ↔ 陪诊员双向聊天；ELDER 只读、ADMIN 仲裁只读；不做自由加好友式 IM | [ADR-0011](docs/adr/0011-order-chat.md) · 契约 `docs/api/11-order-chat.md` |
 
-   涉及未放开的部分仍然要主动拒绝或改写。地图的放开不放宽任何隐私约束：坐标不进日志，
+   越出上表的一律主动拒绝或改写成表内形态。地图已放开的部分不放宽任何隐私约束：坐标不进日志，
    位置事件不含姓名 / 手机号 / 身份证，库里仍存 WGS84 坐标。
 
 **两个已批准的技术栈例外。** `ai-service/` 是独立 Python 进程（只监听 `127.0.0.1`），
@@ -69,12 +69,30 @@
 | `frontend/` | `pnpm run lint:check` 与 `pnpm run test`；改动涉及构建产物或依赖时再跑 `pnpm run build` |
 | `ai-service/` | `python -m pytest ai-service/tests -q` |
 | `ai-service/knowledge/faq.json` | `python tools/check_faq_anchors.py` |
-| 静态门禁（密钥 / 指标字典 / FAQ 锚点 / 错误码 / 页面编号 / 角色集合 / 状态色表 / 文档） | `python tools/ai_flow/gate_check.py`；分段跑用 `--only <id>`，可选值见 `--help` |
+| 静态门禁（密钥 / 指标字典 / FAQ 锚点 / 错误码 / 页面编号 / 角色集合 / 状态色表 / Markdown / 价格口径） | `python tools/ai_flow/gate_check.py`；分段跑用 `--only <id>`，可选值见 `--help` |
+| 文档一致性（相对链接与锚点 / ADR 编号 / 本机路径 / 术语别名 / 生成物表头 / 端口重复） | `python tools/check_docs.py`；明细用 `-v` |
 | 坏字符扫描 | `python tools/scan_bad_chars.py`（不在 gate_check 里，单独跑） |
 
 CI 定义在 `.github/workflows/ci.yml`，与上表同源。新增检查项时改 `tools/ai_flow/gate_check.py` 并同步 workflow，
 不要在 workflow 里另抄一份规则 —— 抄两份必然漂移。
 本地全量一键跑：`tools/verify_all.ps1`。交付前完整自检步骤见 [`docs/agents/verify-checklist.md`](docs/agents/verify-checklist.md)。
+
+### 0.2.1 文档单一真源（写文档、改文档前必读）
+
+同一事实只能有一个真源，其余位置只能引用。四条规则按优先级：
+
+1. **一处定义**。同一事实出现在两个文件里，以 [`docs/DOC-INDEX.md`](docs/DOC-INDEX.md) 登记的那一处为准，
+   另一处改成链接。新增文档时先在台账登记「唯一真源事实」再写内容。
+2. **只写现状**。描述性正文只写当前状态；进度时态（「已交付」「骨架阶段」「一期不做 / 二期变更」）与
+   已废止口径**只允许出现在 `CHANGELOG.md`**。过程记录（工单状态、测试报告、评审记录、安全评估）
+   保留当时的结论是正确的，但它们不参与现状校验，也不能被当作现状引用。
+3. **计数现取**。ADR 号、模块号、端点 / 表 / 测试条数、端口一律由脚本或单一文件给出，禁止在文档里手抄。
+   可以引用的入口：`python tools/repo_metrics.py`（规模）、`python tools/check_docs.py`（ADR 编号与链接）、
+   `README.md` 的技术形态表（端口）、`backend/sql/`（表结构）、`ResultCode.java`（错误码）。
+4. **入口只有三个 + 一份变更记录**。`README.md`（对外）· `AGENTS.md`（机读规范）· `GLOSSARY.md`（术语）·
+   `CHANGELOG.md`（历史时态）。其余文档都是被引用的素材，按 `docs/DOC-INDEX.md` 的归属归类。
+
+文档改动后跑 `python tools/check_docs.py`，全绿才算完成。
 
 ## 0.3 细则索引
 
@@ -95,6 +113,8 @@ CI 定义在 `.github/workflows/ci.yml`，与上表同源。新增检查项时�
 | —（前端交互自查） | `docs/agents/interaction-checklist.md` | 改前端交互（跳转 / 表单 / 空态 / 反馈）前 |
 | —（共享模块索引） | `docs/agents/modules.md` | 要新增一个「看起来应该已有人做过」的能力前 |
 | —（前后端联调契约） | `docs/agents/FRONTEND_CONTRACT.md` | 前端页面接真实接口前 |
+| —（本地运行 / 演示） | `docs/agents/local-runbook.md` | 配演示造数、跑测前置、Redis / Flyway 排障、清日志前 |
+| —（文档台账） | `docs/DOC-INDEX.md` | 新增 / 改名 / 删除文档，或要确认某条事实的真源在哪时 |
 
 `docs/agents/README.md` 是这一区的总索引。
 

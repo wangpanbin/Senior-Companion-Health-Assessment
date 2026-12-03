@@ -36,6 +36,16 @@
 - **frontend/**：**删除价格镜像并改由后端报价（ADR-0025）**。`constants/hospitals.js` 的 `FEE_BASE` / `FEE_OFF_HOURS_EXTRA` / `NIGHT_START_HOUR` / `NIGHT_END_HOUR` / `estimateFee` 整套删除（该文件的注释此前已把这份镜像记成 P1：「一致靠人肉维持」；6 个 SKU × 两个时段之后，人肉维持一致性已不可接受）。下单三步改为：step1 增加服务类型单选（`NlStepHeader` 默认文案同步为「选择就诊人与服务类型」，**不新增页面编号**）、step2 按 SKU 决定是否渲染科室 / 医院（代办类没有科室，`DELIVER_DOC` 连医院都没有，改用手填服务地址 + 可选定位）、step2/step3 的服务费一律取 `GET /api/order/quote`（下单仍不传 `fee`）。派发页 `execute.vue` 的节点文案按 `progress.serviceType` 覆盖（代办单把「到达医院」显示成「到达服务地点」）并标出非必填节点；大厅 `hall.vue` 的「高额」阈值改取 `hall/config`，拉不到就只显示「全部」而不是显示 `≥null`；家属/陪诊员/老人三端的订单卡片在 `hospital` 为空的代办单上退化为服务类型标签。
 - **frontend/**：登录相关三页（登录 M-01 / 注册 M-02 / 找回密码 M-03）响应式重构，统一同一套视觉语言。登录页桌面 ≥768px 改为左右分栏（左 = 品牌叙事渐变面板 + 三条价值点，右 = 表单卡），消灭超宽屏（2000px+）两侧大面积空白——此前 420px 卡片居中且全文件无 ≥768px 媒体查询；移动端单列堆叠，角色卡 4 列改 2×2（390px 下每卡触控面翻倍）。三页共用品牌块抽为新组件 `NlAuthBrand`（心形渐变 logo 单一来源；默认标题用 `<p>`，页面级 h1 留给壳顶栏 / 登录页插槽）。桌面面板渐变用 `--nl-primary-dark → --nl-primary` 加深版并配纯白文字（官方渐变 `#3d7ede` 浅端压不住 13–16px 文字的 4.5:1）；未选中的角色卡补浅边框修边界；桌面免责文案放宽到一行。e2e 依赖的类名（`.login__title` / `.login__rolecard` ×4 / `.login__captcha-img` / `.login__submit` / `.login__row` / `.login__footer-tip`）与三个 placeholder 全部保留，`01-auth` / `25-elderly-buttons` / `auth.setup` 零改动实跑 30 用例通过。断点与 `useDevice` 的 `MOBILE_QUERY`（max-width: 767px）、`NlDesktopShell` 激活点同源（768px）。
 
+#### 文档收敛（2026-12-03）
+
+- **docs/**：**单一真源落地**。新增 [`docs/DOC-INDEX.md`](docs/DOC-INDEX.md) 作为文档清单与真源归属的唯一台账；`AGENTS.md` 新增 §0.2.1「文档单一真源」四条规则（一处定义 / 只写现状 / 计数现取 / 三入口 + 变更记录）；新增 [`docs/agents/local-runbook.md`](docs/agents/local-runbook.md) 承接 README 的演示造数、跑测前置、Redis / Flyway 排障与日志清理，README 只留一句链接。
+- **README.md**：删除第二张「端口规划」表（端口只在技术形态表定义一次）；删除「二期变更」补丁式合规附录，改为现状口径；删掉「本机状态」列与两处本机盘符路径；规模数字（端点 / 表 / 测试条数）不再手抄，统一指向 `repo_metrics.py` 与 surefire / playwright 实际输出；清除「骨架阶段」「已置 true」「M2 已交付」等进度时态；根目录树改用产品中文名；文档索引补齐 `AGENTS.md` / `GLOSSARY.md` / `CHANGELOG.md` / `DOC-INDEX.md` 四行。
+- **ADR 编号**：README 与 `docs/README.md` 三处「0020 止 / 0021 止」过期快照删除，改由 `docs/adr/` 目录与 `tools/check_docs.py` 现取（实际最大号 0026）。
+- **产品边界**：PRD、`plan.md`、`docs/api/README.md`、`docs/api/04`、`docs/design/design.md`、`docs/user-guide.md` 的「一期不做 / 二期变更」统一改写为当前口径，与 README「刻意不做的事」、`AGENTS.md §0.1` 对齐。
+- **docs/db/**：DDL 生成物首行加 `DO NOT EDIT` 表头（生成脚本 `gen_db_docs.py` 同步），避免下次生成覆盖人工修改。
+- **链接**：修正 101 条失效相对链接与锚点（跨目录层级、ADR-0010 文件名、`file:///` 本机绝对路径改仓库相对路径）。
+- **tools/**：新增 `tools/check_docs.py`（相对链接与锚点 / ADR 编号快照与引用 / 本机路径 / 术语别名 / 生成物表头 / README 端口重复六项），零依赖、可进 CI。
+
 ---
 
 ## [V6.0] · 2026-11-27 · 产品反馈通道 / 评价公信力收口 / 健壮性加固
@@ -595,6 +605,100 @@ CI 同款命令：`lint:check` 0 警告 · vitest **258 / 258** 全绿 · `build
 
 ---
 
+## [V5.0] · 2026-11-16 · 三阶段提醒闭环与工程工具链
+
+在 V4 的九项能力之上补三条**主动触达**链路 —— 漏服多级升级 / 检查准备提醒 / 健康证到期 ——
+并把「找回密码去短信化」这条 ADR 决策落地，最后接上 AI 日常工作流工具层与静态门禁。
+
+> 本段对应提交窗口 `817a7c5..d1d7f43`（37 个提交）。
+
+### Added · 阶段 A · F2 漏服多级升级（V5 · A1-A4）
+
+- `V11__medication_notify_level.sql` —— `medication_task` 增 `notify_level` 列
+- **三级阶梯**：30 分钟 → 家属 · 2 小时 → 陪诊员 · 24 小时 → 管理员
+- 新消息类型 `MEDICATION_ESCALATED`；升级级别从 Java 侧解析，**不开新列**
+- 短信**按级去重**：`dedup_key = medication-missed:{taskId}:{level}:{userId}:{yyyy-MM-dd}`
+- 每级日上限默认 **3**（每级各一份）；运营参数启用时**优先于**代码默认值
+- 门禁全绿 **1540 / 1540**
+
+### Added · 阶段 B · F1 检查准备提醒（V5 · B）
+
+- `V12__exam_prep_dict.sql` —— `EXAM_PREP` 静态字典种子 **6** 条
+- `GET /api/exam-prep` —— 契约见 [14-exam-prep](docs/api/14-exam-prep.md)
+- 新消息类型 `ORDER_EXAM_PREP`；就诊**前一天**站内信提醒（`ExamPrepScheduler`）
+- FAQ 补 **3** 条、问法池补 **15** 条（确定性检索验收全绿）
+- 评审修复轮：LIMIT 下推、失败释放幂等键、每小时重扫、按受众文案
+- 门禁全绿 **1550 / 1550**
+
+### Added · 阶段 C · F3 健康证到期校验与提醒（V5 · C1）
+
+- 新错误码 `2011`（健康证已过期）；陪诊员申请可录入到期日 `healthCertExpire`
+- 新消息类型 `HEALTH_CERT_EXPIRING` + `CompanionCertExpireScheduler` 到期前站内信提醒
+
+### Changed · 找回密码去短信化（ADR-0021）
+
+- 验证码由**后端直接回传**、前端自动填充 —— 流程不再依赖真实短信通道
+- 删除 `SmsScene.VERIFICATION` 与 `ALIYUN_SMS_TEMPLATE_CODE_VERIFICATION` 两处短信依赖
+- 验证码 TTL **5 分钟**、连错 **5 次**作废
+- 频控三层：同手机号 **60 秒 1 次** / 同 IP **1 小时 20 次** / 同手机号 **1 自然日 10 次**
+- 决策记录：[ADR-0021](docs/adr/0021-forgot-password-code-direct-return.md)（已接受 · 2026-11-13）
+- 门禁全绿 **1550 / 1550** + e2e **16 / 16**
+
+### Fixed · V4 + V5 联调三缺陷
+
+- **undefined 请求** · **注销笔数缺失** · **401 弹窗堆叠** —— 逐条修复并复验
+- ego-browser 实测 **11 项全通过**，3 缺陷记录在案：
+  [联调测试报告](docs/reports/intl-test-v4v5-2026-11-14.md)
+- 门禁全绿 **258 / 258** + lint + build
+
+### Added · 两份测试方案文档
+
+- [UI 测试方案](docs/reports/UI测试方案.md) · [功能测试方案](docs/reports/功能测试方案.md)
+
+### Added · AI 日常工作流工具层与 static-gates CI job
+
+- `tools/ai_flow/` —— `gate_check.py`（静态门禁）· `handoff.py`（交接）· `impact_map.py`（影响面）
+  + [README](tools/ai_flow/README.md)
+- `.github/workflows/ci.yml` 新增 `static-gates` job —— 错误码双向一致（`ResultCode` ↔ 接口文档总表）
+  + 文档三项校验（代码围栏成对 / 引用路径真实存在）
+- **规则本体只有一处**：CI 与本地跑的是**同一份** `tools/ai_flow/gate_check.py`
+- `restore_clean_baseline` 水位定案 **40075 / 48572** + 对账文案收口 + 回归测试
+- 种子口令白名单补 **2** 条
+
+### Changed · 依赖升级
+
+- `vue` 3.5.42 → **3.5.44**
+- `@playwright/test` 1.63.0 → **1.64.1**
+- `echarts` 5.6.0 → **6.1.0**
+- `actions/setup-python` 5 → **7**
+
+### Docs · 文档同步
+
+- 新增 `docs/api/14-exam-prep.md`；`docs/api/` 01 / 02 / 03 / 05 / 07 / 08 与 `README.md` 同步
+- 新增 [ADR-0021](docs/adr/0021-forgot-password-code-direct-return.md) 与
+  [AI 日常工作流契约](docs/agents/daily-ai-workflow.md)
+- `docs/db/**` 按真实库重新生成
+
+### 门禁与规模
+
+- 后端 surefire 实跑 **1550** 条全绿；前端 vitest **258** 条全绿 + lint + build
+- `python tools/check_secrets.py` · `python tools/check_metric_dict_parity.py` ·
+  `python tools/ai_flow/gate_check.py` 全绿
+- 规模数字取数：`python tools/repo_metrics.py --base v3.0`（基线 ref = **v3.0**）——
+  端点 **138** / 表 **29** / Controller **25** / 后端主代码 **484** / 前端路由 **54** /
+  E2E 用例实跑 **272**（23 个文件）
+
+### Known · 遗留（本轮未改）
+
+- `.github/workflows/ci.yml` 文件头注释仍写「1520 条后端测试 / 251 条前端单测 / 113 个 `*Test.java` /
+  28 处 `@SpringBootTest`」，而 V5 阶段实测已到 surefire **1550**、vitest **258**、
+  `*Test.java` **117**、`@SpringBootTest` **29**
+  （取数 `python tools/repo_metrics.py --base v3.0`）—— **CI 注释与真实口径漂移**，
+  属 CI 配置文件，本轮改动范围未含，留待单独一轮处理
+- `check_seed_password` 仍只在本地总闸门，**CI 未覆盖**
+
+---
+
 ## [V4.0] · 2026-11-13 · 作品集化迭代：九项能力落地
 
 把 V3.x 时代被「禁止引入外部依赖」阻塞的三件事 —— **找回密码**、**站外提醒**、**注销与数据导出** —— 解开，
@@ -767,100 +871,6 @@ CI 同款命令：`lint:check` 0 警告 · vitest **258 / 258** 全绿 · `build
 
 > ⚠️ **未改动**：`docs/api/**`、`docs/spec/metric-dictionary.md`（CI 门禁真源）、`docs/db/**`（脚本生成物）——
 > 这三处被 CI 与后端工具硬编码引用，迁移会静默失效。
-
----
-
-## [V5.0] · 2026-11-16 · 三阶段提醒闭环与工程工具链
-
-在 V4 的九项能力之上补三条**主动触达**链路 —— 漏服多级升级 / 检查准备提醒 / 健康证到期 ——
-并把「找回密码去短信化」这条 ADR 决策落地，最后接上 AI 日常工作流工具层与静态门禁。
-
-> 本段对应提交窗口 `817a7c5..d1d7f43`（37 个提交）。
-
-### Added · 阶段 A · F2 漏服多级升级（V5 · A1-A4）
-
-- `V11__medication_notify_level.sql` —— `medication_task` 增 `notify_level` 列
-- **三级阶梯**：30 分钟 → 家属 · 2 小时 → 陪诊员 · 24 小时 → 管理员
-- 新消息类型 `MEDICATION_ESCALATED`；升级级别从 Java 侧解析，**不开新列**
-- 短信**按级去重**：`dedup_key = medication-missed:{taskId}:{level}:{userId}:{yyyy-MM-dd}`
-- 每级日上限默认 **3**（每级各一份）；运营参数启用时**优先于**代码默认值
-- 门禁全绿 **1540 / 1540**
-
-### Added · 阶段 B · F1 检查准备提醒（V5 · B）
-
-- `V12__exam_prep_dict.sql` —— `EXAM_PREP` 静态字典种子 **6** 条
-- `GET /api/exam-prep` —— 契约见 [14-exam-prep](docs/api/14-exam-prep.md)
-- 新消息类型 `ORDER_EXAM_PREP`；就诊**前一天**站内信提醒（`ExamPrepScheduler`）
-- FAQ 补 **3** 条、问法池补 **15** 条（确定性检索验收全绿）
-- 评审修复轮：LIMIT 下推、失败释放幂等键、每小时重扫、按受众文案
-- 门禁全绿 **1550 / 1550**
-
-### Added · 阶段 C · F3 健康证到期校验与提醒（V5 · C1）
-
-- 新错误码 `2011`（健康证已过期）；陪诊员申请可录入到期日 `healthCertExpire`
-- 新消息类型 `HEALTH_CERT_EXPIRING` + `CompanionCertExpireScheduler` 到期前站内信提醒
-
-### Changed · 找回密码去短信化（ADR-0021）
-
-- 验证码由**后端直接回传**、前端自动填充 —— 流程不再依赖真实短信通道
-- 删除 `SmsScene.VERIFICATION` 与 `ALIYUN_SMS_TEMPLATE_CODE_VERIFICATION` 两处短信依赖
-- 验证码 TTL **5 分钟**、连错 **5 次**作废
-- 频控三层：同手机号 **60 秒 1 次** / 同 IP **1 小时 20 次** / 同手机号 **1 自然日 10 次**
-- 决策记录：[ADR-0021](docs/adr/0021-forgot-password-code-direct-return.md)（已接受 · 2026-11-13）
-- 门禁全绿 **1550 / 1550** + e2e **16 / 16**
-
-### Fixed · V4 + V5 联调三缺陷
-
-- **undefined 请求** · **注销笔数缺失** · **401 弹窗堆叠** —— 逐条修复并复验
-- ego-browser 实测 **11 项全通过**，3 缺陷记录在案：
-  [联调测试报告](docs/reports/intl-test-v4v5-2026-11-14.md)
-- 门禁全绿 **258 / 258** + lint + build
-
-### Added · 两份测试方案文档
-
-- [UI 测试方案](docs/reports/UI测试方案.md) · [功能测试方案](docs/reports/功能测试方案.md)
-
-### Added · AI 日常工作流工具层与 static-gates CI job
-
-- `tools/ai_flow/` —— `gate_check.py`（静态门禁）· `handoff.py`（交接）· `impact_map.py`（影响面）
-  + [README](tools/ai_flow/README.md)
-- `.github/workflows/ci.yml` 新增 `static-gates` job —— 错误码双向一致（`ResultCode` ↔ 接口文档总表）
-  + 文档三项校验（代码围栏成对 / 引用路径真实存在）
-- **规则本体只有一处**：CI 与本地跑的是**同一份** `tools/ai_flow/gate_check.py`
-- `restore_clean_baseline` 水位定案 **40075 / 48572** + 对账文案收口 + 回归测试
-- 种子口令白名单补 **2** 条
-
-### Changed · 依赖升级
-
-- `vue` 3.5.42 → **3.5.44**
-- `@playwright/test` 1.63.0 → **1.64.1**
-- `echarts` 5.6.0 → **6.1.0**
-- `actions/setup-python` 5 → **7**
-
-### Docs · 文档同步
-
-- 新增 `docs/api/14-exam-prep.md`；`docs/api/` 01 / 02 / 03 / 05 / 07 / 08 与 `README.md` 同步
-- 新增 [ADR-0021](docs/adr/0021-forgot-password-code-direct-return.md) 与
-  [AI 日常工作流契约](docs/agents/daily-ai-workflow.md)
-- `docs/db/**` 按真实库重新生成
-
-### 门禁与规模
-
-- 后端 surefire 实跑 **1550** 条全绿；前端 vitest **258** 条全绿 + lint + build
-- `python tools/check_secrets.py` · `python tools/check_metric_dict_parity.py` ·
-  `python tools/ai_flow/gate_check.py` 全绿
-- 规模数字取数：`python tools/repo_metrics.py --base v3.0`（基线 ref = **v3.0**）——
-  端点 **138** / 表 **29** / Controller **25** / 后端主代码 **484** / 前端路由 **54** /
-  E2E 用例实跑 **272**（23 个文件）
-
-### Known · 遗留（本轮未改）
-
-- `.github/workflows/ci.yml` 文件头注释仍写「1520 条后端测试 / 251 条前端单测 / 113 个 `*Test.java` /
-  28 处 `@SpringBootTest`」，而 V5 阶段实测已到 surefire **1550**、vitest **258**、
-  `*Test.java` **117**、`@SpringBootTest` **29**
-  （取数 `python tools/repo_metrics.py --base v3.0`）—— **CI 注释与真实口径漂移**，
-  属 CI 配置文件，本轮改动范围未含，留待单独一轮处理
-- `check_seed_password` 仍只在本地总闸门，**CI 未覆盖**
 
 ---
 

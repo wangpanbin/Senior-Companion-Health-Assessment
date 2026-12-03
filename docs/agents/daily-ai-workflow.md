@@ -157,14 +157,14 @@ python tools/ai_flow/handoff.py latest
 **已跑通：L1。** 搭这套东西时顺手查出来的真实缺口：
 
 1. **本地总闸门缺三道 CI 才有的静态门禁** ——
-   [tools/verify_all.ps1](../../../tools/verify_all.ps1) 只跑 lint / build / mvn test / playwright / 覆盖率，
+   [tools/verify_all.ps1](../../tools/verify_all.ps1) 只跑 lint / build / mvn test / playwright / 覆盖率，
    **没有**密钥体检、指标字典 parity、FAQ 锚点。「本地全绿、CI 红了」的风险就在这三行。
    已由 `gate_check.py` 补齐，两个入口都调同一份脚本，规则不复制。
 
 2. **错误码总表漂移** ——
    `ResultCode.java` 里的 `REVIEW_NOT_FOUND(6005)` 与 `REVIEW_ALREADY_REPLIED(6006)`
-   在 [docs/api/README.md](../../api/README.md) §4.7 里**缺失**；
-   而 [docs/spec/E4-review-credibility.md](../../spec/E4-review-credibility.md) §427 / §430 早就写明要补。
+   在 [docs/api/README.md](../api/README.md) §4.7 里**缺失**；
+   而 [docs/spec/E4-review-credibility.md](../spec/E4-review-credibility.md) §427 / §430 早就写明要补。
    这是「清单里写了但没落地」的同步项，已补齐。
 
 3. **接口文档覆盖度此前无人核对** ——
@@ -193,7 +193,7 @@ python tools/ai_flow/handoff.py latest
 | L1 文档同步环 | 已实跑 | 对账表真欠账 0；顺手补齐 `docs/api/README.md` 缺失的 6005/6006 错误码 |
 | L2 门禁定位环 | 已实跑 | `tools/verify_all.ps1` 首跑 2 段红 → 定位 → 修复 → 复跑 exit 0 |
 | L3 提交准备环 | 已实跑 | 两次提交（工具层 + 白名单修复）+ 评审摘要 |
-| L4 项目切换环 | 已实跑 | `F:\test` 下 6 个项目的状态快照 |
+| L4 项目切换环 | 已实跑 | 本机多个项目的状态快照 |
 
 **L2 首跑抓到的两件事**（都不是本次改动引入的）：
 

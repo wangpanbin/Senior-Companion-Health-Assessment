@@ -4,7 +4,7 @@
 >
 > - 生成时间：2026-09-15
 > - 来源文档：同目录 `银龄伴诊项目计划书.md`（原在仓库根目录，2026-11 文档收敛时移入 `docs/plan/`；原 docx 版已删除，仓库仅保留 markdown 版）
-> - 项目根目录：`F:\test\Senior Companion Health Assessment`
+> - 项目根目录：仓库根（`git rev-parse --show-toplevel`），文档内路径一律相对仓库根
 
 ---
 
@@ -35,9 +35,8 @@
 
 1. **不做诊断、不开药方** — 全部文案定位为「记录与提醒」，药品字典只给通用信息，页面必须有免责声明。
 2. **隐私合规** — 密码 BCrypt 加密；手机号脱敏展示；接口最小化返回；日志禁止打印身份证号。
-3. **一期砍掉**：在线支付（改「线上记账 + 线下结算」）、地图导航（改文字地址 + 签到坐标）、IM 聊天（改站内信）。
-   > **二期变更（2026-10-16，ADR-0011）**：IM 聊天以「M13 订单聊天」放开（按订单、ELDER 只读、ADMIN 仲裁只读）；其余两条红线不变。
-   > **二期变更（2026-11-27，ADR-0022）**：地图以「M5 可视化扩围」有限放开 —— 仅**家属端订单详情 + 陪诊员打卡页**渲染百度地图，**只显示直线距离，不做路线规划与导航**；老人端 / 管理端不渲染。
+3. **三个领域的产品边界**：在线支付**不做**（线上记账 + 线下结算）；地图仅家属端订单详情与陪诊员打卡页渲染，**只显示直线距离**，不做路线规划 / ETA / 语音导航（[ADR-0022](../adr/0022-map-live-tracking.md)）；IM 仅按陪诊订单的家属↔陪诊员双向聊天，老人只读、管理员仲裁只读（[ADR-0011](../adr/0011-order-chat.md)）。
+   与 `README.md`「刻意不做的事」、`AGENTS.md §0.1` 同一口径；越出表内形态的请求一律拒绝或改写。
 
 ---
 
@@ -249,7 +248,7 @@ M11（横切全部前端）─────────────────�
 **竞讲交付物（W12）**：可运行 v2.0（陪诊打卡 + 用药提醒 + 评价）+ 测试报告
 
 #### 具体职责
-1. 陪诊员打卡：GPS 定位（**模拟坐标**，一期不做地图导航）+ 打卡类型（出发 / 到院 / 就诊中 / 取药 / 离院 / 完成）+ 现场照片（可选）。
+1. 陪诊员打卡：GPS 定位（**模拟坐标**）+ 打卡类型（出发 / 到院 / 就诊中 / 取药 / 离院 / 完成）+ 现场照片（可选）。
 2. 打卡落库 `order_checkin`，同时写入 `companion_track` 轨迹点。
 3. 家属端「陪诊进度」页：状态时间线，实时刷新。
 4. **WebSocket 或 SSE** 把进度事件推给家属端，前端用 `ElNotification` 弹提示。
@@ -454,12 +453,12 @@ M11（横切全部前端）─────────────────�
 
 ---
 
-### M13 订单聊天（二期扩围 · ADR-0011）
+### M13 订单聊天（ADR-0011）
 
-**归属**：二期 · R 系列之后（A + B）— 前置 M4, M5, M8
+**归属**：R 系列之后（A + B）— 前置 M4, M5, M8
 
-> **范围变更**：§0 与计划书原文写「一期不做 IM 聊天，改站内信」。2026-10-16 经 [ADR-0011](../adr/0011-order-chat.md) 放开为
-> **仅按陪诊订单的家属 ↔ 陪诊员双向聊天**，不做自由加好友式 IM；在线支付与地图导航两条红线不变。
+> **范围**：**仅按陪诊订单的家属 ↔ 陪诊员双向聊天**，不做自由加好友式 IM；ELDER 只读、ADMIN 仲裁只读。
+> 决策与边界见 [ADR-0011](../adr/0011-order-chat.md)，产品边界总表见 `README.md`「刻意不做的事」。
 
 #### 具体职责
 1. 按订单的会话：会话列表、历史消息（游标分页）、发送消息、标记已读、未读总数
@@ -505,122 +504,29 @@ M11（横切全部前端）─────────────────�
 
 ---
 
-## 四、当前本地开发环境检测结果
+## 四、环境要求（现状）
 
-> 检测时间：2026-09-15　检测方式：PowerShell 服务/注册表/命令探测 + 端口扫描
+> 本节只写**运行本项目需要什么**，不记录任何一台具体机器的检测快照 —— 那种快照
+> 一旦写进文档就会过期，而读者往往不是那台机器。启动命令与配置步骤见
+> [`README.md`](../../README.md) 的「快速开始」，部署差异见 [`docs/deployment.md`](../deployment.md)。
 
-### 4.1 主机
-
-| 项 | 检测值 |
-|---|---|
-| 操作系统 | Microsoft Windows 11 专业版（Build 26100，64 位） |
-| CPU | AMD Ryzen 7 8745H（8 核 16 线程） |
-| 内存 | 31.3 GB |
-| 磁盘可用 | C: 126.5 GB / D: 503.8 GB / F: 734 GB |
-
-### 4.2 已具备的运行时与工具链
-
-| 组件 | 项目要求 | 本机实际 | 判定 |
-|---|---|---|---|
-| JDK | 17+（Spring Boot 3.x） | **21.0.7 LTS**，`JAVA_HOME=D:\develop\Java\jdk-21`；另装 1.8 / 11.0.2 / 17 / 25 | ✅ 用 21 |
-| Maven | 3.6+ | **3.9.15**（`F:\software\apache-maven-3.9.15`，已在 PATH） | ✅ |
-| Gradle | 可选 | 8.14.4 | ✅ 用不上 |
-| Node.js | 18+（Vite 5）/ 20.19+（Vite 7） | **22.22.2** | ✅ |
-| npm | 9+ | **10.9.7**，registry 已指向 `registry.npmmirror.com` | ✅ |
-| pnpm | 可选 | **12.4.1**（全局） | ✅ |
-| Git | 任意 | **2.55.0** + TortoiseGit 2.18 | ✅ |
-| MySQL | 8.0 | **8.0.42**，服务 `MySQL80` 运行中，监听 3306 | ✅ |
-| MySQL 客户端 | — | `C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe` | ✅ |
-| Redis | 5+ | **redis-windows 8.8.0**（`D:\develop\Redis-8.8.0`），服务 `Redis` 运行中，监听 6379 | ✅ 见风险 4.4-② |
-| Redis 客户端 | — | `redis-cli.exe` 已在 PATH；另有 Another Redis Desktop Manager 1.7.4 | ✅ |
-| 数据库 GUI | Navicat | 无 Navicat，但有 **DataGrip**（`D:\develop\DataGrip`） | ✅ 可替代 |
-| IDE | IDEA | **IntelliJ IDEA 2026.1.1** | ✅ |
-| 编辑器 | — | VS Code（`D:\develop\Microsoft VS Code`） | ✅ |
-| 浏览器 | Chrome/Edge | Edge 已内置；**无 Chrome** | ⚠️ 见 4.3-⑥ |
-| Office | 文档产出 | Microsoft Office 2021 专业增强版 | ✅ |
-| Python | 辅助脚本 | 3.12.7 + Miniconda 3.14.7 | ✅ |
-| JMeter | 压测 | **未安装** | ❌ 见 4.3-③ |
-| PlantUML / StarUML / draw.io | 画图 | **均未安装** | ❌ 见 4.3-④ |
-
-端口占用情况：3306（MySQL）、33060（MySQL X）、6379（Redis）已被本机服务占用 —— 即项目依赖的中间件**已在运行**；8080 / 5173 空闲，可直接用于前后端。
-
-### 4.3 需要补装 / 补配的组件清单
-
-按优先级排序（P0 = 不解决就跑不起来；P1 = 影响某模块交付；P2 = 提升效率；P3 = 可选）。
-
-| # | 优先级 | 组件 | 版本要求 | 用途 / 对应模块 | 安装方式 |
-|---|---|---|---|---|---|
-| ① | **P0** | **Maven 镜像配置 `~/.m2/settings.xml`** | 阿里云 / 腾讯云公共镜像 | M0 起全部模块。本机 `C:\Users\wang\.m2\settings.xml` **不存在**，首次拉取 Spring Boot 3.x 依赖会极慢甚至超时 | 新建 `settings.xml`，配置 `<mirror>` 指向 `https://maven.aliyun.com/repository/public` |
-| ② | **P1** | **Apache JMeter** | **5.6.3**（需 JDK 8+，本机 21 可用） | M12 压测抢单接口（计划书明确要求「出对比表格即工作量证明」） | 下载 `apache-jmeter-5.6.3.zip`，解压到 `D:\develop\jmeter`，配 `JMETER_HOME` |
-| ③ | **P1** | **PlantUML** + **draw.io Desktop** | PlantUML 1.2024+；draw.io 24.x | M1 ER 图 / 用例图 / 架构图 / 活动图（计划书「技术准备」列明） | PlantUML 用 IDEA 插件 + Graphviz（需单独装 Graphviz 12.x）；draw.io 用桌面版 exe |
-| ⑤ | **P2** | **Google Chrome** | 最新稳定版 | M11 跨浏览器兼容测试（目前仅有 Edge） | 官网下载；或用 Edge 代替并说明 |
-| ⑥ | **P2** | **Navicat for MySQL**（可选） | 16.x | 数据库日常查看（计划书「技术准备」提到 Navicat）。**已有 DataGrip 可完全替代，非必需** | 官方下载，或用现有 DataGrip |
-
-### 4.4 环境风险与注意事项
-
-2. **本机 Redis 是 Windows 移植版（redis-windows 8.8.0），不是官方 Windows 支持版本。**
-   Windows 下 Redis 无法真正 fork，RDB 持久化与部分高版本特性受限。对课程项目足够，但：
-   - 分布式锁请用 `SET key value NX PX 30000` + Lua 脚本释放，不要依赖 Redisson 的高级特性或 Redis 7 Functions；
-   - 不要把 Redis 当作唯一数据存储，所有持久化数据必须落 MySQL。
-
-3. **Maven 无镜像配置是隐形坑。**
-   `C:\Users\wang\.m2\settings.xml` 不存在，说明本机从未配过私服/镜像。Spring Boot 3.x + MyBatis-Plus + Knife4j + EasyExcel 全套依赖首次下载量很大，务必在 M0 阶段先配好阿里云镜像。
-
-4. **JDK 版本管理。**
-   本机装有 1.8 / 11.0.2 / 17 / 21 / 25 五个 JDK。`JAVA_HOME` 当前指向 21，符合项目要求。**注意**：IDEA 项目 SDK 与 Maven `pom.xml` 的 `<java.version>` 必须显式设为 21，避免 IDE 误用 25 或 8 导致编译失败。
-
-5. **MySQL root 非默认密码。**
-   探测时 `root/root` 认证失败，说明已设自定义密码。M0 阶段需要确认密码并写入 `application-dev.yml`，**不要提交到 Git**（用环境变量或 `application-local.yml` + `.gitignore`）。
-
-6. **本次检测中发现：本机 Git Bash 环境的 `PATH` 存在异常**（`ls` / `cat` / `head` / `uname` / `find` 等基础命令不可用）。
-   若在 Git Bash 里执行脚本或跑 Maven 出现 `command not found`，改用 PowerShell 或 CMD。这不影响 IDEA / VS Code 内的开发流程。
-
-7. **端口规划（建议，需在 M0 落地到配置）**
-
-   | 用途 | 端口 | 状态 |
-   |---|---|---|
-   | MySQL | 3306 | 已运行 |
-   | Redis | 6379 | 已运行 |
-   | 后端 Spring Boot | 8080 | 空闲 |
-   | 前端 Vite dev | 5173 | 空闲 |
-   | Knife4j 文档 | 8080/doc.html | — |
-
-4.5 项目内依赖（随 `pom.xml` / `package.json` 引入，无需单独安装）
-
-**后端（Maven）**
-
-| 依赖 | 建议版本 | 对应模块 |
+| 组件 | 要求 | 说明 |
 |---|---|---|
-| `spring-boot-starter-parent` | 3.3.x 及以上（配 JDK 21） | 全部 |
-| `spring-boot-starter-web` / `validation` / `aop` | 随 parent | M0, M2 |
-| `spring-boot-starter-security` | 随 parent | M2 |
-| `spring-boot-starter-data-redis` | 随 parent | M2, M6 |
-| `spring-boot-starter-websocket` | 随 parent | M5, M8 |
-| `mybatis-plus-spring-boot3-starter` | 3.5.7+ | M1, M4 |
-| `mysql-connector-j` | 8.0.33+ / 8.4.x | M1 |
-| `jjwt-api` / `jjwt-impl` / `jjwt-jackson` | 0.12.x | M2 |
-| `knife4j-openapi3-jakarta-spring-boot-starter` | 4.5.0 | M0 |
-| `easyexcel` | 3.3.4+ | M10 |
-| `flyway-core` + `flyway-mysql` | 与 Spring Boot 3.3 匹配（Flyway 10.x） | M1 |
-| `lombok` | 1.18.30+ | 全部 |
-| `hutool-all` | 5.8.x | 工具类 |
-| `spring-boot-starter-test` + `mockito` | 随 parent | M12 |
+| JDK | **21** | `pom.xml` 的 `<java.version>21</java.version>`；本机装了多版本时 `JAVA_HOME` 必须指向 21 |
+| Maven | 3.6+ | 建议在 `~/.m2/settings.xml` 配阿里云镜像，否则首次拉 Spring Boot 3.x 依赖极慢甚至超时 |
+| Node.js | **22.12+** | `frontend/package.json` 的 `engines.node` 下限；低于它 pnpm 直接拒绝安装 |
+| pnpm | 10+ | 包管理器；lockfile 只认 `pnpm-lock.yaml` |
+| MySQL | 8.0 | 库 `nianglin`，字符集 `utf8mb4 / utf8mb4_general_ci`（硬约束） |
+| Redis | 5+ | 缓存 / 分布式锁 / 验证码；以 `redis-cli ping` 返回 `PONG` 为准，不要信 Windows 服务状态 |
+| Python | 3.12 | 仅 `ai-service` 与 `tools/` 脚本使用，依赖见 `ai-service/requirements.txt`（已冻结） |
 
-**前端（npm / pnpm）**
+**三条与具体机器无关的环境风险（换台电脑同样成立）**
 
-| 依赖 | 建议版本 | 对应模块 |
-|---|---|---|
-| `vue` | 3.4+ | 全部 |
-| `vite` | 5.x 或 6.x（Node 22 满足） | M0 |
-| `element-plus` | 2.8+ | 全部 |
-| `vue-router` | 4.x | M0, M2 |
-| `pinia` | 2.x | M0, M2 |
-| `axios` | 1.x | M0, M2 |
-| `echarts` | 5.5+ | M10 |
-| `sass` / `sass-embedded` | 最新（本机已有全局 sass-embedded 1.104.0，仍需装项目内依赖） | M0, M11 |
-| `eslint` + `prettier` | 最新 | M0 |
-| `unplugin-auto-import` / `unplugin-vue-components` | 最新（可选，按需引入 Element Plus） | M0 |
-
+1. Windows 版 Redis 无法真正 fork，RDB 持久化与部分高版本特性受限。分布式锁用
+   `SET key value NX PX 30000` + Lua 释放，不依赖 Redisson 高级特性；Redis 不能当唯一数据存储。
+2. Maven 没配镜像不会报错，只会极慢。首次全量依赖下载前先确认 `~/.m2/settings.xml` 里有 `<mirror>`。
+3. PowerShell 下跑 Maven 用 `cmd /c 'cd /d "<仓库根>\backend" && mvn.cmd ...'` 包装；
+   多个测试类用逗号 `-Dtest=A,B`（不是 `+`）。
 ---
 
 ## 五、实施里程碑对照（来自计划书，供排期参考）
@@ -653,18 +559,6 @@ M0 骨架跑起来  →  M1 建表 + 种子数据  →  M2 登录返回 JWT  →
 | R5 | 数据库设计不合理后期大量改表 | 中 | M1, M6 | 迭代一充分讨论 ER 图；M1 引入 Flyway 支持增量迁移 |
 | R7 | 适老化 UI 被质疑「太简单」 | 低 | M11 | 用 `el-config-provider` 全局尺寸切换 + 简化路由佐证技术实现；引用国家适老化改造政策 |
 | R8 | 数据造假被问穿 | 低 | M1 | 老人档案/药品字典/陪诊员数据各备 30–200 条真实感 SQL，演示不手输 |
-
----
-
-## 七、下一步动作清单（按优先级）
-
-1. **【立即 · P0】** 创建 `C:\Users\wang\.m2\settings.xml`，配置阿里云镜像 — 不然后面每一步都要等依赖下载。
-2. **【立即 · P0】** 确认 MySQL root 密码，建库 `nianglin`（`utf8mb4_general_ci`）。
-3. **【W1】** 执行 M0：前后端脚手架 + 统一响应/异常 + Knife4j + Git 分支规范。
-4. 启动 M1 的 ER 图与建表脚本。
-5. **【W2】** 补装 PlantUML/Graphviz 与 draw.io（M1 画图需要）。
-6. **【W11 前】** 补装 JMeter 5.6.3（M12 需要）。
-
 ---
 
 *本文档为项目开发的可执行基线，后续每次迭代评审后应更新对应模块的验收项与周次。*

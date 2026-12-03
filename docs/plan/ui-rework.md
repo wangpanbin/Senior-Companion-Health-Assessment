@@ -1,6 +1,6 @@
 # 银龄伴诊 前端 UI 重构 · R4 / R5 / R6 实施计划
 
-> 依据：`C:/Users/wang/AppData/Local/Temp/handoff-nianglin-ui-r4.md`（交接文档）+ 用户四轮拍板
+> 依据：交接文档（临时目录，未入库）+ 用户四轮拍板
 > 约束：`UI美化.md`（阶段五·分区实施，每轮暂停等确认）、`AGENTS.md`、`docs/design/design.md` v1.1、`docs/adr/0007`
 > 已提交计划：`docs/plan/ui-rework.md`（本文件即最终版，按 R4 → R5 → R6 顺序执行）
 

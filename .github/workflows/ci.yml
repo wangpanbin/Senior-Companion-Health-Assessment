@@ -386,6 +386,12 @@ jobs:
       - name: 文档三项校验（围栏成对 / 引用路径存在）
         run: python3 tools/ai_flow/gate_check.py --only md --all-md
 
+      # 单一真源六项（相对链接与锚点 / ADR 编号 / 本机路径 / 术语别名 / 生成物表头 / 端口重复）。
+      # 与 gate_check 的 md 项是互补而非重复：那边查反引号里的悬空路径与围栏，
+      # 这边查 Markdown 链接语法本身。规则本体只在 tools/check_docs.py，不在 workflow 抄第二份。
+      - name: 文档单一真源（链接 / ADR 编号 / 本机路径 / 术语 / 生成物 / 端口）
+        run: python3 tools/check_docs.py
+
       # 门禁脚本自己的回归测试。
       # ⚠️ 必须排在上面两项**之后**：门禁有 bug 时，门禁自己也会放行，
       #    只有「先验证门禁本身可信，再让它去验仓库」才成立。

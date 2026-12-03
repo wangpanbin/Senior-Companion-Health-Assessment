@@ -533,7 +533,7 @@ PENDING → PROCESSING → RESOLVED / REJECTED     （ComplaintStatus 既有流�
 > 减去一份**显式的文件级 allowlist**（每条注明为何合法）。
 > allowlist 是文件清单而非「按目录跳过」：新增一个词表文件却忘了加进去，脚本会红并指路；
 > 隐式豁免会让这条断言悄悄失效 —— 而它恰是防「医疗建议表述漏进产品」的最后一道网。
-> 实现见 [`docs/spec/E4-review-credibility.md`](./E4-review-credibility.md) §9.3。
+> 实现见 [`docs/spec/E4-review-credibility.md`](../spec/E4-review-credibility.md) §9.3。
 
 
 ---

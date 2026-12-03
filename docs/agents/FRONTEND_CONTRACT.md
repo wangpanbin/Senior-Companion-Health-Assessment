@@ -622,7 +622,7 @@ onBeforeUnmount(() => polling?.stop())
 
 ```powershell
 $sql = "SHOW COLUMNS FROM medication_task;"
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h 127.0.0.1 -P 3306 -uroot "-p$env:MYSQL_PASSWORD" `
+& mysql -h 127.0.0.1 -P 3306 -uroot "-p$env:MYSQL_PASSWORD" `
   -D nianglin --default-character-set=utf8mb4 -t -e "$sql"
 ```
 
@@ -770,7 +770,7 @@ pnpm exec playwright show-report ../reports/playwright/html
 ```
 
 前置：`MYSQL_PASSWORD`（**脚本不内置默认口令**）；`redis-cli`（`REDIS_CLI` 可覆盖，
-未设置时先找本机默认路径 `D:\develop\Redis-8.8.0\redis-cli.exe`、不存在则回落 `PATH`）。
+未设置时直接走 `PATH`）。
 用**本机 Chrome**（`channel: 'chrome'`），不下载 Chromium；可用 `CHROME_PATH` 覆盖。
 **不需要 ffmpeg**：`playwright.config.js` 里 `video: 'off'`（刻意关闭，理由见该文件注释）——
 Playwright 只要配置了 video（哪怕只是 `'retain-on-failure'`），就会在 `newContext` 阶段要求
@@ -790,7 +790,7 @@ ms-playwright 缓存里的 ffmpeg 二进制，缺失时**所有用例在 `newPag
 > 删掉该行再跑即可，这不是 E2E 回滚的锅。
 
 > ✅ **`tools/e2e/` 的脚本已随仓库分发**（此前被 `.gitignore` 整体忽略，现已入库）。
-> 脚本清单与「哪个写库 / 哪个要口令 / 哪个能进 CI」一律以 [`tools/e2e/README.md`](../tools/e2e/README.md) 的索引表为准 ——
+> 脚本清单与「哪个写库 / 哪个要口令 / 哪个能进 CI」一律以 [`tools/e2e/README.md`](../../tools/e2e/README.md) 的索引表为准 ——
 > **本文件不重复写数量**（写死数字必然在新增脚本时过期，而快照类文档又不适合清单）。
 > 干净 clone 上直接 `pnpm exec playwright test` 的三项前置：
 > 1. `MYSQL_PASSWORD` —— 脚本**不内置默认口令**，未设置会直接报错退出；

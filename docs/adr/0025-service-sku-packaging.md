@@ -203,7 +203,7 @@
 ## 相关
 
 - [ADR-0009](0009-order-fee-item-model.md) · 费用明细分账（代垫 / 服务费），本 ADR 的 `fee` 快照与它同源
-- [ADR-0010](0010-order-status-single-entry.md) · 订单状态流转单一入口（本 ADR **不改**状态机）
+- [ADR-0010](0010-order-state-transition-single-entry.md) · 订单状态流转单一入口（本 ADR **不改**状态机）
 - [ADR-0016](0016-matching-structured-and-explainable.md) · 匹配结构化（`SkillMatchRule` 的科室维度）
 - [ADR-0023](0023-cancel-keeps-downstream-data.md) · 取消保留下游数据
 - `docs/api/03-order.md` §1 创建订单 / §2·补 费用明细 / 新增 §0·补 服务 SKU 与报价

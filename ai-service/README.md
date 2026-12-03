@@ -1,7 +1,7 @@
 # ai-service · 家属智能助手服务
 
-> V3.7 · M14 · 决策依据 [`ADR-0020`](../../docs/adr/0020-assistant-boundary-and-recommendation-guardrail.md)
-> 契约 [`docs/api/13-assistant.md`](../../docs/api/13-assistant.md) · 工程规格 [`V3.7-assistant-spec.md`](../../docs/spec/V3.7-assistant-spec.md)
+> V3.7 · M14 · 决策依据 [`ADR-0020`](../docs/adr/0020-assistant-boundary-and-recommendation-guardrail.md)
+> 契约 [`docs/api/13-assistant.md`](../docs/api/13-assistant.md) · 工程规格 [`V3.7-assistant-spec.md`](../docs/spec/V3.7-assistant-spec.md)
 
 一个**独立进程**的 Python 服务，只做一件事：把 Java 门面预装好的结构化事实讲成人话。
 
