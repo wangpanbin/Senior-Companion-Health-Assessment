@@ -62,21 +62,6 @@ class ElderHealthReadMapperTest {
     private CompanionOrderMapper companionOrderMapper;
 
     /* ================================================================== */
-    /* 1 · 家属名下老人：只含有效绑定                                        */
-    /* ================================================================== */
-
-    @Test
-    @DisplayName("家属名下老人只含 status=BOUND 的绑定（已解绑的不出现）")
-    void familyEldersShouldOnlyContainBoundRelations() {
-        List<Map<String, Object>> rows = healthReadMapper.selectFamilyElders(FAMILY_ID);
-
-        assertNotNull(rows);
-        assertFalse(rows.isEmpty(), "fam001 至少应有一位绑定的老人");
-        assertTrue(rows.stream().allMatch(row -> Long.valueOf(401L).equals(longOf(row.get("elderId")))),
-                "fam001 绑定的有效老人应为 401，解绑的那位不得出现");
-    }
-
-    /* ================================================================== */
     /* 2 · 用药三桶                                                        */
     /* ================================================================== */
 

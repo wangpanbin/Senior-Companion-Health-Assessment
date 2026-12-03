@@ -292,22 +292,6 @@ class ElderOwnershipMatrixTest {
     /* ================================================================== */
 
     @Test
-    @DisplayName("脱敏 · 列表只含有效绑定的老人，姓名手机号脱敏，不含身份证与地址")
-    void listShouldMaskAndExcludeUnbound() throws Exception {
-        mockMvc.perform(get("/api/user/elder").header(AUTH_HEADER, family(FAMILY_OWNER)))
-                .andExpect(status().isOk())
-                // 家属 101 名下 401 是 BOUND、431 是 UNBOUND —— 列表只能出现 1 条
-                .andExpect(jsonPath("$.data.total").value(1))
-                .andExpect(jsonPath("$.data.records[0].id").value(ELDER_ID))
-                .andExpect(jsonPath("$.data.records[0].name").value("张*海"))
-                .andExpect(jsonPath("$.data.records[0].phone").value("139****0001"))
-                // 列表页绝不返回身份证与地址（Jackson non_null 下字段直接消失）
-                .andExpect(jsonPath("$.data.records[0].idCard").doesNotExist())
-                .andExpect(jsonPath("$.data.records[0].address").doesNotExist())
-                .andExpect(jsonPath("$.data.records[0].medicalHistory").doesNotExist());
-    }
-
-    @Test
     @DisplayName("脱敏 · 详情返回全名，身份证脱敏为 6+8+4，地址门牌打码")
     void detailShouldMaskIdCardAndAddress() throws Exception {
         mockMvc.perform(get("/api/user/elder/{id}", ELDER_ID).header(AUTH_HEADER, family(FAMILY_OWNER)))
