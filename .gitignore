@@ -174,16 +174,29 @@ ai-service/logs-uvicorn.txt
 frontend/logs-dev.txt
 frontend/logs-dev.err.txt
 
-# ============================ 演示视频工程产物（不提交） ============================
-# 银龄伴诊产品功能演示长视频（5–10 分钟）的 showreel 工程：8 个分章的源码与
-# 时间轴、Playwright 采集的界面截图、TTS 口播与配乐音轨、审片抽帧图、最终 MP4。
-# 这些都是**一次性产出**而非本仓库源码 —— 与既有的 /presentation/（6 分钟汇报成片）
-# 同性质，入库只会拖慢 clone，且与 backend/ frontend/ 的源码演进无关。
-# 方案本身在 plans/product-walkthrough-video.md（已入库），照它可随时重建工程。
+# ============================ 演示视频工程（只入库源码） ============================
+# 银龄伴诊产品功能演示长视频（500 秒 / 8 章）的 showreel 工程。
+# 入库的是「能不能重建」那一层：分章数据 film/、渲染引擎 kit/、两个生成器 build-*.mjs、
+# Playwright 采集脚本 capture/、口播稿 narration/lines.json。
+# 仍不入库的是产物：界面截图 assets/shots/、TTS 音频与逐句文本 narration/audio|text、
+# 各章渲染产物 chapters/、审片材料 qa/、最终 MP4 out/ —— 与 /presentation/ 同性质。
 #
-# ⚠️ 目录名必须锚定到仓库根：未锚定的目录名会连带忽略**任意层级**的同名目录。
+# ⚠️ 写法有讲究：不能再用 `/walkthrough-video/` 整目录排除。
+#    git 不进入被排除的目录，目录内的文件就无法用 `!` 重新放行；
+#    必须先把一级子项逐个排出（`/*`），再对要入库的目录单独 `!` 放行。
+# ⚠️ 目录名仍然锚定到仓库根：未锚定的目录名会连带忽略**任意层级**的同名目录。
 #    （同类事故见上方 /reports/ 的注释 —— docs/agents/reports/ 曾被误伤。）
-/walkthrough-video/
+/walkthrough-video/*
+!/walkthrough-video/film/
+!/walkthrough-video/kit/
+!/walkthrough-video/capture/
+!/walkthrough-video/build-chapters.mjs
+!/walkthrough-video/build-audio.mjs
+#
+# 口播：只放行稿件本身。目录必须先放行一次，否则下面针对单文件的 `!` 不生效。
+!/walkthrough-video/narration/
+/walkthrough-video/narration/*
+!/walkthrough-video/narration/lines.json
 
 # skill（motion-showreel）的构建产物目录名。**一律锚定到仓库根** —— 裸目录名会
 # 连带忽略任意层级的同名目录（/reports/ 曾误伤 docs/agents/reports/）。

@@ -1,0 +1,380 @@
+[
+  {
+    "id": 1,
+    "chapter": 1,
+    "text": "老人去看病，最怕的不是病，是没人陪。",
+    "hanzi": 15,
+    "file": "line-01.wav"
+  },
+  {
+    "id": 2,
+    "chapter": 1,
+    "text": "这个平台只做一件事：把一单陪诊，从下单到评价，全程管起来。",
+    "hanzi": 25,
+    "file": "line-02.wav"
+  },
+  {
+    "id": 3,
+    "chapter": 1,
+    "text": "四个角色围着这一单转。家属下单，陪诊员跑腿，老人只看结果，管理员留痕。",
+    "hanzi": 30,
+    "file": "line-03.wav"
+  },
+  {
+    "id": 4,
+    "chapter": 1,
+    "text": "屏幕顶上这条轨道，就是这一单要走的五步。",
+    "hanzi": 18,
+    "file": "line-04.wav"
+  },
+  {
+    "id": 5,
+    "chapter": 1,
+    "text": "登录先过一道图形验证码。开发环境下点角色卡，账号和口令自动填好。",
+    "hanzi": 29,
+    "file": "line-05.wav"
+  },
+  {
+    "id": 6,
+    "chapter": 1,
+    "text": "今天我们只跟一单走。看它怎么从待接单开始，一格一格走到已评价。",
+    "hanzi": 28,
+    "file": "line-06.wav"
+  },
+  {
+    "id": 7,
+    "chapter": 2,
+    "text": "先认人。家属把老人绑到自己名下，页面上的手机号是打码的。",
+    "hanzi": 25,
+    "file": "line-07.wav"
+  },
+  {
+    "id": 8,
+    "chapter": 2,
+    "text": "下单分三步。第一步没选就诊人，它不放你过去。",
+    "hanzi": 19,
+    "file": "line-08.wav"
+  },
+  {
+    "id": 9,
+    "chapter": 2,
+    "text": "选完老人，没选服务类型，还是不放。",
+    "hanzi": 14,
+    "file": "line-09.wav"
+  },
+  {
+    "id": 10,
+    "chapter": 2,
+    "text": "六种服务，价格和规则都从库里读，页面上不写死。",
+    "hanzi": 20,
+    "file": "line-10.wav"
+  },
+  {
+    "id": 11,
+    "chapter": 2,
+    "text": "第二步选医院、科室和时间。同一个时段撞上另一单，按三个小时的时间窗判冲突。",
+    "hanzi": 33,
+    "file": "line-11.wav"
+  },
+  {
+    "id": 12,
+    "chapter": 2,
+    "text": "金额是后端算的。工作日上午一个价，换到周末，同一个服务贵三十块。",
+    "hanzi": 28,
+    "file": "line-12.wav"
+  },
+  {
+    "id": 13,
+    "chapter": 2,
+    "text": "确认框里那句话要看清：线上记账，线下结算。",
+    "hanzi": 18,
+    "file": "line-13.wav"
+  },
+  {
+    "id": 14,
+    "chapter": 2,
+    "text": "提交。这一单现在是待接单。",
+    "hanzi": 11,
+    "file": "line-14.wav"
+  },
+  {
+    "id": 15,
+    "chapter": 3,
+    "text": "换到陪诊员这边。资质没审过的人，大厅里一张单也接不到。",
+    "hanzi": 24,
+    "file": "line-15.wav"
+  },
+  {
+    "id": 16,
+    "chapter": 3,
+    "text": "审过了才看得见单。我们这一单就在列表里。",
+    "hanzi": 18,
+    "file": "line-16.wav"
+  },
+  {
+    "id": 17,
+    "chapter": 3,
+    "text": "它为什么排在前头？六项一起算：区域、时间、距离、服务能力、评分，还有熟识度。",
+    "hanzi": 30,
+    "file": "line-17.wav"
+  },
+  {
+    "id": 18,
+    "chapter": 3,
+    "text": "被筛掉的人不会出现在这里：跨市的、当天不上班的、档期已经占了的。",
+    "hanzi": 28,
+    "file": "line-18.wav"
+  },
+  {
+    "id": 19,
+    "chapter": 3,
+    "text": "这六项加起来必须正好是一，差一点点，服务直接起不来。",
+    "hanzi": 23,
+    "file": "line-19.wav"
+  },
+  {
+    "id": 20,
+    "chapter": 3,
+    "text": "接单。状态往前走一格。",
+    "hanzi": 9,
+    "file": "line-20.wav"
+  },
+  {
+    "id": 21,
+    "chapter": 3,
+    "text": "记住一件事：接了单，一个小时内不开工，这一单会被自动取消。",
+    "hanzi": 25,
+    "file": "line-21.wav"
+  },
+  {
+    "id": 22,
+    "chapter": 4,
+    "text": "陪诊员到了现场，用手机打卡。",
+    "hanzi": 12,
+    "file": "line-22.wav"
+  },
+  {
+    "id": 23,
+    "chapter": 4,
+    "text": "六个节点：出发、到达医院、就诊中、取药、离开医院、完成。",
+    "hanzi": 21,
+    "file": "line-23.wav"
+  },
+  {
+    "id": 24,
+    "chapter": 4,
+    "text": "顺序不能倒，也不能跳。",
+    "hanzi": 9,
+    "file": "line-24.wav"
+  },
+  {
+    "id": 25,
+    "chapter": 4,
+    "text": "打过的那一格再打一次，它直接告诉你别重复提交。",
+    "hanzi": 21,
+    "file": "line-25.wav"
+  },
+  {
+    "id": 26,
+    "chapter": 4,
+    "text": "打卡要带位置。离服务地点超过两公里，这一卡算无效。",
+    "hanzi": 22,
+    "file": "line-26.wav"
+  },
+  {
+    "id": 27,
+    "chapter": 4,
+    "text": "急着点完成？不行。全程陪诊有五个节点必须打齐，少一个都不让完结。",
+    "hanzi": 28,
+    "file": "line-27.wav"
+  },
+  {
+    "id": 28,
+    "chapter": 4,
+    "text": "取药是例外。大夫没开药，这一格可以空着，流程照样走得通。",
+    "hanzi": 24,
+    "file": "line-28.wav"
+  },
+  {
+    "id": 29,
+    "chapter": 4,
+    "text": "最后一格打上，这一单变成已完成。每一步都有时间和位置，事后查得到。",
+    "hanzi": 29,
+    "file": "line-29.wav"
+  },
+  {
+    "id": 30,
+    "chapter": 5,
+    "text": "陪诊员在那边打卡，家属在这边看得见。进度是推过来的，不用刷新。",
+    "hanzi": 27,
+    "file": "line-30.wav"
+  },
+  {
+    "id": 31,
+    "chapter": 5,
+    "text": "陪诊员那边每打一卡，这边的时间线就多一行。",
+    "hanzi": 19,
+    "file": "line-31.wav"
+  },
+  {
+    "id": 32,
+    "chapter": 5,
+    "text": "地图上只有一条直线和距离。没有路线规划，没有预计到达时间，也没有语音导航。",
+    "hanzi": 33,
+    "file": "line-32.wav"
+  },
+  {
+    "id": 33,
+    "chapter": 5,
+    "text": "位置不是一直都有。超过三分钟没更新，页面会写明多久没更新，不做假在线。",
+    "hanzi": 31,
+    "file": "line-33.wav"
+  },
+  {
+    "id": 34,
+    "chapter": 5,
+    "text": "费用明细一行一行列出来，每一项都能对上。",
+    "hanzi": 18,
+    "file": "line-34.wav"
+  },
+  {
+    "id": 35,
+    "chapter": 5,
+    "text": "人在哪、钱怎么算，家属都看得见。",
+    "hanzi": 13,
+    "file": "line-35.wav"
+  },
+  {
+    "id": 36,
+    "chapter": 6,
+    "text": "有事在这一单里说。聊天只按订单开，家属和陪诊员能对话，老人和管理员只能看。",
+    "hanzi": 33,
+    "file": "line-36.wav"
+  },
+  {
+    "id": 37,
+    "chapter": 6,
+    "text": "服务结束，家属评价。",
+    "hanzi": 8,
+    "file": "line-37.wav"
+  },
+  {
+    "id": 38,
+    "chapter": 6,
+    "text": "评价只有一次机会。除非被裁定无效，才允许重评一次。",
+    "hanzi": 22,
+    "file": "line-38.wav"
+  },
+  {
+    "id": 39,
+    "chapter": 6,
+    "text": "评价提交之后，后台还会巡查。巡查认定无效，这一单会通知家属。",
+    "hanzi": 26,
+    "file": "line-39.wav"
+  },
+  {
+    "id": 40,
+    "chapter": 6,
+    "text": "不满意可以投诉。内容里带敏感词，它会拦下来让你改。",
+    "hanzi": 22,
+    "file": "line-40.wav"
+  },
+  {
+    "id": 41,
+    "chapter": 6,
+    "text": "投诉走自己的三步流转，不跟订单状态混在一起。",
+    "hanzi": 20,
+    "file": "line-41.wav"
+  },
+  {
+    "id": 42,
+    "chapter": 6,
+    "text": "陪诊员觉得评价不公，可以在十五天内申诉。",
+    "hanzi": 18,
+    "file": "line-42.wav"
+  },
+  {
+    "id": 43,
+    "chapter": 7,
+    "text": "回到老人手里。这一单他看得见，但点不动任何写操作。",
+    "hanzi": 22,
+    "file": "line-43.wav"
+  },
+  {
+    "id": 44,
+    "chapter": 7,
+    "text": "老人能看到的就四样：就诊进度、用药计划、消息和健康档案。",
+    "hanzi": 24,
+    "file": "line-44.wav"
+  },
+  {
+    "id": 45,
+    "chapter": 7,
+    "text": "不是把按钮藏起来。老人账号去调写接口，服务端直接拒绝。",
+    "hanzi": 24,
+    "file": "line-45.wav"
+  },
+  {
+    "id": 46,
+    "chapter": 7,
+    "text": "老人模式是一整套：字放大，按钮变大，对比度拉高。",
+    "hanzi": 20,
+    "file": "line-46.wav"
+  },
+  {
+    "id": 47,
+    "chapter": 7,
+    "text": "这一套只在手机上生效，桌面端是关掉的。",
+    "hanzi": 17,
+    "file": "line-47.wav"
+  },
+  {
+    "id": 48,
+    "chapter": 8,
+    "text": "最后一层是平台。哪一单可能出岔子，单独拎出来，分三档：预警、紧急、得人工上手。",
+    "hanzi": 32,
+    "file": "line-48.wav"
+  },
+  {
+    "id": 49,
+    "chapter": 8,
+    "text": "能催，也能换人。换人得写清楚为什么，少于十个字不让提交。",
+    "hanzi": 24,
+    "file": "line-49.wav"
+  },
+  {
+    "id": 50,
+    "chapter": 8,
+    "text": "账是线下结的，管理员在这里核对。",
+    "hanzi": 14,
+    "file": "line-50.wav"
+  },
+  {
+    "id": 51,
+    "chapter": 8,
+    "text": "后台每改一样东西，谁改的、改了什么、几点改的，都留一条。",
+    "hanzi": 23,
+    "file": "line-51.wav"
+  },
+  {
+    "id": 52,
+    "chapter": 8,
+    "text": "几个阈值在后台改，改完当场生效。",
+    "hanzi": 14,
+    "file": "line-52.wav"
+  },
+  {
+    "id": 53,
+    "chapter": 8,
+    "text": "导出也有上限，一次最多一万行。",
+    "hanzi": 13,
+    "file": "line-53.wav"
+  },
+  {
+    "id": 54,
+    "chapter": 8,
+    "text": "银龄伴诊。让不会用手机的老人，也有人陪着把病看好。",
+    "hanzi": 22,
+    "file": "line-54.wav"
+  }
+]
