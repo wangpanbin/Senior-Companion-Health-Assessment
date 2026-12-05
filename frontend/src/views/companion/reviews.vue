@@ -52,6 +52,21 @@ async function load() {
 const isEmpty = computed(() => !loading.value && !reviews.value.length)
 
 /**
+ * 评分 → 状态色档（design.md §2.3 六档语义）。
+ *
+ * <p>5/4 星视为「已完成」（好评），3 星「待核对」（中性偏警示），1–2 星「异常」。
+ * 颜色只做辅助通道，星级文字才是主通道 —— 因此下面 chip 必须同时给 `text`。</p>
+ *
+ * @param {number} score 1–5
+ * @returns {'success'|'warning'|'danger'}
+ */
+function scoreTone(score) {
+  if (score >= 4) return 'success'
+  if (score === 3) return 'warning'
+  return 'danger'
+}
+
+/**
  * 提交回复。
  *
  * 后端契约（docs/api/06-review-complaint.md §回复评价）：
@@ -114,7 +129,18 @@ onMounted(load)
     <template v-else>
       <div v-for="r in reviews" :key="r.id" class="rev-card">
         <div class="rev-card__head">
-          <NlStatusChip :status="`SCORE_${r.score}`" :label="`${r.score} 星`" />
+          <!--
+            ⚠️ NlStatusChip **没有** `label` 这个 prop（它只认 `text` / `tone`）。
+            此前这里写的是 `:label="`${r.score} 星`"` —— 未声明的 prop 会被当成普通
+            DOM 属性默默丢掉，chip 于是回落到「未识别状态 → 裸枚举名」，
+            页面上直接显示 SCORE_5（2026-12-05 联调实测）。
+            与 auth.js 里「键名写错不会报错、只会静默失效」是同一类坑。
+          -->
+          <NlStatusChip
+            :status="`SCORE_${r.score}`"
+            :text="`${r.score} 星`"
+            :tone="scoreTone(r.score)"
+          />
           <span class="rev-card__time">{{ r.createTime }}</span>
         </div>
         <div class="rev-card__author">{{ r.familyName }}</div>
