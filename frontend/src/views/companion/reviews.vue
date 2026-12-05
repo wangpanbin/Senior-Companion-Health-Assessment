@@ -15,10 +15,15 @@
  * @author 银龄伴诊团队
  * @since E4
  */
-import { ref, computed, onMounted } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { NlPageShell, NlStatusChip, NlEmpty, NlSkeleton } from '@/components'
-import { listCompanionReviews, replyReview } from '@/api/review'
+import {
+  listCompanionReviews,
+  replyReview,
+  createComplaint,
+  listMyComplaints
+} from '@/api/review'
 import { useUserStore } from '@/store/modules/user'
 
 const userStore = useUserStore()
@@ -29,6 +34,42 @@ const loading = ref(false)
 /** R4：评价列表加载失败（与「还没有人评价」区分） */
 const loadError = ref(false)
 const replyDraft = ref({}) // { reviewId: string }
+
+/** 申诉时限（天）：与后端 `nianglin.review.appeal-deadline-days` 默认值对齐，超期由后端 409 兜底 */
+const APPEAL_DEADLINE_DAYS = 15
+/** 申诉理由长度：与 `ComplaintCreateDTO` 的 `@Size(min=10, max=1000)` 对齐 */
+const APPEAL_MIN = 10
+const APPEAL_MAX = 1000
+
+/**
+ * 有未结案申诉的订单 ID。
+ *
+ * 申诉的唯一性在后端按 reviewId 判，但 `ComplaintVO` 不带 reviewId；
+ * 一单同一时刻只有一条有效评价（旧的被裁定无效后才会出现第二条），
+ * 所以按 orderId 反查不会串到别的评价上。
+ */
+const appealingOrderIds = ref(new Set())
+
+/** 申诉对话框 */
+const appealVisible = ref(false)
+const appealSubmitting = ref(false)
+const appealFormRef = ref(null)
+const appealTarget = ref(null) // { reviewId, orderId }
+const appealForm = reactive({ content: '' })
+const appealRules = {
+  content: [
+    {
+      validator: (_rule, value, cb) => {
+        const v = (value || '').trim()
+        if (!v) cb(new Error('请填写申诉理由'))
+        else if (v.length < APPEAL_MIN) cb(new Error(`申诉理由至少 ${APPEAL_MIN} 个字符`))
+        else if (v.length > APPEAL_MAX) cb(new Error(`申诉理由不能超过 ${APPEAL_MAX} 个字符`))
+        else cb()
+      },
+      trigger: ['blur', 'change']
+    }
+  ]
+}
 
 async function load() {
   if (!myId.value) return
@@ -88,25 +129,82 @@ async function submitReply(reviewId) {
 }
 
 /**
- * 「距评价提交 ≤ 15 日」判断（与后端 nianglin.review.appeal-deadline-days=15 对齐）。
+ * 「距评价提交 ≤ 15 日」判断（与后端 nianglin.review.appeal-deadline-days 对齐）。
  *
  * 后端会在超期时返回 409 + 「评价申诉须在评价提交后 15 日内发起」；
- * 这里前端先把按钮藏掉，少发一次失败请求。
- *
- * ⚠️ 本期页面先不发「申诉」按钮（PR 拆票时已规划，但实际留给后续迭代）：
- * - 申诉与回复是两个不同的心理动作，「回复」是补充事实，「申诉」是申请裁定，
- *   一行列表里同时放两个入口会让陪诊员在差评时不知所措；
- * - 详细方案见 docs/spec/E4-review-credibility.md §10.1。
- * 此函数留作占位以便后续 PR 引用。
+ * 这里前端先把入口藏掉，少发一次失败请求。
  */
-// eslint-disable-next-line no-unused-vars
 function withinAppealWindow(createTime) {
   if (!createTime) return false
   const ts = new Date(createTime.replace(/-/g, '/')).getTime()
-  return Date.now() - ts <= 15 * 24 * 60 * 60 * 1000
+  if (Number.isNaN(ts)) return false
+  return Date.now() - ts <= APPEAL_DEADLINE_DAYS * 24 * 60 * 60 * 1000
 }
 
-onMounted(load)
+/** 该评价是否已有未结案申诉 */
+function isAppealing(review) {
+  return appealingOrderIds.value.has(review.orderId)
+}
+
+/** 拉一次「我发起的申诉」，把处理中的订单标出来 */
+async function loadAppeals() {
+  try {
+    const data = await listMyComplaints({ role: 'AS_COMPLAINANT', page: 1, size: 100 })
+    const ids = new Set()
+    for (const c of data?.records || []) {
+      if (c.type === 'REVIEW_APPEAL' && (c.status === 'PENDING' || c.status === 'PROCESSING')) {
+        ids.add(c.orderId)
+      }
+    }
+    appealingOrderIds.value = ids
+  } catch {
+    // 查不到就当没有未结案申诉：入口照常显示，重复提交由后端 409 兜住
+  }
+}
+
+function openAppeal(review) {
+  appealTarget.value = { reviewId: review.id, orderId: review.orderId }
+  appealForm.content = ''
+  appealVisible.value = true
+  // 清掉上一次残留的字段级报错（表单此刻还没挂上，等一个 tick）
+  nextTick(() => appealFormRef.value?.clearValidate())
+}
+
+/**
+ * 提交申诉：复用投诉通道（POST /api/complaint，type=REVIEW_APPEAL + reviewId）。
+ *
+ * 后端错误（6003 敏感词 / 409 超期 / 409 该评价的申诉正在处理中）由 request.js 弹提示，
+ * 这里不重复弹。
+ */
+async function submitAppeal() {
+  if (appealSubmitting.value || !appealTarget.value) return
+  // in-flight 锁必须在任何 await 之前同步置位（validate() 本身是 await）
+  appealSubmitting.value = true
+  try {
+    const valid = await appealFormRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await createComplaint({
+      orderId: appealTarget.value.orderId,
+      type: 'REVIEW_APPEAL',
+      content: appealForm.content.trim(),
+      reviewId: appealTarget.value.reviewId
+    })
+    ElMessage.success('申诉已提交，管理员会尽快裁定')
+    appealVisible.value = false
+    const next = new Set(appealingOrderIds.value)
+    next.add(appealTarget.value.orderId)
+    appealingOrderIds.value = next
+  } catch {
+    // 业务失败已由 request.js 提示，不再重复
+  } finally {
+    appealSubmitting.value = false
+  }
+}
+
+onMounted(() => {
+  load()
+  loadAppeals()
+})
 </script>
 
 <template>
@@ -177,7 +275,45 @@ onMounted(load)
             </el-button>
           </div>
         </div>
+
+        <!-- 申诉入口：与「回复」是两个动作，分开放 —— 差评时并排给两个按钮会让人不知道该点哪个 -->
+        <div class="rev-card__appeal">
+          <span v-if="isAppealing(r)" class="rev-card__appeal-state">
+            申诉处理中，等待管理员裁定
+          </span>
+          <el-button
+            v-else-if="withinAppealWindow(r.createTime)"
+            link
+            type="primary"
+            class="rev-card__appeal-btn"
+            @click="openAppeal(r)"
+          >
+            评价不公？{{ APPEAL_DEADLINE_DAYS }} 天内可申诉
+          </el-button>
+        </div>
       </div>
+
+      <!-- 申诉对话框（teleport 到 body，不受卡片布局影响） -->
+      <el-dialog v-model="appealVisible" title="评价申诉" width="min(480px, 92vw)" align-center>
+        <el-form ref="appealFormRef" :model="appealForm" :rules="appealRules">
+          <el-form-item label="申诉理由" prop="content">
+            <el-input
+              v-model="appealForm.content"
+              type="textarea"
+              :rows="4"
+              :maxlength="APPEAL_MAX"
+              show-word-limit
+              placeholder="请说明评价与事实不符之处，管理员会据此裁定"
+            />
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="appealVisible = false">取消</el-button>
+          <el-button type="primary" :loading="appealSubmitting" @click="submitAppeal">
+            提交申诉
+          </el-button>
+        </template>
+      </el-dialog>
     </template>
   </NlPageShell>
 </template>
@@ -277,6 +413,20 @@ onMounted(load)
   }
 
   &__count {
+    font-size: var(--nl-font-caption);
+    color: var(--nl-text-2);
+  }
+
+  &__appeal {
+    margin-top: $nl-space-2;
+  }
+
+  &__appeal-btn {
+    /* 普通形态触控下限 44px（老人模式只在 ≤767px 生效，陪诊员端不涉及） */
+    min-height: 44px;
+  }
+
+  &__appeal-state {
     font-size: var(--nl-font-caption);
     color: var(--nl-text-2);
   }

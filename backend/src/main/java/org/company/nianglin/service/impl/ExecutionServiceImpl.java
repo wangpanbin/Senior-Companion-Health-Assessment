@@ -446,7 +446,8 @@ public class ExecutionServiceImpl implements ExecutionService {
         }
         requireLocationVisible(order);
 
-        return buildLocationView(order, redisTemplate.opsForValue().get(RedisKeyConstants.trackLatest(orderId)));
+        // 只读快照允许回落查库：缓存 TTL 到期后仍要给出「最后已知位置」
+        return buildLocationView(order, redisTemplate.opsForValue().get(RedisKeyConstants.trackLatest(orderId)), true);
     }
 
     /* ================================================================== */
@@ -659,13 +660,32 @@ public class ExecutionServiceImpl implements ExecutionService {
      *
      * <p>全 null 不是错误：它表达的是「陪诊员尚未开始共享位置」，HTTP 仍返 200。
      * 请求方据此渲染空态，而不是把它当成失败去重试。</p>
+     *
+     * <p>本重载<b>不</b>回落查库，供共享开关（§9）使用：那里的「有最新点就补推一条 LOCATION」
+     * 依赖缓存是否新鲜，理由见 {@link #buildLocationView(CompanionOrder, String, boolean)}。</p>
      */
     private LocationVO buildLocationView(CompanionOrder order, String cachedJson) {
+        return buildLocationView(order, cachedJson, false);
+    }
+
+    /**
+     * 同上，额外决定「缓存缺失 / 解析失败时是否回落查 {@code companion_track}」。
+     *
+     * <p>回落只给<b>只读快照</b>（{@code GET /location}）开。Redis 最新点的 TTL 只有
+     * {@code latest-ttl-seconds}（默认 300 秒），而上报要求订单处于 ACCEPTED / IN_SERVICE ——
+     * 订单一旦完成，陪诊员再也补报不了，缓存过期后家属端就只剩「尚未获取到位置」，
+     * 最后一次已知位置与它的过期时长一起丢掉，而库里明明还有这一单的轨迹。</p>
+     *
+     * <p>⚠️ 共享开关<b>不能</b>开回落：恢复共享时「有最新点就补推一条 LOCATION」，
+     * 而 {@code pushLocation} 里的 {@code staleSeconds} 恒为 0，
+     * 拿一条几小时前的轨迹补推等于把陈旧点伪装成「在线」，违反 ADR-0022
+     * 「不允许把陈旧点渲染成在线」。</p>
+     */
+    private LocationVO buildLocationView(CompanionOrder order, String cachedJson, boolean allowDbFallback) {
         Long orderId = order.getId();
         boolean sharing = isSharingEnabled(orderId);
         if (!StringUtils.hasText(cachedJson)) {
-            return LocationVO.of(orderId, null, null, null, null, null, null,
-                    order.getLongitude(), order.getLatitude(), sharing, null);
+            return emptyOrLastKnown(order, sharing, allowDbFallback);
         }
         try {
             Map<?, ?> cached = objectMapper.readValue(cachedJson, Map.class);
@@ -681,10 +701,59 @@ public class ExecutionServiceImpl implements ExecutionService {
             return LocationVO.of(orderId, longitude, latitude, accuracy, speed, recordTime, distance,
                     order.getLongitude(), order.getLatitude(), sharing, stale);
         } catch (Exception e) {
-            // 缓存脏了（手工改过 / 历史格式）不该让接口 500：降级为「没有位置」
-            log.warn("最新位置缓存解析失败，已降级为空快照 | orderId={}", orderId);
+            // 缓存脏了（手工改过 / 历史格式）不该让接口 500：与缓存缺失同一处理
+            log.warn("最新位置缓存解析失败，已回落 | orderId={}", orderId);
+            return emptyOrLastKnown(order, sharing, allowDbFallback);
+        }
+    }
+
+    /**
+     * 缓存不可用时的快照：允许回落且库里有轨迹 → 用最后一条轨迹组装，否则全 null。
+     *
+     * <p>{@code distanceMeters} 与 {@code staleSeconds} 与缓存命中时同一套算法
+     * （{@code GeoUtil.distanceMeters} + {@code Duration.between(recordTime, now)}），
+     * 前端不需要区分这个点来自缓存还是来自库。</p>
+     *
+     * <p>只还原经纬度与上报时间：{@code accuracy} / {@code speed} 不回查，
+     * 免得把历史抽稀点的精度当成当前值。</p>
+     */
+    private LocationVO emptyOrLastKnown(CompanionOrder order, boolean sharing, boolean allowDbFallback) {
+        Long orderId = order.getId();
+        CompanionTrack last = allowDbFallback ? lastTrackOf(orderId) : null;
+        if (last == null || last.getLongitude() == null || last.getLatitude() == null) {
             return LocationVO.of(orderId, null, null, null, null, null, null,
                     order.getLongitude(), order.getLatitude(), sharing, null);
+        }
+        LocalDateTime recordTime = last.getRecordTime();
+        Integer distance = GeoUtil.distanceMeters(last.getLongitude(), last.getLatitude(),
+                order.getLongitude(), order.getLatitude());
+        Long stale = recordTime == null ? null
+                : Math.max(0L, Duration.between(recordTime, LocalDateTime.now()).toSeconds());
+        return LocationVO.of(orderId, last.getLongitude(), last.getLatitude(), null, null,
+                recordTime, distance, order.getLongitude(), order.getLatitude(), sharing, stale);
+    }
+
+    /**
+     * 该订单最后一条未删除轨迹：{@code record_time} 倒序、同秒按 {@code id} 倒序取 1 条。
+     *
+     * <p>{@code deleted = 0} 由 {@link org.company.nianglin.common.BaseEntity} 的
+     * {@code @TableLogic} 自动追加，与 {@link #shouldPersistTrack} 同一口径，这里不手写条件；
+     * 走 {@code idx_order_time(order_id, record_time)}，不做整表扫。</p>
+     *
+     * <p>查库失败只降级成「没有位置」并记 warn：缓存过期是常态，
+     * 不该让一个只读接口变成 500。日志只记 orderId，<b>不打印坐标</b> —— 位置是行踪信息。</p>
+     */
+    private CompanionTrack lastTrackOf(Long orderId) {
+        try {
+            List<CompanionTrack> rows = trackMapper.selectList(Wrappers.<CompanionTrack>lambdaQuery()
+                    .eq(CompanionTrack::getOrderId, orderId)
+                    .orderByDesc(CompanionTrack::getRecordTime)
+                    .orderByDesc(CompanionTrack::getId)
+                    .last("LIMIT 1"));
+            return rows == null || rows.isEmpty() ? null : rows.get(0);
+        } catch (Exception e) {
+            log.warn("回落查询最后一条轨迹失败，已降级为空快照 | orderId={} | {}", orderId, e.getMessage());
+            return null;
         }
     }
 

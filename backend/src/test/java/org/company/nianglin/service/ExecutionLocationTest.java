@@ -435,6 +435,56 @@ class ExecutionLocationTest {
         verify(redisTemplate, never()).delete(anyString());
     }
 
+    @Test
+    @DisplayName("缓存已过期但库里有轨迹 → 回落取最后一条：坐标 / 距离 / staleSeconds 都按库里的点算")
+    void cacheMissFallsBackToLastTrack() {
+        loginAs(FAMILY_ID, RoleConstants.FAMILY);
+        // 订单已完成：上报要求 ACCEPTED / IN_SERVICE，陪诊员再也补报不了，缓存过期即永久缺失
+        given(orderMapper.selectById(ORDER_ID)).willReturn(order(OrderStatus.COMPLETED, COMPANION_ID));
+        given(valueOperations.get(RedisKeyConstants.trackLatest(ORDER_ID))).willReturn(null);
+        given(valueOperations.get(RedisKeyConstants.trackShare(ORDER_ID))).willReturn(null);
+        CompanionTrack last = new CompanionTrack();
+        last.setOrderId(ORDER_ID);
+        last.setLongitude(new BigDecimal(FAR_LON));
+        last.setLatitude(new BigDecimal(FAR_LAT));
+        last.setRecordTime(LocalDateTime.now().minusSeconds(600));
+        given(trackMapper.selectList(any(LambdaQueryWrapper.class))).willReturn(List.of(last));
+
+        LocationVO vo = service.latestLocation(ORDER_ID);
+
+        assertEquals(FAR_LON, vo.getLongitude());
+        assertEquals(FAR_LAT, vo.getLatitude());
+        assertNotNull(vo.getRecordTime(), "回落必须带上最后一条轨迹的上报时间");
+        assertNotNull(vo.getDistanceMeters(), "距离不能是 null，也不能是 0");
+        assertTrue(vo.getDistanceMeters() > 1000 && vo.getDistanceMeters() < 2500,
+                "距离应约为 1.1~1.6 公里，实际 " + vo.getDistanceMeters());
+        assertNotNull(vo.getStaleSeconds(), "回落必须给出过期秒数，否则前端无从判断这个点还能不能信");
+        assertTrue(vo.getStaleSeconds() >= 600 && vo.getStaleSeconds() <= 615,
+                "staleSeconds 应按库里那条 recordTime 现算，实际 " + vo.getStaleSeconds());
+        assertTrue(vo.getSharingEnabled());
+    }
+
+    @Test
+    @DisplayName("恢复共享时缓存已过期 → 不因库里有轨迹而补推 LOCATION（陈旧点不许伪装成在线）")
+    void resumeSharingDoesNotRepublishStaleTrack() {
+        given(orderMapper.selectById(ORDER_ID)).willReturn(order(OrderStatus.IN_SERVICE, COMPANION_ID));
+        given(valueOperations.get(RedisKeyConstants.trackLatest(ORDER_ID))).willReturn(null);
+        given(valueOperations.get(RedisKeyConstants.trackShare(ORDER_ID))).willReturn(null);
+        CompanionTrack last = new CompanionTrack();
+        last.setOrderId(ORDER_ID);
+        last.setLongitude(new BigDecimal(FAR_LON));
+        last.setLatitude(new BigDecimal(FAR_LAT));
+        last.setRecordTime(LocalDateTime.now().minusSeconds(600));
+        given(trackMapper.selectList(any(LambdaQueryWrapper.class))).willReturn(List.of(last));
+
+        LocationVO vo = service.setLocationSharing(ORDER_ID, sharing(true));
+
+        assertNull(vo.getLongitude());
+        assertNull(vo.getStaleSeconds());
+        verify(progressHub, never()).publishTo(eq(ORDER_ID), eq(OrderProgressHub.TYPE_LOCATION),
+                any(), any());
+    }
+
     /* ================================================================== */
     /* 夹具                                                                */
     /* ================================================================== */

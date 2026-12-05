@@ -114,13 +114,36 @@ describe('NlMapPanel · 状态文案', () => {
     expect(wrapper.text()).toContain('已暂停位置共享')
   })
 
-  it('staleSeconds 超过 180 时明确标注「位置已较长时间未更新」，不显示成在线', async () => {
+  it('staleSeconds 超过 180 时写明具体多久没更新，不显示成在线', async () => {
     const wrapper = mountPanel({
       point: { ...POINT, staleSeconds: 600 }
     })
     await flushPromises()
 
-    expect(wrapper.text()).toContain('较长时间未更新')
+    const text = wrapper.text()
+    // 只说「较长时间」等于把判断依据藏起来：必须给出能自己下结论的数字
+    expect(text).toContain('位置已 10 分钟未更新')
+    expect(text).not.toContain('较长时间未更新')
+    expect(text).not.toContain('前更新')
+  })
+
+  it('未过期时仍是「N 秒前更新」', async () => {
+    const wrapper = mountPanel()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('30 秒前更新')
+  })
+
+  it('showUpdatedAt=false 时陈旧文案不带时长（陪诊员打卡页本就不显示这一行）', async () => {
+    const wrapper = mountPanel({
+      point: { ...POINT, staleSeconds: 600 },
+      showUpdatedAt: false
+    })
+    await flushPromises()
+
+    const text = wrapper.text()
+    expect(text).toContain('位置已较长时间未更新')
+    expect(text).not.toContain('10 分钟')
   })
 
   it('距离小于 1000 米用米为单位（家属对「还有 300 米」有直觉）', async () => {

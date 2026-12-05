@@ -481,9 +481,20 @@
 > 原则：**能查到什么，就能推送什么；能推送什么，才能查到什么。**
 > 管理员需要纠纷取证时用 §3 `/track`（`requireInvolved` 已包含 admin），不需要实时地图。
 
+### 缓存已过期时回落取最后一条轨迹
+
+Redis `track:latest:{orderId}` 缺失或解析失败时，本接口回落查 `companion_track`
+（`order_id` + `deleted = 0`，按 `record_time` 倒序、`id` 倒序取 1 条），
+用它的 `longitude` / `latitude` / `record_time` 组装快照：
+
+- `distanceMeters` 与 `staleSeconds` 与缓存命中时同一套算法，前端不需要区分点的来源。
+- `sharingEnabled` 仍取共享开关；`accuracy` / `speed` 不回查，为 `null`。
+- 回落**只在本接口生效**：§9 共享开关仍以缓存为准，
+  避免把陈旧点补推成 `staleSeconds = 0` 的「在线」。
+
 ### 从未上报过的订单
 
-`recordTime` / `longitude` / `latitude` 均为 `null`，HTTP 仍返回 `200`。
+订单确实没有任何轨迹时，`recordTime` / `longitude` / `latitude` 均为 `null`，HTTP 仍返回 `200`。
 前端据此渲染「陪诊员尚未开始共享位置」，**不要**当成错误处理。
 
 ---

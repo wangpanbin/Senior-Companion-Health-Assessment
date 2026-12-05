@@ -26,6 +26,8 @@
  * 只显示**直线距离**，文案必须是「距医院直线约 x」。
  * 不出现「预计到达 / 导航 / 路线」——那会暗示我们提供导航服务（一期红线原文）；
  * 也不能写「距老人」——终点是医院坐标，写成老人就是界面在说谎。
+ * 位置陈旧（> 180 秒）时必须写出**具体多久没更新**，不能只说「较长时间」——
+ * 家属要据此判断这个点还能不能信。
  *
  * @see docs/adr/0022-map-live-tracking.md
  */
@@ -102,14 +104,19 @@ const distanceText = computed(() => {
  * `staleSeconds` 由**服务端**盖章（不信客户端时钟 —— 老人机与家属手机的时钟
  * 经常差几分钟，用本地时间算会出现「30 秒前」显示成「-2 分钟前」）。
  */
-const updatedText = computed(() => {
-  if (!props.showUpdatedAt) return ''
+const durationText = computed(() => {
   const stale = props.point?.staleSeconds
   if (stale == null) return ''
-  if (stale < 60) return `${Math.max(0, Math.round(stale))} 秒前更新`
+  if (stale < 60) return `${Math.max(0, Math.round(stale))} 秒`
   const minutes = Math.round(stale / 60)
-  if (minutes < 60) return `${minutes} 分钟前更新`
-  return `${Math.round(minutes / 60)} 小时前更新`
+  if (minutes < 60) return `${minutes} 分钟`
+  return `${Math.round(minutes / 60)} 小时`
+})
+
+const updatedText = computed(() => {
+  if (!props.showUpdatedAt) return ''
+  const duration = durationText.value
+  return duration ? `${duration}前更新` : ''
 })
 
 /**
@@ -123,10 +130,23 @@ const isStale = computed(() => {
   return stale != null && stale > 180
 })
 
+/**
+ * 位置陈旧时的文案：必须写出**具体多久没更新**。
+ *
+ * 只说「较长时间」等于把判断依据藏起来：家属看到冻住的红点，需要的是
+ * 「已经 12 分钟没动了」这种能自己下结论的数字。
+ * `showUpdatedAt=false`（陪诊员自己的打卡页）本来就不显示这一行，沿用泛化说法。
+ */
+const staleText = computed(() => {
+  const reason = '（手机锁屏或网络中断时无法定位）'
+  const duration = props.showUpdatedAt ? durationText.value : ''
+  return duration ? `位置已 ${duration}未更新${reason}` : `位置已较长时间未更新${reason}`
+})
+
 /** 降级卡片里显示的「状态行」：暂停共享优先于陈旧，因为它是确定性的事实 */
 const statusText = computed(() => {
   if (!props.sharingEnabled) return '陪诊员已暂停位置共享'
-  if (isStale.value) return '位置已较长时间未更新（手机锁屏或网络中断时无法定位）'
+  if (isStale.value) return staleText.value
   return updatedText.value
 })
 
