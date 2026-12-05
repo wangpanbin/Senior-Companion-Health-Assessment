@@ -277,8 +277,12 @@ function goMedication() {
         </div>
       </template>
 
-      <p class="nl-caption nl-text-muted elder-home__readonly-tip">
+      <!-- 只读提示：模式名只在真的开启老人模式时出现，否则用通用只读说明（与桌面端口径一致） -->
+      <p v-if="appStore.elderlyMode" class="nl-caption nl-text-muted elder-home__readonly-tip">
         您正在使用「老人模式」只读视图，服药确认请由您的家属操作。
+      </p>
+      <p v-else class="nl-caption nl-text-muted elder-home__readonly-tip">
+        您正在使用只读视图：本页只展示信息，服药确认请由您的家属操作。
       </p>
 
       <!-- profile 还没回来时不能断言「无提醒」：先占位，别把失败说成没有（P1-4） -->

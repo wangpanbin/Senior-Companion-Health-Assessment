@@ -30,6 +30,10 @@ import { getTodayTasks, getMedicationCalendar, listMedicationPlans } from '@/api
 import { formatTime, today } from '@/utils/format'
 import { countBuckets, bucketFlags } from '@/utils/medicationBucket'
 import { useMonthCalendar } from '@/composables/useMonthCalendar'
+import { useAppStore } from '@/store/modules/app'
+
+/* 老人模式开关：决定只读提示里是否出现「老人模式」这个模式名 */
+const appStore = useAppStore()
 
 const pad2 = (n) => String(n).padStart(2, '0')
 const toDateStr = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`
@@ -204,8 +208,14 @@ const calSummary = computed(() => calData.value?.summary || null)
 
 <template>
   <NlPageShell title="用药管理" :has-tabs="true" :back="false">
+    <!-- 只读提示：模式名只在真的开启老人模式时出现，否则用通用只读说明（与首页同口径） -->
     <NlNoticeBar tone="warning">
-      您正在使用「老人模式」只读视图，服药确认将由家属代为完成。
+      <template v-if="appStore.elderlyMode">
+        您正在使用「老人模式」只读视图，服药确认将由家属代为完成。
+      </template>
+      <template v-else>
+        您正在使用只读视图：本页只展示信息，服药确认将由家属代为完成。
+      </template>
     </NlNoticeBar>
 
     <section class="med-tabs">
