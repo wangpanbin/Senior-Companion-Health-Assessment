@@ -10,7 +10,7 @@
 | 重点 | 核心主流程：下单 → 接单 → 打卡 → 评价 |
 | 口播 | 54 句 / 1175 字，已确认并合成 |
 | 素材基线 | `git log -1` = `5aced8a`；规模数字取 `python tools/repo_metrics.py` |
-| 状态 | 风格帧已确认（2026-12-05），进入逐章制作 |
+| 状态 | 八章已成片，技术验收通过，待用户终审后定稿 |
 
 ---
 
@@ -394,9 +394,22 @@ ADMIN     /admin/dashboard  /admin/companion-audit  /admin/order-dispute  /admin
 
 ---
 
-## 六、下一步
+## 六、成片工程与复现
 
-1. 你确认或修改第四节口播稿。
-2. 你提供 `MINIMAX_API_KEY`，我先用 2–3 句短样试听音色。
-3. 你确认可以写入开发库并启动三个服务，我采集真实界面素材。
-4. 写 `brief.md`、出 3 张风格帧，你确认方向后再逐章制作。
+画面只由时间决定（Canvas 2D，`window.render(t)`），没有录屏、没有 CSS 动画、没有随机数。改一句词或换一张图，重跑下面三条命令即可重建，不需要重剪。
+
+| 产物 | 位置 | 由什么生成 |
+|---|---|---|
+| 章节页面与时间轴 | `walkthrough-video/chapters/chNN/` | `film/chNN.js` → `node walkthrough-video/build-chapters.mjs` |
+| 每章音轨 | `chapters/chNN/audio/final.wav` | `node walkthrough-video/build-audio.mjs` |
+| 章节清单 | `walkthrough-video/chapters.json` | 同上（8 章合计 500 s，整数帧） |
+| 正片 | `walkthrough-video/out/final.mp4` | `node <skill>/scripts/build-long.mjs walkthrough-video/chapters.json` |
+
+时间轴只有一个真源：`film/lib.mjs` 的 `schedule()` 从 `narration/manifest.json` 的逐句实测时长排出「句前引入 + 句间停留」，并校验各章停留总和等于章时长。口播不截断、不变速。
+
+逐章数据在 `film/chNN.js`：镜头表、相机关键帧、注解栏行、音效点、轨道关键帧。共享引擎在 `kit/engine.js`（版式常量与风格帧一致），生成时复制进每章 —— 渲染器的静态服务只暴露章节目录，`../` 会被 404。
+
+### 仍未做的事
+
+- `walkthrough-video/` 在 `.gitignore` 里（第 186 行），工程与成片都不入库；需要入库时得单独确认。
+- 本章工程的 `qa/` 与 `.showreel-cache/` 是可复现的技术产物，不是交付件。
