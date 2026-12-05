@@ -102,6 +102,8 @@ const loadError = ref(false)
 
 const connected = ref(false)
 const checking = ref(false)
+/** 「跳过」确认框打开期间为 true：连点不会叠出第二个确认框（interaction-checklist §2.1） */
+const skipConfirming = ref(false)
 const completing = ref(false)
 /** V3.x：「开始服务」的 in-flight 态，避免连点重复提交 */
 const starting = ref(false)
@@ -257,17 +259,53 @@ const steps = computed(() => {
     if (finished.has(key)) status = 'done'
     else if (key === next) status = 'current'
     const t = checkinTimeMap.value[key]
+    // 非必填节点打不打都行 —— 按 ADR-0025 它们是「可以多打」，不是「不许打」
+    const optional = requiredNodeSet.value.size > 0 && !requiredNodeSet.value.has(key)
+    let description = ''
+    if (status === 'current') {
+      description = optional ? '这一格不是必填，可以跳过' : '点击打卡完成该节点'
+    } else if (status === 'todo') {
+      description = '请先完成上一个节点'
+    }
     return {
       key,
       label: nodeLabels.value[key],
-      // 非必填节点打不打都行 —— 按 ADR-0025 它们是「可以多打」，不是「不许打」
-      optional: requiredNodeSet.value.size > 0 && !requiredNodeSet.value.has(key),
+      optional,
       status,
       time: t ? formatTime(t) : '',
-      description:
-        status === 'current' ? '点击打卡完成该节点' : status === 'todo' ? '请先完成上一个节点' : ''
+      description
     }
   })
+})
+
+/**
+ * 当前待打卡节点是否「非必填」。
+ *
+ * <p>必填集为空（历史订单 / SKU 读不到）时一律按必填处理：口径不明时不该替陪诊员跳格。</p>
+ */
+const currentNodeOptional = computed(() => {
+  const cur = progress.value?.nextNode
+  if (!cur || requiredNodeSet.value.size === 0) return false
+  return !requiredNodeSet.value.has(cur)
+})
+
+/**
+ * 跳过当前非必填节点后要直接打卡的节点；不可跳过时为 null。
+ *
+ * <p>后端 `nextNode` 严格按 6 节点顺序推进（`ProgressVO` 里是 `lastNode.next()`），
+ * 所以「跳过」只能以「直接打卡另一个节点」的形式落到接口上 —— 服务端只校验节点序号
+ * 不可回退，跨节点前进是允许的。</p>
+ *
+ * <p>目标是**当前节点之后第一个必填节点**，不是紧邻的下一格：代办类（代取报告只有
+ * DEPART / ARRIVE / FINISH）若逐格跳，陪诊员要连点三次，并留下「取药」「离开医院」
+ * 两条没发生过的打卡记录 —— 履约证据里写假话，比多打一格更糟。</p>
+ */
+const skipTargetNode = computed(() => {
+  const cur = progress.value?.nextNode
+  if (!cur || !currentNodeOptional.value) return null
+  const start = NODE_KEYS.indexOf(cur)
+  if (start < 0) return null
+  return NODE_KEYS.slice(start + 1).find((key) => requiredNodeSet.value.has(key)) || null
 })
 
 /* ===================== 数据加载 ===================== */
@@ -432,8 +470,18 @@ const { canAct: isDisplayedOrderCurrent } = useOrderGuard(
   () => order.value ?? progress.value
 )
 
-async function doCheckin() {
-  const node = progress.value?.nextNode
+/**
+ * 打卡一个节点。
+ *
+ * @param {string} [targetNode] 显式指定要打的节点（跳过非必填节点时用）；
+ *   省略则打 `progress.nextNode`。**模板里必须写 `doCheckin()`** —— 写成 `doCheckin`
+ *   会把 MouseEvent 当节点名传进来。
+ */
+async function doCheckin(targetNode) {
+  // in-flight 锁必须在第一行**同步**置位：放到 await 之后的话，两次连点会一起穿过
+  // await，锁形同虚设（与 doStart 同一处教训）
+  if (checking.value) return
+  const node = targetNode || progress.value?.nextNode
   if (!node) return
   // 二次校验：页面展示的订单必须就是 URL 指向的订单，否则拒绝提交、不发请求
   if (!isDisplayedOrderCurrent()) {
@@ -468,6 +516,34 @@ async function doCheckin() {
     await reloadProgress()
   } finally {
     checking.value = false
+  }
+}
+
+/**
+ * 跳过当前非必填节点：二次确认后直接打卡 `skipTargetNode`。
+ *
+ * <p>打卡记录不可撤销（服务端只查重、没有撤回接口），跳过还会让中间的非必填节点永久停在
+ * 未打卡状态 —— 所以先确认（interaction-checklist §2.2）。取消时静默返回，不发请求。</p>
+ */
+async function doSkip() {
+  const node = skipTargetNode.value
+  if (!node) return
+  // in-flight 锁同步置位：确认框打开期间再点一次不能叠第二个框
+  if (checking.value || skipConfirming.value) return
+  skipConfirming.value = true
+  try {
+    const skipped = progress.value?.nextNode
+    const ok = await confirmThen(() =>
+      ElMessageBox.confirm(
+        `本次不打卡「${nodeLabels.value[skipped]}」，将直接打卡「${nodeLabels.value[node]}」。确认跳过？`,
+        '跳过这一格',
+        { confirmButtonText: '跳过并打卡', cancelButtonText: '取消', type: 'warning' }
+      )
+    )
+    if (!ok) return
+    await doCheckin(node)
+  } finally {
+    skipConfirming.value = false
   }
 }
 
@@ -682,17 +758,30 @@ onBeforeUnmount(() => {
           </p>
           <NlTimeline :steps="steps">
             <template #current>
-              <el-button
-                v-if="subable && progress?.nextNode"
-                type="primary"
-                round
-                size="default"
-                :loading="checking"
-                class="check-btn"
-                @click="doCheckin"
-              >
-                打卡 · {{ nodeLabels[progress.nextNode] }}
-              </el-button>
+              <div v-if="subable && progress?.nextNode" class="check-actions">
+                <el-button
+                  type="primary"
+                  round
+                  size="default"
+                  :loading="checking"
+                  :disabled="skipConfirming"
+                  class="check-btn"
+                  @click="doCheckin()"
+                >
+                  打卡 · {{ nodeLabels[progress.nextNode] }}
+                </el-button>
+                <el-button
+                  v-if="skipTargetNode"
+                  text
+                  type="primary"
+                  class="skip-btn"
+                  :loading="skipConfirming"
+                  :disabled="checking"
+                  @click="doSkip()"
+                >
+                  跳过这一格，直接打卡「{{ nodeLabels[skipTargetNode] }}」
+                </el-button>
+              </div>
             </template>
           </NlTimeline>
         </NlCard>
@@ -932,6 +1021,18 @@ onBeforeUnmount(() => {
 
 .check-btn {
   width: 100%;
+}
+
+.check-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nl-space-2);
+}
+
+/* 跳过是次级动作：与主按钮拉开层级，但触控区仍按令牌兜底（老人模式下跟随 --nl-touch-min） */
+.skip-btn {
+  align-self: center;
+  min-height: var(--nl-touch-min);
 }
 
 /* 顶部快捷入口不占满整行，保持摘要卡片的既有节奏 */
