@@ -46,7 +46,15 @@ export function getProgress(orderId) {
  * @param {{longitude: string, latitude: string, accuracy?: number, speed?: number}} data
  */
 export function reportLocation(orderId, data) {
-  return request({ url: `/execution/${orderId}/location`, method: 'post', data })
+  return request({
+    url: `/execution/${orderId}/location`,
+    method: 'post',
+    data,
+    // 4004 / 4005 是明确的业务答复而非故障：拦截器照常 reject（useLocationReporter 靠
+    // err.code 把它们排除在失败计数之外），但不要再弹全局错误 toast ——
+    // 陪诊员在打卡页停留期间会周期性看到「位置上报过于频繁」的红色提示。
+    silentCodes: [4004, 4005]
+  })
 }
 
 /**

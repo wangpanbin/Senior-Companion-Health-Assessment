@@ -12,6 +12,7 @@ import { getToken, getRefreshToken, setToken, clearAuth } from '@/utils/auth'
  *      - code === 200 → 直接返回 data
  *      - 业务错误      → 弹出 message 并 reject
  *      - 401          → 尝试刷新 token 并重放原请求（TODO M2 完成实现）
+ *      - 请求 config 带 `silentCodes: [4004, 4005]` 时，命中的业务码只 reject、不弹提示
  *   4. HTTP 层错误统一转成可读提示
  *
  * 约定见 docs/api/README.md
@@ -25,6 +26,25 @@ function isJsonBlob(body) {
   return (
     body instanceof Blob && typeof body.type === 'string' && body.type.includes('application/json')
   )
+}
+
+/**
+ * 该请求是否把某个业务码声明为「静默」。
+ *
+ * <p>命中时**照常 reject**（调用方的 catch 仍能拿到 `err.code` / `err.message` / `err.data`），
+ * 只是不在全局拦截器里弹错误提示。给「明确的业务答复而非故障」的码用：
+ * 位置上报的 4004（上一轮还没到间隔）与 4005（用户刚关了共享）会周期性出现，
+ * 弹红色 toast 会被陪诊员当成故障（2026-12-05 打卡页实测）。</p>
+ *
+ * <p>只对声明了 `silentCodes` 的那个请求生效 —— 不做成全局默认，其它接口的提示行为不变。</p>
+ *
+ * @param {object|undefined} config axios 请求 config
+ * @param {number} code 后端业务码
+ * @returns {boolean}
+ */
+function isSilentCode(config, code) {
+  const codes = config?.silentCodes
+  return Array.isArray(codes) && codes.includes(code)
 }
 
 /** 尝试把 JSON blob 读成对象；非 JSON / 解析失败返回 null */
@@ -109,8 +129,13 @@ service.interceptors.response.use(
     // ⚠️ data 必须随错误一起 reject —— 11001 等少数业务码靠 data 携带
     // 结构化信息（如 pendingOrderCount），丢掉它前端就只能拿到 code/message，
     // 模板里的数字占位会渲染成空白（V4V5 联调 DEF-2）
-    ElMessage.closeAll()
-    ElMessage.error(body.message || '操作失败')
+    //
+    // ⚠️ 请求声明了 silentCodes 且命中时跳过提示：reject 的结构完全不变，
+    //    调用方靠 err.code 分类的行为不受影响（见 isSilentCode）
+    if (!isSilentCode(response.config, body.code)) {
+      ElMessage.closeAll()
+      ElMessage.error(body.message || '操作失败')
+    }
     return Promise.reject(
       Object.assign(new Error(body.message || '操作失败'), {
         code: body.code,
