@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+# 换行归一化（本仓库的唯一真源）
+#
+# 归一化之前，仓库是「CRLF 主导 + LF 混入」：3125 个受跟踪文件里 2049 个含 CRLF，
+# 没有任何属性声明，core.autocrlf 也是 false。后果是只改几行的文件会整篇翻转换行，
+# 产生假 diff —— tools/ai_flow/gate_check.py 曾因此变成「改 58 行、diff 1870 行」，
+# 同批还有 ci.yml / OrderView.java / vite.config.js / DOC-INDEX.md。
+#
+# 从此仓库统一 LF：
+#   · 入库（blob）与检出（工作区）都是 LF，Linux / CI / Docker 侧不必再猜。
+#   · 哪些文件算文本交给 git 自己的二进制探测（text=auto），不维护人工白名单；
+#     真实二进制在下面显式声明为 binary，避免内容被当文本改写。
+#   · 归一化本身是一次单独的「无内容变更」提交，其 commit 号记在
+#     .git-blame-ignore-revs —— git blame 会跳过它，历史归属不受影响。
+#     验证方式：git diff --ignore-cr-at-eol <该提交> 应为空。
+# ---------------------------------------------------------------------------
+* text=auto eol=lf
+
+# Windows 批处理必须 CRLF —— cmd.exe 对 goto / label / 多行块里的 LF 容忍度不可靠。
+# 目前仓库里没有 .bat / .cmd，这两行是给将来加脚本的人留的护栏。
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 真实二进制：禁止换行换算与文本差分。
+# 现存的是 png / webp / jpg；其余按常见类型预防性声明，新增资产无需再改本文件。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.bmp binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.7z binary
+*.jar binary
+*.class binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.mp4 binary
+*.wav binary
+*.mp3 binary
+*.xlsx binary
+*.docx binary
+*.pptx binary
