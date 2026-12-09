@@ -80,13 +80,33 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       sourcemap: mode !== 'production',
+      // 入口 chunk 优化后已远低于此值；保留 1500 是为了不让 ECharts 的懒加载 chunk 触发告警
       chunkSizeWarningLimit: 1500,
       rollupOptions: {
         output: {
-          // 按体积拆分公共依赖，避免单个 chunk 过大
-          manualChunks: {
-            vue: ['vue', 'vue-router', 'pinia'],
-            elementPlus: ['element-plus', '@element-plus/icons-vue']
+          /**
+           * 按体积拆分公共依赖。
+           *
+           * ⚠️ 这里必须是**函数**，不能写成对象形式 `{ elementPlus: ['element-plus'] }`。
+           * 对象形式里的值会被当成「要打进这个 chunk 的模块入口」，于是 `element-plus`
+           * 主桶（== 全部组件的 barrel）会被人为拉回依赖图 —— 直接抵消按需引入。
+           * 实测：按需注册 + 深引用之后，对象形式仍产出 930 KB 的 elementPlus chunk。
+           * 改成按路径归类，未用到的组件就不会进图。
+           */
+          manualChunks(id) {
+            if (!id.includes('node_modules')) {
+              return undefined
+            }
+            if (id.includes('element-plus') || id.includes('@element-plus')) {
+              return 'element-plus'
+            }
+            if (id.includes('echarts') || id.includes('zrender')) {
+              return 'echarts'
+            }
+            if (id.includes('/vue/') || id.includes('/@vue/') || id.includes('/pinia/') || id.includes('/vue-router/')) {
+              return 'vue'
+            }
+            return undefined
           }
         }
       }

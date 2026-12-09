@@ -18,7 +18,8 @@
  * `components/admin/ReviewRulingDialog.vue`，与巡查页共用同一个组件。
  */
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import ReviewRulingDialog from '@/components/admin/ReviewRulingDialog.vue'
 import { listComplaints, handleComplaint } from '@/api/admin'

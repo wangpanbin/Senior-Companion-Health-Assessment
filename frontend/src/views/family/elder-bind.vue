@@ -27,7 +27,7 @@
  */
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { NlPageShell, NlCard, NlNoticeBar } from '@/components'
 import { bindElder, createElder } from '@/api/user'
 import { today } from '@/utils/format'

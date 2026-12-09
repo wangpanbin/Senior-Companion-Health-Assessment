@@ -11,7 +11,7 @@
  *   3. 错误文案只说「填错了」，不说「数值好不好」。
  */
 import { computed, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { createCompanionVital, createElderVital } from '@/api/vitalSign'
 
 const props = defineProps({

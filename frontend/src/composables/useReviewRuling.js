@@ -1,6 +1,5 @@
 import { ref } from 'vue'
-import { ElMessage } from 'element-plus'
-
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 /**
  * 「打开裁定对话框」的共性逻辑（E4）。
  *

@@ -21,7 +21,7 @@
  */
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElBadge } from 'element-plus'
+import { ElBadge } from 'element-plus/es/components/badge/index.mjs'
 import { HomeFilled, FirstAidKit, Bell, User, List, Tickets, Money } from '@element-plus/icons-vue'
 import { useUserStore } from '@/store/modules/user'
 import { startUnreadPolling } from '@/api/message'

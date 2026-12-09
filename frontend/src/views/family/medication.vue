@@ -24,7 +24,8 @@
  *   - 日历响应为「区间元信息 + summary + days[]」，不是扁平数组；days 只含有任务的日期
  */
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import {
   NlPageShell,
   NlAppTabBar,

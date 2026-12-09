@@ -17,7 +17,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import NlCard from '@/components/NlCard.vue'
 import NlEmpty from '@/components/NlEmpty.vue'
 import NlSkeleton from '@/components/NlSkeleton.vue'

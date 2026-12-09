@@ -22,7 +22,8 @@
  */
 import { computed, reactive, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlPageShell, NlStepHeader, NlCard } from '@/components'
 import { quoteOrder } from '@/api/order'
 import { useOrderDraftStore } from '@/store/modules/orderDraft'

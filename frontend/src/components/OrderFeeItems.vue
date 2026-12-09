@@ -68,7 +68,7 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { listFeeItems, createFeeItem } from '@/api/order'
 
 /** 明细面板：editable=false 只读（家属详情页），true 带记账表单（陪诊员端） */

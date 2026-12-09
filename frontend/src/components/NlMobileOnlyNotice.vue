@@ -21,7 +21,7 @@
  *
  * ⚠️ 合规：不出现"建议服用 / 推荐剂量 / 诊断为"等表述；此处只讲形态与设备能力。
  */
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { forceMobile } from '@/composables/useDevice'
 
 defineProps({

@@ -16,7 +16,7 @@
  *    `utils/aftercare` 的 `validate*Form` —— 与单测共用同一份实现。
  */
 import { computed, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import {
   ADVICE_TYPE_OPTIONS,
   AFTERCARE_DISCLAIMER,

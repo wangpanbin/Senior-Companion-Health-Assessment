@@ -20,7 +20,7 @@
  */
 import { ref, computed, nextTick, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { NlPhoneShell, NlDesktopShell, NlCard, NlNoticeBar, NlEmpty } from '@/components'
 import { useDevice } from '@/composables/useDevice'
 import { useOrderDraftStore } from '@/store/modules/orderDraft'

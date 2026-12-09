@@ -7,7 +7,8 @@
  * 封禁 / 解封都不能作用在 ADMIN 账号上（后端返回 8002），前端先拦一道给出更明确的提示。
  */
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { listUsers, disableUser, enableUser, resetUserPassword } from '@/api/admin'
 import { formatDateTime } from '@/utils/format'

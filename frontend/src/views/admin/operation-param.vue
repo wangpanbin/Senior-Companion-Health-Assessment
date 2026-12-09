@@ -13,7 +13,7 @@
  * 合规：本页只调数值，不承载任何诊断 / 用药建议类文案。
  */
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { NlCard, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { getOperationParams, updateOperationParam, listOperationParamLogs } from '@/api/admin'
 import { formatDateTime } from '@/utils/format'

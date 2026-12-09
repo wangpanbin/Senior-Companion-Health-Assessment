@@ -16,7 +16,8 @@
  */
 import { ref, reactive, computed, watch } from 'vue'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlPageShell, NlStepHeader } from '@/components'
 import { HOSPITALS, DEPARTMENTS } from '@/constants/hospitals'
 import { quoteOrder } from '@/api/order'

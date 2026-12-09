@@ -17,7 +17,7 @@
  */
 import { onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { NlPageShell, NlCard, NlNoticeBar, NlAuthBrand } from '@/components'
 import { sendSmsCode, forgotPassword } from '@/api/auth'
 import { PHONE_RE, PHONE_MSG, PASSWORD_RE, PASSWORD_MSG } from '@/constants/validation'

@@ -19,7 +19,7 @@
  */
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { NlPageShell, NlAuthBrand } from '@/components'
 import { getCaptcha, register } from '@/api/auth'
 import { PHONE_RE, PHONE_MSG, PASSWORD_RE, PASSWORD_MSG } from '@/constants/validation'

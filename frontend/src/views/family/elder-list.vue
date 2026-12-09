@@ -21,7 +21,8 @@
  */
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlPageShell, NlAvatar, NlEmpty, NlSkeleton, NlStatusChip } from '@/components'
 import { useResponsive } from '@/composables/useResponsive'
 import { listElder, getElder, updateElder, removeElder, unbindElder } from '@/api/user'

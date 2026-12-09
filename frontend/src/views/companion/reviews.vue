@@ -16,7 +16,7 @@
  * @since E4
  */
 import { ref, reactive, computed, nextTick, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { NlPageShell, NlStatusChip, NlEmpty, NlSkeleton } from '@/components'
 import {
   listCompanionReviews,

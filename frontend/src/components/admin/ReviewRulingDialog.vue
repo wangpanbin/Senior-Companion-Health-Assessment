@@ -27,7 +27,8 @@
  * @since E4
  */
 import { computed, ref, watch } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { rulingReview } from '@/api/admin'
 import { confirmThen } from '@/utils/confirm'
 import { formatDateTime } from '@/utils/format'

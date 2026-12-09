@@ -23,7 +23,7 @@
  * - **老人端无入口**。路由 roles 只写 FAMILY / COMPANION；本页不做角色分支。
  */
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { NlPageShell, NlCard, NlStatusChip, NlNoticeBar, NlEmpty, NlSkeleton } from '@/components'
 import { createFeedback, listMyFeedback } from '@/api/feedback'
 import { uploadFile } from '@/api/file'

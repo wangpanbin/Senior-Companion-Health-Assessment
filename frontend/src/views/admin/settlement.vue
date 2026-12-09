@@ -13,7 +13,8 @@
  * 文案口径：结算核对 / 记账 / 核定 / 未结算 / 已结算 / 导出结算单。
  */
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { listSettlement, confirmSettlement, batchConfirmSettlement } from '@/api/admin'
 import { exportSettlement } from '@/api/statistics'

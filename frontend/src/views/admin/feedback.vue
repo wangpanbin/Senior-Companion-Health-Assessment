@@ -17,7 +17,8 @@
  * 平台只是转述展示；而平台自己产出的「处理说明」由服务端词表把关。
  */
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { listAdminFeedback, handleFeedback } from '@/api/admin'
 import { formatDateTime, FEEDBACK_TYPE_TEXT, FEEDBACK_STATUS_TEXT } from '@/utils/format'

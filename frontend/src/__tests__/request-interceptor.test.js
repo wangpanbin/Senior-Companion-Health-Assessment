@@ -37,13 +37,20 @@ vi.mock('axios', () => {
 })
 
 /* ---------------- mock：element-plus（只记调用） ---------------- */
-vi.mock('element-plus', () => ({
+// ⚠️ mock 的路径必须与被测模块 **import 的那一条完全一致**。
+// `src/utils/request.js` 现在从 `element-plus/es/components/message*/index.mjs`
+// 深引用（理由：主桶的顶层 makeInstaller([...]) 是副作用调用，走主桶会把 878 个图标
+// 和全部 122 个组件拉进入口 chunk）。原先只 mock 'element-plus' 的写法拦不到深引用，
+// 于是 ElMessageBox.alert 变成真实组件 → 三条用例变成「0 次调用」。
+vi.mock('element-plus/es/components/message/index.mjs', () => ({
   ElMessage: {
     error: vi.fn(),
     success: vi.fn(),
     warning: vi.fn(),
     closeAll: vi.fn()
-  },
+  }
+}))
+vi.mock('element-plus/es/components/message-box/index.mjs', () => ({
   ElMessageBox: {
     // reject 模拟「用户关掉对话框未跳转」——用于验证对话框关闭后的复位逻辑
     alert: vi.fn(() => Promise.reject(new Error('dismissed')))
@@ -58,7 +65,8 @@ vi.mock('@/utils/auth', () => ({
   clearAuth: vi.fn()
 }))
 
-const { ElMessage, ElMessageBox } = await import('element-plus')
+const { ElMessage } = await import('element-plus/es/components/message/index.mjs')
+const { ElMessageBox } = await import('element-plus/es/components/message-box/index.mjs')
 const { clearAuth, getRefreshToken } = await import('@/utils/auth')
 const axiosModule = await import('axios')
 // 动态 import：确保上面的 mock 全部注册后再加载被测模块

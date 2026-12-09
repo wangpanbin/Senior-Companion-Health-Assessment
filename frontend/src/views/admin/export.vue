@@ -10,7 +10,8 @@
  * 筛选条件与列表页一致（status / keyword / role / 时间区间），直接复用同一套查询参数。
  */
 import { ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlNoticeBar } from '@/components'
 import { exportOrders, exportUsers } from '@/api/statistics'
 import { today } from '@/utils/format'

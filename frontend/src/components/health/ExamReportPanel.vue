@@ -15,7 +15,8 @@
  *   而 `<img>` / `<iframe>` 带不上自定义头 —— 必须先 axios 取二进制再转 objectURL。
  */
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlEmpty, NlSkeleton, NlStatusChip } from '@/components'
 import { uploadFile } from '@/api/file'
 import {

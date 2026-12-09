@@ -13,7 +13,7 @@
  */
 import { reactive, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { useUserStore, ROLE_LABELS } from '@/store/modules/user'
 import { NlAuthBrand } from '@/components'
 import { getCaptcha } from '@/api/auth'

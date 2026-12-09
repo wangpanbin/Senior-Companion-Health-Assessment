@@ -20,7 +20,7 @@
  */
 import { ref, reactive, computed, onMounted } from 'vue'
 import { NlCard, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { getFulfillmentSummary, listFulfillmentRisks, reassignOrder, listUsers } from '@/api/admin'
 import { getOrder } from '@/api/order'
 import { formatDateTime } from '@/utils/format'

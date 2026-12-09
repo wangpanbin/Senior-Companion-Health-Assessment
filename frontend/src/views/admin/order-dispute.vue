@@ -12,7 +12,8 @@
  * 这里用订单关键字段（医院/科室/就诊时间/费用/状态）替代展示。
  */
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { useResponsive } from '@/composables/useResponsive'
 import { listAllOrders, arbitrateOrder } from '@/api/admin'

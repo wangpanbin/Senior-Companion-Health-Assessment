@@ -11,7 +11,8 @@
  * 否则会错误地显示成订单语义的「待接单」。
  */
 import { ref, computed, onMounted, watch, onBeforeUnmount } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
+import { ElMessageBox } from 'element-plus/es/components/message-box/index.mjs'
 import { NlCard, NlStatusChip, NlSkeleton, NlEmpty, NlAdminTable } from '@/components'
 import { useResponsive } from '@/composables/useResponsive'
 import { listAuditApplications, getAuditDetail, auditCompanion } from '@/api/admin'

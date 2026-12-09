@@ -6,7 +6,7 @@
  * 服务评价及状态流转日志，供家属复盘、展示与打印留档。
  */
 import { computed, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus/es/components/message/index.mjs'
 import { buildVisitVoucher, printVisitVoucher } from '@/utils/visitVoucher'
 
 const props = defineProps({
