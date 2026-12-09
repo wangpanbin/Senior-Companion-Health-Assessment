@@ -231,8 +231,14 @@ jobs:
       #     所以必须由机器盯。
       #   · frontend-bundle：首屏 JS（gzip）相对 tools/perf/frontend-baseline.json
       #     回退 > 2% 即红。没构建过时它自己会跳过，不会误判。
+      #
+      # ⚠️ working-directory 必须显式写回仓库根：本 job 上面设了
+      #    defaults.run.working-directory: frontend，不覆盖的话这一行会被解析成
+      #    `frontend/tools/ai_flow/gate_check.py`，报 Errno 2 并以 exit 2 收场
+      #    （首次推送即踩：CI 2026-12-09 的 run 48210117287）。
       # ---------------------------------------------------------------- #
       - name: 前端注册表与首屏体积预算
+        working-directory: ${{ github.workspace }}
         run: python3 tools/ai_flow/gate_check.py --only frontend-registrations,frontend-bundle
 
   # ------------------------------------------------------------------ #
