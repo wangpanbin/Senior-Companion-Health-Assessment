@@ -1,0 +1,34 @@
+| 接口 | p50 (ms) | p95 (ms) | p99 (ms) | SQL 条数/请求 | 归因 |
+|---|---|---|---|---|---|
+| `family.order.list` | 21.95 | 25.81 | 28.41 | 8 | OrderServiceImpl |
+| `family.order.detail` | 8.99 | 14.97 | 18.87 | 3 | OrderServiceImpl |
+| `family.order.timeline` | 6.74 | 9.82 | 11.05 | 2 | OrderServiceImpl |
+| `family.order.fulfillment` | 5.77 | 7.75 | 19.04 | 2 | FulfillmentServiceImpl |
+| `family.order.hall` | 7.68 | 14.02 | 16.04 | 3 | 陪诊大厅 |
+| `family.medication.plan` | 1.86 | 2.41 | 2.51 | 0 | MedicationServiceImpl |
+| `family.medication.calendar` | 2.16 | 2.6 | 3.34 | 0 | MedicationServiceImpl |
+| `family.elder.page` | 7.31 | 8.03 | 30.02 | 3 | ElderServiceImpl |
+| `family.elder.health.overview` | 25.26 | 27.78 | 28.56 | 13 | ElderHealthServiceImpl |
+| `family.elder.vitals` | 10.35 | 12.56 | 14.48 | 4 | ElderHealthServiceImpl |
+| `family.message.list` | 6.61 | 7.5 | 8.99 | 2 | MessageServiceImpl |
+| `family.chat.conversations` | 12.07 | 14.69 | 22.79 | 6 | ChatServiceImpl |
+| `family.exam-report.page` | 1.3 | 1.77 | 1.82 | 0 | ExamReportServiceImpl |
+| `family.aftercare` | 4.92 | 5.49 | 5.67 | 7 | AftercareServiceImpl |
+| `companion.workbench` | 4.16 | 7.88 | 8.84 | 2 | CompanionStatisticsServiceImpl |
+| `companion.me.trend` | 2.96 | 4.23 | 20.7 | 1 | CompanionStatisticsServiceImpl |
+| `companion.me.income` | 5.36 | 5.62 | 5.72 | 3 | CompanionStatisticsServiceImpl |
+| `admin.statistics.overview` | 15.06 | 17.6 | 18.39 | 7 | StatisticsServiceImpl |
+| `admin.statistics.companion-rank` | 7.01 | 8.76 | 9.04 | 2 | StatisticsServiceImpl |
+| `admin.statistics.order-trend` | 5.75 | 6.33 | 7.97 | 1 | StatisticsServiceImpl |
+| `admin.statistics.medication-missed` | 7.5 | 8.02 | 8.25 | 1 | StatisticsServiceImpl |
+| `admin.operations.overview` | 5.25 | 6.36 | 6.58 | 3 | OperationsServiceImpl |
+| `admin.operations.exceptions` | 11.99 | 13.14 | 16.87 | 4 | OperationsServiceImpl |
+| `admin.operations.health` | 6.54 | 7.88 | 24.03 | 4 | OperationsServiceImpl |
+| `admin.user.list` | 8.09 | 9.17 | 10.52 | 3 | AdminServiceImpl |
+| `admin.order.list` | 18.68 | 21.08 | 21.29 | 11 | AdminServiceImpl |
+| `admin.complaint.list` | 11.14 | 15.26 | 19.29 | 4 | AdminServiceImpl |
+| `admin.review.list` | 11.22 | 15.32 | 24.01 | 4 | AdminServiceImpl |
+| `admin.audit.list` | 11.22 | 13.04 | 16.36 | 5 | AdminServiceImpl |
+| `admin.settlement.list` | 26.77 | 31.91 | 43.24 | 15 | AdminServiceImpl |
+| `admin.fulfillment.risk-list` | 9.6 | 11.34 | 11.6 | 4 | FulfillmentServiceImpl |
+| `admin.oper-log` | 5.72 | 8.67 | 22.58 | 2 | AdminServiceImpl |

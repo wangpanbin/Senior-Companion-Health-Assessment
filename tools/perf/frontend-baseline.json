@@ -1,0 +1,91 @@
+{
+  "dist": "F:\\test\\Senior Companion Health Assessment\\frontend\\dist",
+  "first_screen_js": {
+    "files": [
+      {
+        "file": "index-EVwhsq0U.js",
+        "raw_bytes": 94806,
+        "gzip_bytes": 33797
+      },
+      {
+        "file": "vue-Di084K3N.js",
+        "raw_bytes": 116484,
+        "gzip_bytes": 45277
+      },
+      {
+        "file": "element-plus-BppccXai.js",
+        "raw_bytes": 583077,
+        "gzip_bytes": 186329
+      }
+    ],
+    "raw_bytes": 794367,
+    "gzip_bytes": 265403,
+    "entry_files": [
+      "index-EVwhsq0U.js"
+    ],
+    "preload_files": [
+      "vue-Di084K3N.js",
+      "element-plus-BppccXai.js"
+    ]
+  },
+  "first_screen_css": {
+    "files": [
+      {
+        "file": "element-plus-DI4gLpcO.css",
+        "raw_bytes": 361210,
+        "gzip_bytes": 47672
+      },
+      {
+        "file": "index-R-bLIroH.css",
+        "raw_bytes": 10973,
+        "gzip_bytes": 2883
+      }
+    ],
+    "raw_bytes": 372183,
+    "gzip_bytes": 50555
+  },
+  "chunk_count": 111,
+  "total_js_raw_bytes": 2051514,
+  "top_chunks": [
+    {
+      "file": "echarts-BlO-05pT.js",
+      "raw_bytes": 593709,
+      "gzip_bytes": 201422
+    },
+    {
+      "file": "element-plus-BppccXai.js",
+      "raw_bytes": 583077,
+      "gzip_bytes": 186329
+    },
+    {
+      "file": "vue-Di084K3N.js",
+      "raw_bytes": 116484,
+      "gzip_bytes": 45277
+    },
+    {
+      "file": "index-EVwhsq0U.js",
+      "raw_bytes": 94806,
+      "gzip_bytes": 33797
+    },
+    {
+      "file": "order-detail-CE5HyZDN.js",
+      "raw_bytes": 55014,
+      "gzip_bytes": 17150
+    },
+    {
+      "file": "medication-Dvc0SquA.js",
+      "raw_bytes": 25097,
+      "gzip_bytes": 8900
+    },
+    {
+      "file": "home-lQaEp2o5.js",
+      "raw_bytes": 22167,
+      "gzip_bytes": 6768
+    },
+    {
+      "file": "elder-health-BjIbRSoU.js",
+      "raw_bytes": 22131,
+      "gzip_bytes": 8173
+    }
+  ]
+}

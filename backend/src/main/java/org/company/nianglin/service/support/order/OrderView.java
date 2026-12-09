@@ -143,6 +143,8 @@ public class OrderView {
         private final UserNameResolver userNameResolver;
         /** 惰性解析结果；{@code null} = 还没查过 */
         private Map<Long, String> userNames;
+        /** 惰性解析结果；{@code null} = 还没查过 */
+        private Map<Long, String> companionRealNames;
 
         /**
          * 供调用方与测试直接构造一页快照。
@@ -223,14 +225,54 @@ public class OrderView {
             if (companionProfileMapper == null) {
                 return null;
             }
+            return companionRealNames().get(companionId);
+        }
+
+        /**
+         * 第一次取陪诊员姓名时把整页的资质档案<b>一次</b>查完。
+         *
+         * <p>这里原先是对每一行订单各发一条
+         * {@code ... WHERE user_id = ? ORDER BY id ASC LIMIT 1}：
+         * 一页 10 条订单就是 10 次往返。实测（{@code tools/perf/perf_probe.py}）
+         * 结算列表因此要发 15 条 SQL、p95 28.6ms，其中 10 条是同一个查询 ——
+         * 而 {@code companion_profile.user_id} 上有 {@code uk_user_id} 唯一索引，
+         * 单次查找本身只花零点几毫秒，<b>成本全在往返上</b>。
+         * 这与本类自己的注释（「N+1 收敛成 2」）也是矛盾的：
+         * {@code sys_user} 已经是批量了，{@code companion_profile} 却不是。</p>
+         *
+         * <p>语义必须与逐行版本逐字等价：按 {@code id ASC} 取该用户<b>最早</b>的一条档案；
+         * {@code real_name} 为空时仍返回它（不拿 {@code sys_user} 兜底），
+         * 为 {@code null} 时交给 {@code userNames()} 兜底。
+         * 所以这里用 {@code containsKey} 而不是 {@code putIfAbsent} ——
+         * 后者把 null 值也当成「没占位」，会让同一用户的后一条档案覆盖前一条。</p>
+         */
+        private Map<Long, String> companionRealNames() {
+            if (companionRealNames == null) {
+                Set<Long> companionIds = new LinkedHashSet<>();
+                for (CompanionOrder order : orders) {
+                    if (order != null && order.getCompanionId() != null) {
+                        companionIds.add(order.getCompanionId());
+                    }
+                }
+                companionRealNames = loadCompanionRealNames(companionIds);
+            }
+            return companionRealNames;
+        }
+
+        private Map<Long, String> loadCompanionRealNames(Set<Long> companionIds) {
+            Map<Long, String> names = new HashMap<>();
+            if (companionIds.isEmpty()) {
+                return names;
+            }
             for (CompanionProfile profile : companionProfileMapper.selectList(
                     com.baomidou.mybatisplus.core.toolkit.Wrappers.<CompanionProfile>lambdaQuery()
-                            .eq(CompanionProfile::getUserId, companionId)
-                            .orderByAsc(CompanionProfile::getId)
-                            .last("LIMIT 1"))) {
-                return profile.getRealName();
+                            .in(CompanionProfile::getUserId, companionIds)
+                            .orderByAsc(CompanionProfile::getId))) {
+                if (!names.containsKey(profile.getUserId())) {
+                    names.put(profile.getUserId(), profile.getRealName());
+                }
             }
-            return null;
+            return names;
         }
 
         private static String apply(String name, NameStyle style) {

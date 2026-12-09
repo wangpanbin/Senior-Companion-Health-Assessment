@@ -1,0 +1,1237 @@
+{
+  "generated_at": "2026-12-08T12:18:18+0800",
+  "backend": "http://127.0.0.1:8080",
+  "schema": "nianglin",
+  "iterations": 20,
+  "warmup": 3,
+  "git_rev": "0693d71",
+  "endpoints": [
+    {
+      "name": "family.order.list",
+      "method": "GET",
+      "path": "/api/order?page=1&size=10",
+      "role": "fam001",
+      "note": "OrderServiceImpl",
+      "http": 200,
+      "sql_count": 8,
+      "iterations": 20,
+      "p50_ms": 21.95,
+      "p95_ms": 25.81,
+      "p99_ms": 28.41,
+      "mean_ms": 22.27,
+      "min_ms": 19.39,
+      "max_ms": 28.41,
+      "sql": [
+        {
+          "digest": "af6270d447a9e9032b4f9316798669c0",
+          "sql": "SELECT `id` , `user_id` , `real_name` , `id_card` , `gender` , `birth_date` , `phone` , `service_area` , `service_region_code` , `longitude` , `latitude` , `available_time` , `introduction` , `certificate_no` , `health_cert_expire` , `audit_status` , `reject_reason` , `audit_admin_id` , `audit_time` , `work_status` , `score` , `review_count` , `order_count` , `accept_count` , `remark` , `create_time` , `update_time` , `deleted` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` = ? ) ORDER BY `id` ASC LIMIT ?",
+          "count": 5,
+          "seconds": 0.001066
+        },
+        {
+          "digest": "c14a59c02ca7036cbb9cb126c0388d70",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `companion_order` WHERE `deleted` = ? AND ( `family_id` = ? )",
+          "count": 1,
+          "seconds": 0.000317
+        },
+        {
+          "digest": "cb8d4db35369d04d7f1f519771eeefd3",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `deleted` = ? AND ( `family_id` = ? ) ORDER BY `create_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.00024
+        },
+        {
+          "digest": "74b534c13a456077ab394263d5c412c1",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` FROM `elder_profile` WHERE `id` IN (...)",
+          "count": 1,
+          "seconds": 0.000237
+        }
+      ]
+    },
+    {
+      "name": "family.order.detail",
+      "method": "GET",
+      "path": "/api/order/9010197",
+      "role": "fam001",
+      "note": "OrderServiceImpl",
+      "http": 200,
+      "sql_count": 3,
+      "iterations": 20,
+      "p50_ms": 8.99,
+      "p95_ms": 14.97,
+      "p99_ms": 18.87,
+      "mean_ms": 9.69,
+      "min_ms": 7.51,
+      "max_ms": 18.87,
+      "sql": [
+        {
+          "digest": "74b534c13a456077ab394263d5c412c1",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` FROM `elder_profile` WHERE `id` IN (...)",
+          "count": 1,
+          "seconds": 0.000139
+        },
+        {
+          "digest": "af6270d447a9e9032b4f9316798669c0",
+          "sql": "SELECT `id` , `user_id` , `real_name` , `id_card` , `gender` , `birth_date` , `phone` , `service_area` , `service_region_code` , `longitude` , `latitude` , `available_time` , `introduction` , `certificate_no` , `health_cert_expire` , `audit_status` , `reject_reason` , `audit_admin_id` , `audit_time` , `work_status` , `score` , `review_count` , `order_count` , `accept_count` , `remark` , `create_time` , `update_time` , `deleted` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` = ? ) ORDER BY `id` ASC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000202
+        },
+        {
+          "digest": "4fb7a18e9c79f52cc4fe67dcb9491781",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `id` = ? AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000328
+        }
+      ]
+    },
+    {
+      "name": "family.order.timeline",
+      "method": "GET",
+      "path": "/api/order/9010197/timeline",
+      "role": "fam001",
+      "note": "OrderServiceImpl",
+      "http": 200,
+      "sql_count": 2,
+      "iterations": 20,
+      "p50_ms": 6.74,
+      "p95_ms": 9.82,
+      "p99_ms": 11.05,
+      "mean_ms": 7.06,
+      "min_ms": 6.03,
+      "max_ms": 11.05,
+      "sql": [
+        {
+          "digest": "4fb7a18e9c79f52cc4fe67dcb9491781",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `id` = ? AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000439
+        },
+        {
+          "digest": "2ff48f6873133e28aaffbe91ccfb04e6",
+          "sql": "SELECT `id` , `order_id` , `from_status` , `to_status` , `operator_id` , `operator_name` , `operator_role` , `remark` , `is_force` , `operate_time` , `create_time` , `update_time` , `deleted` FROM `order_status_log` WHERE `deleted` = ? AND ( `order_id` = ? ) ORDER BY `operate_time` ASC , `id` ASC",
+          "count": 1,
+          "seconds": 0.000221
+        }
+      ]
+    },
+    {
+      "name": "family.order.fulfillment",
+      "method": "GET",
+      "path": "/api/order/9010197/fulfillment",
+      "role": "fam001",
+      "note": "FulfillmentServiceImpl",
+      "http": 200,
+      "sql_count": 2,
+      "iterations": 20,
+      "p50_ms": 5.77,
+      "p95_ms": 7.75,
+      "p99_ms": 19.04,
+      "mean_ms": 6.56,
+      "min_ms": 5.08,
+      "max_ms": 19.04,
+      "sql": [
+        {
+          "digest": "4fb7a18e9c79f52cc4fe67dcb9491781",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `id` = ? AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000296
+        },
+        {
+          "digest": "78ac30868030932000e8191e7a4038c6",
+          "sql": "SELECT `id` , `order_id` , `event_type` , `from_risk` , `to_risk` , `trigger_source` , `operator_id` , `operator_role` , `remark` , `operate_time` , `create_time` , `update_time` , `deleted` FROM `order_fulfillment_event` WHERE `deleted` = ? AND ( `order_id` = ? ) ORDER BY `operate_time` ASC , `id` ASC",
+          "count": 1,
+          "seconds": 0.000191
+        }
+      ]
+    },
+    {
+      "name": "family.order.hall",
+      "method": "GET",
+      "path": "/api/order/hall?page=1&size=10",
+      "role": "comp009",
+      "note": "陪诊大厅",
+      "http": 200,
+      "sql_count": 3,
+      "iterations": 20,
+      "p50_ms": 7.68,
+      "p95_ms": 14.02,
+      "p99_ms": 16.04,
+      "mean_ms": 8.7,
+      "min_ms": 6.64,
+      "max_ms": 16.04,
+      "sql": [
+        {
+          "digest": "af6270d447a9e9032b4f9316798669c0",
+          "sql": "SELECT `id` , `user_id` , `real_name` , `id_card` , `gender` , `birth_date` , `phone` , `service_area` , `service_region_code` , `longitude` , `latitude` , `available_time` , `introduction` , `certificate_no` , `health_cert_expire` , `audit_status` , `reject_reason` , `audit_admin_id` , `audit_time` , `work_status` , `score` , `review_count` , `order_count` , `accept_count` , `remark` , `create_time` , `update_time` , `deleted` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` = ? ) ORDER BY `id` ASC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000293
+        },
+        {
+          "digest": "4f753fca27e399255fba7772db03e226",
+          "sql": "SELECT `id` , `order_id` , `companion_id` , `reason` , `reject_time` , `create_time` , `update_time` , `deleted` FROM `order_reject_log` WHERE `deleted` = ? AND ( `companion_id` = ? )",
+          "count": 1,
+          "seconds": 0.000181
+        },
+        {
+          "digest": "99644678025d184201d39a9e4ad028e2",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `deleted` = ? AND ( STATUS = ? AND `companion_id` IS NULL AND `visit_time` > ? ) ORDER BY `visit_time` ASC , `id` ASC",
+          "count": 1,
+          "seconds": 0.000198
+        }
+      ]
+    },
+    {
+      "name": "family.medication.plan",
+      "method": "GET",
+      "path": "/api/medication/plan?page=1&size=10",
+      "role": "fam001",
+      "note": "MedicationServiceImpl",
+      "http": 200,
+      "sql_count": 0,
+      "iterations": 20,
+      "p50_ms": 1.86,
+      "p95_ms": 2.41,
+      "p99_ms": 2.51,
+      "mean_ms": 1.88,
+      "min_ms": 1.56,
+      "max_ms": 2.51,
+      "sql": []
+    },
+    {
+      "name": "family.medication.calendar",
+      "method": "GET",
+      "path": "/api/medication/task/calendar?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "fam001",
+      "note": "MedicationServiceImpl",
+      "http": 200,
+      "sql_count": 0,
+      "iterations": 20,
+      "p50_ms": 2.16,
+      "p95_ms": 2.6,
+      "p99_ms": 3.34,
+      "mean_ms": 2.21,
+      "min_ms": 1.72,
+      "max_ms": 3.34,
+      "sql": []
+    },
+    {
+      "name": "family.elder.page",
+      "method": "GET",
+      "path": "/api/user/elder?page=1&size=10",
+      "role": "fam001",
+      "note": "ElderServiceImpl",
+      "http": 200,
+      "sql_count": 3,
+      "iterations": 20,
+      "p50_ms": 7.31,
+      "p95_ms": 8.03,
+      "p99_ms": 30.02,
+      "mean_ms": 8.44,
+      "min_ms": 6.74,
+      "max_ms": 30.02,
+      "sql": [
+        {
+          "digest": "65d29679070be7431a39144f06993afa",
+          "sql": "SELECT `id` , `family_id` , `elder_id` , `relation` , `bind_type` , `is_default` , STATUS , `bind_time` , `unbind_time` , `create_time` , `update_time` , `deleted` FROM `family_elder_relation` WHERE `deleted` = ? AND ( `family_id` = ? AND STATUS = ? )",
+          "count": 1,
+          "seconds": 0.000324
+        },
+        {
+          "digest": "26e9e87ace5a52654558ab84f796c00e",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `elder_profile` WHERE `deleted` = ? AND ( `id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000185
+        },
+        {
+          "digest": "a3e7ba7d08108c07458855e90ca43309",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` , `id_card` , `phone` , `address` , `emergency_contact` , `emergency_phone` , `medical_history` , `allergy_history` , `mobility_level` , `favorite_hospital` , `bind_status` , `create_by` , `remark` , `create_time` , `update_time` , `deleted` FROM `elder_profile` WHERE `deleted` = ? AND ( `id` IN (...) ) ORDER BY `create_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000158
+        }
+      ]
+    },
+    {
+      "name": "family.elder.health.overview",
+      "method": "GET",
+      "path": "/api/elder/health/overview?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "elder001",
+      "note": "ElderHealthServiceImpl",
+      "http": 200,
+      "sql_count": 13,
+      "iterations": 20,
+      "p50_ms": 25.26,
+      "p95_ms": 27.78,
+      "p99_ms": 28.56,
+      "mean_ms": 25.57,
+      "min_ms": 23.99,
+      "max_ms": 28.56,
+      "sql": [
+        {
+          "digest": "242c90f96646aefc7245648cd3b040cd",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` , `id_card` , `phone` , `address` , `emergency_contact` , `emergency_phone` , `medical_history` , `allergy_history` , `mobility_level` , `favorite_hospital` , `bind_status` , `create_by` , `remark` , `create_time` , `update_time` , `deleted` FROM `elder_profile` WHERE `deleted` = ? AND ( `user_id` = ? ) ORDER BY `id` ASC",
+          "count": 1,
+          "seconds": 0.0002
+        },
+        {
+          "digest": "209f406b1cfd3053ddd1a022b7333dfb",
+          "sql": "SELECT `id` , `username` , PASSWORD , `nickname` , `real_name` , `phone` , `avatar` , ROLE , STATUS , `need_change_password` , `last_login_time` , `last_login_ip` , `remark` , `create_time` , `update_time` , `deleted` FROM `sys_user` WHERE `id` = ? AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.00025
+        },
+        {
+          "digest": "71ec5a26c125d28d506a5648c14fc115",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` , `id_card` , `phone` , `address` , `emergency_contact` , `emergency_phone` , `medical_history` , `allergy_history` , `mobility_level` , `favorite_hospital` , `bind_status` , `create_by` , `remark` , `create_time` , `update_time` , `deleted` FROM `elder_profile` WHERE `id` = ? AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000111
+        },
+        {
+          "digest": "867951d4a8e960558b456b931f0aaa02",
+          "sql": "SELECT `elder_id` AS `elderId` , COUNT ( * ) AS `total` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `taken` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `lateTaken` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `missed` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `pending` FROM ( SELECT `elder_id` , CASE WHEN STATUS = ? THEN ? WHEN `was_missed` = ? AND STATUS = ? THEN ? WHEN STATUS = ? THEN ? ELSE ? END AS `bucket` FROM `medication_task` WHERE `deleted` = ? AND `elder_id` IN (...) AND `plan_date` BETWEEN ? AND ? ) `t` GROUP BY `elder_id`",
+          "count": 1,
+          "seconds": 0.000299
+        },
+        {
+          "digest": "468552cc0616d1981ea54a9915b82361",
+          "sql": "SELECT `elder_id` AS `elderId` , SUM ( CASE WHEN STATUS IN (...) THEN ? ELSE ? END ) AS `orderCount` , COUNT ( DISTINCTROW CASE WHEN STATUS IN (...) THEN `companion_id` END ) AS `companionCount` , MAX ( CASE WHEN STATUS IN (...) THEN `visit_time` END ) AS `lastVisitAt` , MAX ( `visit_time` ) AS `lastActivityAt` FROM `companion_order` WHERE `deleted` = ? AND `elder_id` IN (...) AND `visit_time` BETWEEN ? AND ? GROUP BY `elder_id`",
+          "count": 1,
+          "seconds": 0.000233
+        },
+        {
+          "digest": "95670e7a48e438f52c3feef97e07c777",
+          "sql": "SELECT `elder_id` AS `elderId` , SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) AS `waitingOrders` , SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) AS `toReviewOrders` , SUM ( CASE WHEN STATUS = ? AND `fulfillment_risk` IN (...) THEN ? ELSE ? END ) AS `riskOrders` FROM `companion_order` WHERE `deleted` = ? AND `elder_id` IN (...) GROUP BY `elder_id`",
+          "count": 1,
+          "seconds": 0.000155
+        },
+        {
+          "digest": "75f3dd537c3604213c7d3e0b22d29031",
+          "sql": "SELECT `elder_id` AS `elderId` , COUNT ( * ) AS `total` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `taken` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `lateTaken` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `missed` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `pending` FROM ( SELECT `elder_id` , CASE WHEN STATUS = ? THEN ? WHEN `was_missed` = ? AND STATUS = ? THEN ? WHEN STATUS = ? THEN ? ELSE ? END AS `bucket` FROM `medication_task` WHERE `deleted` = ? AND `elder_id` IN (...) AND `plan_date` = ? ) `t` GROUP BY `elder_id`",
+          "count": 1,
+          "seconds": 0.000166
+        },
+        {
+          "digest": "6b1338bfdaa966362ba606bbf4ccd4d5",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `deleted` = ? AND ( `elder_id` = ? AND ( ( `create_time` >= ? AND `create_time` < ? ) OR ( `visit_time` >= ? AND `visit_time` < ? ) ) ) ORDER BY `create_time` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000267
+        },
+        {
+          "digest": "95cbd3ef5daa4ed9e9737fe1308b1659",
+          "sql": "SELECT `id` , `order_id` , `order_no` , `family_id` , `elder_id` , `companion_id` , `score` , `tags` , `content` , `is_anonymous` , `companion_reply` , `reply_time` , `is_valid` , `review_seq` , `create_time` , `update_time` , `deleted` FROM `order_review` WHERE `deleted` = ? AND ( `order_id` IN (...) AND `create_time` >= ? AND `create_time` < ? ) LIMIT ?",
+          "count": 1,
+          "seconds": 0.000293
+        },
+        {
+          "digest": "87555de380becb80a79fc846374846f0",
+          "sql": "SELECT `id` , `order_id` , `companion_id` , `node` , `node_sort` , `longitude` , `latitude` , `address` , `distance` , `is_abnormal` , `photos` , `remark` , `checkin_time` , `create_time` , `update_time` , `deleted` FROM `order_checkin` WHERE `deleted` = ? AND ( `order_id` IN (...) AND `checkin_time` >= ? AND `checkin_time` < ? ) ORDER BY `checkin_time` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000267
+        },
+        {
+          "digest": "0c41d99b9010a7fd57793238950fec9f",
+          "sql": "SELECT `id` , `plan_id` , `elder_id` , `medicine_id` , `medicine_name` , `dosage` , `meal_relation` , `plan_date` , `plan_time` , STATUS , `was_missed` , `confirm_time` , `confirm_by` , `confirm_remark` , `notify_sent` , `notify_level` , `notify_time` , `create_time` , `update_time` , `deleted` FROM `medication_task` WHERE `deleted` = ? AND ( `elder_id` = ? AND `plan_time` >= ? AND `plan_time` < ? ) ORDER BY `plan_time` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000345
+        },
+        {
+          "digest": "d29282dab649d4dd87f57f2e8ae6f402",
+          "sql": "SELECT `id` , `receiver_id` , `sender_id` , TYPE , `title` , `content` , `biz_type` , `biz_id` , `link_url` , `is_read` , `read_time` , `receiver_deleted` , `create_time` , `update_time` , `deleted` FROM `internal_message` WHERE `deleted` = ? AND ( `receiver_id` = ? AND TYPE IN (...) AND `create_time` >= ? AND `create_time` < ? ) ORDER BY `create_time` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000275
+        },
+        {
+          "digest": "3d6cd56ac49c2839b8e5ad17c86a1f22",
+          "sql": "SELECT `id` , `order_id` , `elder_id` , `family_id` , `companion_id` , `remark` , `last_operator_id` , `last_operate_time` , `create_time` , `update_time` , `deleted` FROM `aftercare_checklist` WHERE `deleted` = ? AND ( `elder_id` = ? AND `create_time` >= ? AND `create_time` < ? ) ORDER BY `create_time` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000161
+        }
+      ]
+    },
+    {
+      "name": "family.elder.vitals",
+      "method": "GET",
+      "path": "/api/elder/vitals?page=1&size=10",
+      "role": "elder001",
+      "note": "ElderHealthServiceImpl",
+      "http": 200,
+      "sql_count": 4,
+      "iterations": 20,
+      "p50_ms": 10.35,
+      "p95_ms": 12.56,
+      "p99_ms": 14.48,
+      "mean_ms": 10.75,
+      "min_ms": 9.24,
+      "max_ms": 14.48,
+      "sql": [
+        {
+          "digest": "242c90f96646aefc7245648cd3b040cd",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` , `id_card` , `phone` , `address` , `emergency_contact` , `emergency_phone` , `medical_history` , `allergy_history` , `mobility_level` , `favorite_hospital` , `bind_status` , `create_by` , `remark` , `create_time` , `update_time` , `deleted` FROM `elder_profile` WHERE `deleted` = ? AND ( `user_id` = ? ) ORDER BY `id` ASC",
+          "count": 1,
+          "seconds": 0.000178
+        },
+        {
+          "digest": "209f406b1cfd3053ddd1a022b7333dfb",
+          "sql": "SELECT `id` , `username` , PASSWORD , `nickname` , `real_name` , `phone` , `avatar` , ROLE , STATUS , `need_change_password` , `last_login_time` , `last_login_ip` , `remark` , `create_time` , `update_time` , `deleted` FROM `sys_user` WHERE `id` = ? AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.00037
+        },
+        {
+          "digest": "17efd38e9d625942f3287c6810b4477e",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `vital_sign_record` WHERE `deleted` = ? AND ( `elder_id` = ? AND `measured_at` >= ? AND `measured_at` < ? )",
+          "count": 1,
+          "seconds": 0.000209
+        },
+        {
+          "digest": "00632d757d447869cd36bc52d99a07fb",
+          "sql": "SELECT `id` , `elder_id` , `vital_type` , `measured_at` , `systolic` , `diastolic` , `glucose_value` , `glucose_context` , `weight_kg` , `source_type` , `operator_user_id` , `order_id` , `create_time` , `update_time` , `deleted` FROM `vital_sign_record` WHERE `deleted` = ? AND ( `elder_id` = ? AND `measured_at` >= ? AND `measured_at` < ? ) ORDER BY `measured_at` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000239
+        }
+      ]
+    },
+    {
+      "name": "family.message.list",
+      "method": "GET",
+      "path": "/api/message?page=1&size=10",
+      "role": "fam001",
+      "note": "MessageServiceImpl",
+      "http": 200,
+      "sql_count": 2,
+      "iterations": 20,
+      "p50_ms": 6.61,
+      "p95_ms": 7.5,
+      "p99_ms": 8.99,
+      "mean_ms": 6.73,
+      "min_ms": 6.01,
+      "max_ms": 8.99,
+      "sql": [
+        {
+          "digest": "7f5a1321188be931847b9140862705d0",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `internal_message` WHERE `deleted` = ? AND ( `receiver_id` = ? AND `receiver_deleted` = ? )",
+          "count": 1,
+          "seconds": 0.000357
+        },
+        {
+          "digest": "cd92760b304ca7199a08d6ccdd07c099",
+          "sql": "SELECT `id` , `receiver_id` , `sender_id` , TYPE , `title` , `content` , `biz_type` , `biz_id` , `link_url` , `is_read` , `read_time` , `receiver_deleted` , `create_time` , `update_time` , `deleted` FROM `internal_message` WHERE `deleted` = ? AND ( `receiver_id` = ? AND `receiver_deleted` = ? ) ORDER BY `create_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000292
+        }
+      ]
+    },
+    {
+      "name": "family.chat.conversations",
+      "method": "GET",
+      "path": "/api/chat/conversations?page=1&size=10",
+      "role": "fam001",
+      "note": "ChatServiceImpl",
+      "http": 200,
+      "sql_count": 6,
+      "iterations": 20,
+      "p50_ms": 12.07,
+      "p95_ms": 14.69,
+      "p99_ms": 22.79,
+      "mean_ms": 12.71,
+      "min_ms": 10.87,
+      "max_ms": 22.79,
+      "sql": [
+        {
+          "digest": "4e2f70ebe06c883a610a49f97af6dae3",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `companion_order` `o` WHERE `o` . `deleted` = ? AND `o` . `companion_id` IS NOT NULL AND ( ( ? = ? AND `o` . `family_id` = ? ) OR ( ? = ? AND `o` . `companion_id` = ? ) )",
+          "count": 1,
+          "seconds": 0.000345
+        },
+        {
+          "digest": "ce391751ab0f7f643e4603f129a77ffd",
+          "sql": "SELECT `o` . * FROM `companion_order` `o` WHERE `o` . `deleted` = ? AND `o` . `companion_id` IS NOT NULL AND ( ( ? = ? AND `o` . `family_id` = ? ) OR ( ? = ? AND `o` . `companion_id` = ? ) ) ORDER BY ( SELECT MAX ( `m` . `id` ) FROM `chat_message` `m` WHERE `m` . `order_id` = `o` . `id` AND `m` . `deleted` = ? ) DESC , `o` . `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000327
+        },
+        {
+          "digest": "3bea973e081d559091d94bc40719b31e",
+          "sql": "SELECT `m` . * FROM `chat_message` `m` WHERE `m` . `id` IN ( SELECT MAX ( `id` ) FROM `chat_message` WHERE `deleted` = ? AND `order_id` IN (...) GROUP BY `order_id` )",
+          "count": 1,
+          "seconds": 0.000421
+        },
+        {
+          "digest": "60788fd7a5dd49f83689a3ba3775d266",
+          "sql": "SELECT `m` . `order_id` AS `orderId` , COUNT ( * ) AS `messageCount` , SUM ( CASE WHEN `m` . `id` > COALESCE ( `c` . `last_read_message_id` , ? ) AND `m` . `sender_id` != ? THEN ? ELSE ? END ) AS `unreadCount` FROM `chat_message` `m` LEFT JOIN `chat_read_cursor` `c` ON `c` . `order_id` = `m` . `order_id` AND `c` . `user_id` = ? AND `c` . `deleted` = ? WHERE `m` . `deleted` = ? AND `m` . `order_id` IN (...) GROUP BY `m` . `order_id`",
+          "count": 1,
+          "seconds": 0.000182
+        },
+        {
+          "digest": "d9a6f07548e23644c95c96cd0ece1474",
+          "sql": "SELECT `id` , `username` , PASSWORD , `nickname` , `real_name` , `phone` , `avatar` , ROLE , STATUS , `need_change_password` , `last_login_time` , `last_login_ip` , `remark` , `create_time` , `update_time` , `deleted` FROM `sys_user` WHERE `id` IN (...) AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000132
+        },
+        {
+          "digest": "58bb7cb77637bdec95e5c2a8441447be",
+          "sql": "SELECT `id` , `user_id` , `real_name` , `id_card` , `gender` , `birth_date` , `phone` , `service_area` , `service_region_code` , `longitude` , `latitude` , `available_time` , `introduction` , `certificate_no` , `health_cert_expire` , `audit_status` , `reject_reason` , `audit_admin_id` , `audit_time` , `work_status` , `score` , `review_count` , `order_count` , `accept_count` , `remark` , `create_time` , `update_time` , `deleted` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000146
+        }
+      ]
+    },
+    {
+      "name": "family.exam-report.page",
+      "method": "GET",
+      "path": "/api/exam-report?page=1&size=10",
+      "role": "fam001",
+      "note": "ExamReportServiceImpl",
+      "http": 200,
+      "sql_count": 0,
+      "iterations": 20,
+      "p50_ms": 1.3,
+      "p95_ms": 1.77,
+      "p99_ms": 1.82,
+      "mean_ms": 1.37,
+      "min_ms": 1.15,
+      "max_ms": 1.82,
+      "sql": []
+    },
+    {
+      "name": "family.aftercare",
+      "method": "GET",
+      "path": "/api/aftercare/order/9010197",
+      "role": "fam001",
+      "note": "AftercareServiceImpl",
+      "http": 200,
+      "sql_count": 7,
+      "iterations": 20,
+      "p50_ms": 4.92,
+      "p95_ms": 5.49,
+      "p99_ms": 5.67,
+      "mean_ms": 4.96,
+      "min_ms": 4.45,
+      "max_ms": 5.67,
+      "sql": [
+        {
+          "digest": "3d810e392871e7f6498fdafe6b251462",
+          "sql": "SET `autocommit` = ?",
+          "count": 2,
+          "seconds": 7.1e-05
+        },
+        {
+          "digest": "1d0ba376e273b9d622641124d8c59264",
+          "sql": "COMMIT",
+          "count": 1,
+          "seconds": 4.2e-05
+        },
+        {
+          "digest": "4fb7a18e9c79f52cc4fe67dcb9491781",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `id` = ? AND `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000235
+        },
+        {
+          "digest": "3bdacaff2eaeab76cac02b1d1e08b4d8",
+          "sql": "SET SESSION TRANSACTION READ ONLY",
+          "count": 1,
+          "seconds": 0.000102
+        },
+        {
+          "digest": "57db042fe2cb28b8a3c3adaf169c20af",
+          "sql": "SELECT `id` , `order_id` , `elder_id` , `family_id` , `companion_id` , `remark` , `last_operator_id` , `last_operate_time` , `create_time` , `update_time` , `deleted` FROM `aftercare_checklist` WHERE `deleted` = ? AND ( `order_id` = ? ) LIMIT ?",
+          "count": 1,
+          "seconds": 0.000122
+        },
+        {
+          "digest": "9a38748f1acae2537e6dd3a14ab8c6b4",
+          "sql": "SET SESSION TRANSACTION READ WRITE",
+          "count": 1,
+          "seconds": 2.6e-05
+        }
+      ]
+    },
+    {
+      "name": "companion.workbench",
+      "method": "GET",
+      "path": "/api/statistics/companion/me?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "comp009",
+      "note": "CompanionStatisticsServiceImpl",
+      "http": 200,
+      "sql_count": 2,
+      "iterations": 20,
+      "p50_ms": 4.16,
+      "p95_ms": 7.88,
+      "p99_ms": 8.84,
+      "mean_ms": 4.54,
+      "min_ms": 3.59,
+      "max_ms": 8.84,
+      "sql": [
+        {
+          "digest": "450898f8a778864706cbcf9feebee675",
+          "sql": "SELECT COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN ? ELSE ? END ) , ? ) AS `completedCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `cancelledCount` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) AND `start_time` IS NOT NULL AND `finish_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `start_time` , `finish_time` ) ELSE ? END ) , ? ) AS `serviceMinutes` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN COALESCE ( `actual_fee` , `fee` ) ELSE ? END ) , ? ) AS `income` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN `fee` ELSE ? END ) , ? ) AS `orderAmount` FROM `companion_order` WHERE `deleted` = ? AND `companion_id` = ? AND `visit_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000386
+        },
+        {
+          "digest": "e4df003dfcd63d3ac36b61109bf41058",
+          "sql": "SELECT `score` FROM `companion_profile` WHERE `deleted` = ? AND `user_id` = ?",
+          "count": 1,
+          "seconds": 0.000137
+        }
+      ]
+    },
+    {
+      "name": "companion.me.trend",
+      "method": "GET",
+      "path": "/api/statistics/companion/me/trend?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "comp009",
+      "note": "CompanionStatisticsServiceImpl",
+      "http": 200,
+      "sql_count": 1,
+      "iterations": 20,
+      "p50_ms": 2.96,
+      "p95_ms": 4.23,
+      "p99_ms": 20.7,
+      "mean_ms": 3.95,
+      "min_ms": 2.6,
+      "max_ms": 20.7,
+      "sql": [
+        {
+          "digest": "760c81b933dafd53c2da10e202bfb819",
+          "sql": "SELECT `DATE_FORMAT` ( `visit_time` , ? ) AS `d` , STATUS , COUNT ( * ) AS `cnt` FROM `companion_order` WHERE `deleted` = ? AND `companion_id` = ? AND `visit_time` BETWEEN ? AND ? GROUP BY `d` , STATUS",
+          "count": 1,
+          "seconds": 0.000352
+        }
+      ]
+    },
+    {
+      "name": "companion.me.income",
+      "method": "GET",
+      "path": "/api/statistics/companion/me/income?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "comp009",
+      "note": "CompanionStatisticsServiceImpl",
+      "http": 200,
+      "sql_count": 3,
+      "iterations": 20,
+      "p50_ms": 5.36,
+      "p95_ms": 5.62,
+      "p99_ms": 5.72,
+      "mean_ms": 5.32,
+      "min_ms": 4.81,
+      "max_ms": 5.72,
+      "sql": [
+        {
+          "digest": "450898f8a778864706cbcf9feebee675",
+          "sql": "SELECT COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN ? ELSE ? END ) , ? ) AS `completedCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `cancelledCount` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) AND `start_time` IS NOT NULL AND `finish_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `start_time` , `finish_time` ) ELSE ? END ) , ? ) AS `serviceMinutes` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN COALESCE ( `actual_fee` , `fee` ) ELSE ? END ) , ? ) AS `income` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN `fee` ELSE ? END ) , ? ) AS `orderAmount` FROM `companion_order` WHERE `deleted` = ? AND `companion_id` = ? AND `visit_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000577
+        },
+        {
+          "digest": "abe81b46e7ac7df54cddbd4e619bd2a6",
+          "sql": "SELECT `payment_status` AS `paymentStatus` , COALESCE ( SUM ( COALESCE ( `actual_fee` , `fee` ) ) , ? ) AS `amount` FROM `companion_order` WHERE `deleted` = ? AND `companion_id` = ? AND `visit_time` BETWEEN ? AND ? AND STATUS IN (...) GROUP BY `payment_status`",
+          "count": 1,
+          "seconds": 0.000288
+        },
+        {
+          "digest": "405d9fc1df2756581a0709f0d7ce39b7",
+          "sql": "SELECT `f` . `item_type` AS `itemType` , COALESCE ( SUM ( `f` . `amount` ) , ? ) AS `amount` FROM `order_fee_item` `f` JOIN `companion_order` `o` ON `o` . `id` = `f` . `order_id` AND `o` . `deleted` = ? WHERE `f` . `deleted` = ? AND `o` . `companion_id` = ? AND `o` . `visit_time` BETWEEN ? AND ? AND `o` . `status` IN (...) GROUP BY `f` . `item_type`",
+          "count": 1,
+          "seconds": 0.000232
+        }
+      ]
+    },
+    {
+      "name": "admin.statistics.overview",
+      "method": "GET",
+      "path": "/api/statistics/overview?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "admin",
+      "note": "StatisticsServiceImpl",
+      "http": 200,
+      "sql_count": 7,
+      "iterations": 20,
+      "p50_ms": 15.06,
+      "p95_ms": 17.6,
+      "p99_ms": 18.39,
+      "mean_ms": 15.39,
+      "min_ms": 13.82,
+      "max_ms": 18.39,
+      "sql": [
+        {
+          "digest": "66dec017c7c2fc6b9a21a4f64c225c77",
+          "sql": "SELECT STATUS , COUNT ( * ) AS `cnt` FROM `companion_order` WHERE `deleted` = ? AND `create_time` BETWEEN ? AND ? GROUP BY STATUS",
+          "count": 1,
+          "seconds": 0.000444
+        },
+        {
+          "digest": "bad7502dd1c51aff79a95a4c3028f66f",
+          "sql": "SELECT COUNT ( * ) FROM `sys_user` WHERE `deleted` = ?",
+          "count": 1,
+          "seconds": 0.00016
+        },
+        {
+          "digest": "3e11ed433e9823b21e3ed72949b1861c",
+          "sql": "SELECT COUNT ( * ) FROM `sys_user` WHERE `deleted` = ? AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000149
+        },
+        {
+          "digest": "e06a9a8ad026f34299bb78a292eeb5c6",
+          "sql": "SELECT ROLE , COUNT ( * ) AS `cnt` FROM `sys_user` WHERE `deleted` = ? GROUP BY ROLE",
+          "count": 1,
+          "seconds": 0.000175
+        },
+        {
+          "digest": "0f1f4937cb5bd8283a1a87df930e349a",
+          "sql": "SELECT COUNT ( DISTINCTROW `companion_id` ) FROM `companion_order` WHERE `deleted` = ? AND `companion_id` IS NOT NULL AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000213
+        },
+        {
+          "digest": "9eb35d4aeb8cd9f6c6b3a56019de3463",
+          "sql": "SELECT `ROUND` ( AVG ( TIMESTAMPDIFF ( SQL_TSI_MINUTE , `create_time` , `accept_time` ) ) ) FROM `companion_order` WHERE `deleted` = ? AND `accept_time` IS NOT NULL AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000181
+        },
+        {
+          "digest": "441a41ac3d0053f2229417f18ed98ca8",
+          "sql": "SELECT `d` , COUNT ( * ) AS `total` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `taken` , SUM ( CASE WHEN `bucket` IN (...) THEN ? ELSE ? END ) AS `missed` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `pending` FROM ( SELECT `DATE_FORMAT` ( `plan_time` , ? ) AS `d` , CASE WHEN STATUS = ? THEN ? WHEN `was_missed` = ? AND STATUS = ? THEN ? WHEN STATUS = ? THEN ? ELSE ? END AS `bucket` FROM `medication_task` WHERE `deleted` = ? AND `plan_time` BETWEEN ? AND ? ) `t` GROUP BY `d`",
+          "count": 1,
+          "seconds": 0.001754
+        }
+      ]
+    },
+    {
+      "name": "admin.statistics.companion-rank",
+      "method": "GET",
+      "path": "/api/statistics/companion-rank?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "admin",
+      "note": "StatisticsServiceImpl",
+      "http": 200,
+      "sql_count": 2,
+      "iterations": 20,
+      "p50_ms": 7.01,
+      "p95_ms": 8.76,
+      "p99_ms": 9.04,
+      "mean_ms": 7.2,
+      "min_ms": 6.43,
+      "max_ms": 9.04,
+      "sql": [
+        {
+          "digest": "24cda23183353048c07defa735eae837",
+          "sql": "SELECT `o` . `companion_id` AS `companionId` , COUNT ( * ) AS `orderCount` , SUM ( CASE WHEN `o` . `status` IN (...) THEN ? ELSE ? END ) AS `completedCount` , MAX ( `p` . `score` ) AS `score` FROM `companion_order` `o` JOIN `companion_profile` `p` ON `p` . `user_id` = `o` . `companion_id` AND `p` . `deleted` = ? AND `p` . `audit_status` = ? WHERE `o` . `deleted` = ? AND `o` . `companion_id` IS NOT NULL AND `o` . `create_time` BETWEEN ? AND ? GROUP BY `o` . `companion_id`",
+          "count": 1,
+          "seconds": 0.000565
+        },
+        {
+          "digest": "443623758c261589d624abef1ae58213",
+          "sql": "SELECT `user_id` AS `userId` , `real_name` AS `realName` FROM `companion_profile` WHERE `deleted` = ? AND `user_id` IN (...)",
+          "count": 1,
+          "seconds": 0.000237
+        }
+      ]
+    },
+    {
+      "name": "admin.statistics.order-trend",
+      "method": "GET",
+      "path": "/api/statistics/order-trend?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "admin",
+      "note": "StatisticsServiceImpl",
+      "http": 200,
+      "sql_count": 1,
+      "iterations": 20,
+      "p50_ms": 5.75,
+      "p95_ms": 6.33,
+      "p99_ms": 7.97,
+      "mean_ms": 5.73,
+      "min_ms": 5.12,
+      "max_ms": 7.97,
+      "sql": [
+        {
+          "digest": "45c481675cd7c4923b83f359f751a3a2",
+          "sql": "SELECT `DATE_FORMAT` ( `create_time` , ? ) AS `d` , STATUS , COUNT ( * ) AS `cnt` FROM `companion_order` WHERE `deleted` = ? AND `create_time` BETWEEN ? AND ? GROUP BY `d` , STATUS",
+          "count": 1,
+          "seconds": 0.000424
+        }
+      ]
+    },
+    {
+      "name": "admin.statistics.medication-missed",
+      "method": "GET",
+      "path": "/api/statistics/medication-missed?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "admin",
+      "note": "StatisticsServiceImpl",
+      "http": 200,
+      "sql_count": 1,
+      "iterations": 20,
+      "p50_ms": 7.5,
+      "p95_ms": 8.02,
+      "p99_ms": 8.25,
+      "mean_ms": 7.5,
+      "min_ms": 6.83,
+      "max_ms": 8.25,
+      "sql": [
+        {
+          "digest": "441a41ac3d0053f2229417f18ed98ca8",
+          "sql": "SELECT `d` , COUNT ( * ) AS `total` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `taken` , SUM ( CASE WHEN `bucket` IN (...) THEN ? ELSE ? END ) AS `missed` , SUM ( CASE WHEN `bucket` = ? THEN ? ELSE ? END ) AS `pending` FROM ( SELECT `DATE_FORMAT` ( `plan_time` , ? ) AS `d` , CASE WHEN STATUS = ? THEN ? WHEN `was_missed` = ? AND STATUS = ? THEN ? WHEN STATUS = ? THEN ? ELSE ? END AS `bucket` FROM `medication_task` WHERE `deleted` = ? AND `plan_time` BETWEEN ? AND ? ) `t` GROUP BY `d`",
+          "count": 1,
+          "seconds": 0.001997
+        }
+      ]
+    },
+    {
+      "name": "admin.operations.overview",
+      "method": "GET",
+      "path": "/api/admin/operations/overview?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "admin",
+      "note": "OperationsServiceImpl",
+      "http": 200,
+      "sql_count": 3,
+      "iterations": 20,
+      "p50_ms": 5.25,
+      "p95_ms": 6.36,
+      "p99_ms": 6.58,
+      "mean_ms": 5.44,
+      "min_ms": 4.89,
+      "max_ms": 6.58,
+      "sql": [
+        {
+          "digest": "343d91521980205e7f9c88c120fd4857",
+          "sql": "SELECT ( SELECT COUNT ( * ) FROM `companion_order` WHERE `deleted` = ? AND `create_time` >= ? AND `create_time` < ? ) AS `todayCount` , COUNT ( * ) AS `totalCount` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN ? ELSE ? END ) , ? ) AS `completedCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `cancelledCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `inServiceCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `pendingCount` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) AND `finish_time` IS NOT NULL AND `visit_time` IS NOT NULL AND `finish_time` <= DATE_ADD ( `visit_time` , INTERVAL ? SQL_TSI_MINUTE ) THEN ? ELSE ? END ) , ? ) AS `onTimeCompletedCount` , `ROUND` ( AVG ( CASE WHEN `accept_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `create_time` , `accept_time` ) END ) ) AS `avgAcceptMinutes` , `ROUND` ( AVG ( CASE WHEN `finish_time` IS NOT NULL AND `visit_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `visit_time` , `finish_time` ) END ) ) AS `avgFinishDelayMinutes` , COALESCE ( SUM ( CASE WHEN `fulfillment_risk` = ? THEN ? ELSE ? END ) , ? ) AS `manualRequiredCount` , `ROUND` ( AVG ( CASE WHEN STATUS IN (...) AND `start_time` IS NOT NULL AND `finish_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `start_time` , `finish_time` ) END ) , ? ) AS `avgServiceDurationMinutes` FROM",
+          "count": 1,
+          "seconds": 0.000525
+        },
+        {
+          "digest": "96cf48ddfe1bfb3fda09191784712cca",
+          "sql": "SELECT COUNT ( DISTINCTROW `order_id` ) AS `complaintOrderCount` , COUNT ( * ) AS `complaintCount` , COUNT ( DISTINCTROW CASE WHEN `target_role` = ? THEN `target_user_id` END ) AS `involvedCompanionCount` FROM `complaint` WHERE `deleted` = ? AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000241
+        },
+        {
+          "digest": "25072b958fc737061e3c0b0af23c53ec",
+          "sql": "SELECT `ROUND` ( AVG ( `score` ) , ? ) AS `averageScore` , COUNT ( * ) AS `reviewCount` FROM `order_review` WHERE `deleted` = ? AND `is_valid` = ? AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000158
+        }
+      ]
+    },
+    {
+      "name": "admin.operations.exceptions",
+      "method": "GET",
+      "path": "/api/admin/operations/exceptions?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "admin",
+      "note": "OperationsServiceImpl",
+      "http": 200,
+      "sql_count": 4,
+      "iterations": 20,
+      "p50_ms": 11.99,
+      "p95_ms": 13.14,
+      "p99_ms": 16.87,
+      "mean_ms": 12.27,
+      "min_ms": 11.2,
+      "max_ms": 16.87,
+      "sql": [
+        {
+          "digest": "58eeca73f9b825b35864981195ba1646",
+          "sql": "SELECT COALESCE ( `fulfillment_risk` , ? ) AS `risk` , COUNT ( * ) AS `cnt` FROM `companion_order` WHERE `deleted` = ? AND STATUS = ? GROUP BY COALESCE ( `fulfillment_risk` , ? )",
+          "count": 1,
+          "seconds": 0.000365
+        },
+        {
+          "digest": "a5203e5ac6a25958c401623fb1ced517",
+          "sql": "SELECT `c` . `target_user_id` AS `companionId` , COUNT ( DISTINCTROW `c` . `order_id` ) AS `complaintCount` , COALESCE ( `o` . `orderCount` , ? ) AS `orderCount` FROM `complaint` `c` LEFT JOIN ( SELECT `companion_id` , COUNT ( * ) AS `orderCount` FROM `companion_order` WHERE `deleted` = ? AND `companion_id` IS NOT NULL AND `create_time` BETWEEN ? AND ? GROUP BY `companion_id` ) `o` ON `o` . `companion_id` = `c` . `target_user_id` WHERE `c` . `deleted` = ? AND `c` . `target_role` = ? AND `c` . `create_time` BETWEEN ? AND ? GROUP BY `c` . `target_user_id` , `o` . `orderCount`",
+          "count": 1,
+          "seconds": 0.000335
+        },
+        {
+          "digest": "7787ea5cc387e630ce0e76c004dedce4",
+          "sql": "SELECT COUNT ( * ) FROM ( SELECT CASE WHEN STATUS = ? THEN ? WHEN `was_missed` = ? AND STATUS = ? THEN ? WHEN STATUS = ? THEN ? ELSE ? END AS `bucket` FROM `medication_task` WHERE `deleted` = ? AND `plan_time` BETWEEN ? AND ? ) `t` WHERE `t` . `bucket` IN (...)",
+          "count": 1,
+          "seconds": 0.00093
+        },
+        {
+          "digest": "4f2a99a81f80dfd33137ad5aa496c784",
+          "sql": "SELECT `o` . `id` AS `orderId` , MAX ( `x` . `plan_time` ) AS `lastPlanTime` FROM ( SELECT `elder_id` , `plan_time` , CASE WHEN STATUS = ? THEN ? WHEN `was_missed` = ? AND STATUS = ? THEN ? WHEN STATUS = ? THEN ? ELSE ? END AS `bucket` FROM `medication_task` WHERE `deleted` = ? AND `plan_time` BETWEEN ? AND ? ) `x` JOIN `companion_order` `o` ON `o` . `deleted` = ? AND `o` . `elder_id` = `x` . `elder_id` WHERE `x` . `bucket` IN (...) GROUP BY `o` . `id` ORDER BY `lastPlanTime` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.003748
+        }
+      ]
+    },
+    {
+      "name": "admin.operations.health",
+      "method": "GET",
+      "path": "/api/admin/operations/health?startDate=2026-11-08&endDate=2026-12-08",
+      "role": "admin",
+      "note": "OperationsServiceImpl",
+      "http": 200,
+      "sql_count": 4,
+      "iterations": 20,
+      "p50_ms": 6.54,
+      "p95_ms": 7.88,
+      "p99_ms": 24.03,
+      "mean_ms": 7.5,
+      "min_ms": 5.87,
+      "max_ms": 24.03,
+      "sql": [
+        {
+          "digest": "343d91521980205e7f9c88c120fd4857",
+          "sql": "SELECT ( SELECT COUNT ( * ) FROM `companion_order` WHERE `deleted` = ? AND `create_time` >= ? AND `create_time` < ? ) AS `todayCount` , COUNT ( * ) AS `totalCount` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN ? ELSE ? END ) , ? ) AS `completedCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `cancelledCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `inServiceCount` , COALESCE ( SUM ( CASE WHEN STATUS = ? THEN ? ELSE ? END ) , ? ) AS `pendingCount` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) AND `finish_time` IS NOT NULL AND `visit_time` IS NOT NULL AND `finish_time` <= DATE_ADD ( `visit_time` , INTERVAL ? SQL_TSI_MINUTE ) THEN ? ELSE ? END ) , ? ) AS `onTimeCompletedCount` , `ROUND` ( AVG ( CASE WHEN `accept_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `create_time` , `accept_time` ) END ) ) AS `avgAcceptMinutes` , `ROUND` ( AVG ( CASE WHEN `finish_time` IS NOT NULL AND `visit_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `visit_time` , `finish_time` ) END ) ) AS `avgFinishDelayMinutes` , COALESCE ( SUM ( CASE WHEN `fulfillment_risk` = ? THEN ? ELSE ? END ) , ? ) AS `manualRequiredCount` , `ROUND` ( AVG ( CASE WHEN STATUS IN (...) AND `start_time` IS NOT NULL AND `finish_time` IS NOT NULL THEN TIMESTAMPDIFF ( SQL_TSI_MINUTE , `start_time` , `finish_time` ) END ) , ? ) AS `avgServiceDurationMinutes` FROM",
+          "count": 1,
+          "seconds": 0.000517
+        },
+        {
+          "digest": "96cf48ddfe1bfb3fda09191784712cca",
+          "sql": "SELECT COUNT ( DISTINCTROW `order_id` ) AS `complaintOrderCount` , COUNT ( * ) AS `complaintCount` , COUNT ( DISTINCTROW CASE WHEN `target_role` = ? THEN `target_user_id` END ) AS `involvedCompanionCount` FROM `complaint` WHERE `deleted` = ? AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000172
+        },
+        {
+          "digest": "25072b958fc737061e3c0b0af23c53ec",
+          "sql": "SELECT `ROUND` ( AVG ( `score` ) , ? ) AS `averageScore` , COUNT ( * ) AS `reviewCount` FROM `order_review` WHERE `deleted` = ? AND `is_valid` = ? AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000215
+        },
+        {
+          "digest": "39f7f27b567f3661942cbf9d53094816",
+          "sql": "SELECT COUNT ( DISTINCTROW `companion_id` ) AS `activeCompanionCount` , COUNT ( * ) AS `totalOrderCount` , COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN COALESCE ( `actual_fee` , `fee` ) ELSE ? END ) , ? ) AS `totalIncome` , `ROUND` ( COUNT ( * ) / `NULLIF` ( COUNT ( DISTINCTROW `companion_id` ) , ? ) , ? ) AS `avgOrdersPerCompanion` , `ROUND` ( COALESCE ( SUM ( CASE WHEN STATUS IN (...) THEN COALESCE ( `actual_fee` , `fee` ) ELSE ? END ) , ? ) / `NULLIF` ( COUNT ( DISTINCTROW `companion_id` ) , ? ) , ? ) AS `avgIncomePerCompanion` FROM `companion_order` WHERE `deleted` = ? AND `companion_id` IS NOT NULL AND `create_time` BETWEEN ? AND ?",
+          "count": 1,
+          "seconds": 0.000356
+        }
+      ]
+    },
+    {
+      "name": "admin.user.list",
+      "method": "GET",
+      "path": "/api/admin/user?page=1&size=10",
+      "role": "admin",
+      "note": "AdminServiceImpl",
+      "http": 200,
+      "sql_count": 3,
+      "iterations": 20,
+      "p50_ms": 8.09,
+      "p95_ms": 9.17,
+      "p99_ms": 10.52,
+      "mean_ms": 8.13,
+      "min_ms": 7.31,
+      "max_ms": 10.52,
+      "sql": [
+        {
+          "digest": "2388511f307c462e926488c434de1647",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `sys_user` WHERE `deleted` = ?",
+          "count": 1,
+          "seconds": 0.00029
+        },
+        {
+          "digest": "bbfc4f747d4b2eac7160360748716f26",
+          "sql": "SELECT `id` , `username` , PASSWORD , `nickname` , `real_name` , `phone` , `avatar` , ROLE , STATUS , `need_change_password` , `last_login_time` , `last_login_ip` , `remark` , `create_time` , `update_time` , `deleted` FROM `sys_user` WHERE `deleted` = ? ORDER BY `create_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000199
+        },
+        {
+          "digest": "8bfc0ff139da13fdf4d60e8c0ccf3133",
+          "sql": "SELECT `t` . `uid` AS `uid` , COUNT ( * ) AS `cnt` FROM ( SELECT `family_id` AS `uid` FROM `companion_order` WHERE `deleted` = ? AND `family_id` IN (...) UNION ALL SELECT `companion_id` AS `uid` FROM `companion_order` WHERE `deleted` = ? AND `companion_id` IN (...) UNION ALL SELECT `e` . `user_id` AS `uid` FROM `companion_order` `o` JOIN `elder_profile` `e` ON `e` . `id` = `o` . `elder_id` WHERE `o` . `deleted` = ? AND `e` . `user_id` IN (...) ) `t` GROUP BY `t` . `uid`",
+          "count": 1,
+          "seconds": 0.000586
+        }
+      ]
+    },
+    {
+      "name": "admin.order.list",
+      "method": "GET",
+      "path": "/api/admin/order?page=1&size=10",
+      "role": "admin",
+      "note": "AdminServiceImpl",
+      "http": 200,
+      "sql_count": 11,
+      "iterations": 20,
+      "p50_ms": 18.68,
+      "p95_ms": 21.08,
+      "p99_ms": 21.29,
+      "mean_ms": 18.73,
+      "min_ms": 17.11,
+      "max_ms": 21.29,
+      "sql": [
+        {
+          "digest": "af6270d447a9e9032b4f9316798669c0",
+          "sql": "SELECT `id` , `user_id` , `real_name` , `id_card` , `gender` , `birth_date` , `phone` , `service_area` , `service_region_code` , `longitude` , `latitude` , `available_time` , `introduction` , `certificate_no` , `health_cert_expire` , `audit_status` , `reject_reason` , `audit_admin_id` , `audit_time` , `work_status` , `score` , `review_count` , `order_count` , `accept_count` , `remark` , `create_time` , `update_time` , `deleted` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` = ? ) ORDER BY `id` ASC LIMIT ?",
+          "count": 7,
+          "seconds": 0.001066
+        },
+        {
+          "digest": "74b534c13a456077ab394263d5c412c1",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` FROM `elder_profile` WHERE `id` IN (...)",
+          "count": 1,
+          "seconds": 0.000196
+        },
+        {
+          "digest": "4fcd5661f78c0d2135120a85b96b83d4",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `companion_order` WHERE `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000321
+        },
+        {
+          "digest": "4d66375b5bb2bc409d310b8d5a247dde",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `deleted` = ? ORDER BY `create_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000232
+        },
+        {
+          "digest": "b29144c9989a87de44402cacafc514e8",
+          "sql": "SELECT `order_id` AS `orderId` , MAX ( `id` ) AS `complaintId` FROM `complaint` WHERE `deleted` = ? AND `order_id` IN (...) GROUP BY `order_id`",
+          "count": 1,
+          "seconds": 0.00024
+        }
+      ]
+    },
+    {
+      "name": "admin.complaint.list",
+      "method": "GET",
+      "path": "/api/admin/complaint?page=1&size=10",
+      "role": "admin",
+      "note": "AdminServiceImpl",
+      "http": 200,
+      "sql_count": 4,
+      "iterations": 20,
+      "p50_ms": 11.14,
+      "p95_ms": 15.26,
+      "p99_ms": 19.29,
+      "mean_ms": 11.67,
+      "min_ms": 10.51,
+      "max_ms": 19.29,
+      "sql": [
+        {
+          "digest": "fffb844e888158230a3745d0b6b57ed5",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `complaint` WHERE `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000268
+        },
+        {
+          "digest": "7e6079f5a5ff578cd22b7d7d6bd89693",
+          "sql": "SELECT `id` , `order_id` , `order_no` , `complainant_id` , `complainant_role` , `target_user_id` , `target_role` , TYPE , `content` , `evidence` , STATUS , `handle_admin_id` , `handle_result` , `penalty_to_target` , `handle_time` , `create_time` , `update_time` , `deleted` FROM `complaint` WHERE `deleted` = ? ORDER BY STATUS ASC , `create_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000227
+        },
+        {
+          "digest": "b0794a5d269371ccd5f76a92164a72b4",
+          "sql": "SELECT `id` , ROLE , `real_name` , `nickname` , `username` FROM `sys_user` WHERE `deleted` = ? AND ( `id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000246
+        },
+        {
+          "digest": "80e0f8a50b211a4e69ee6abeda0786d1",
+          "sql": "SELECT `user_id` , `real_name` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000166
+        }
+      ]
+    },
+    {
+      "name": "admin.review.list",
+      "method": "GET",
+      "path": "/api/admin/review?page=1&size=10",
+      "role": "admin",
+      "note": "AdminServiceImpl",
+      "http": 200,
+      "sql_count": 4,
+      "iterations": 20,
+      "p50_ms": 11.22,
+      "p95_ms": 15.32,
+      "p99_ms": 24.01,
+      "mean_ms": 12.1,
+      "min_ms": 10.4,
+      "max_ms": 24.01,
+      "sql": [
+        {
+          "digest": "b0794a5d269371ccd5f76a92164a72b4",
+          "sql": "SELECT `id` , ROLE , `real_name` , `nickname` , `username` FROM `sys_user` WHERE `deleted` = ? AND ( `id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000188
+        },
+        {
+          "digest": "80e0f8a50b211a4e69ee6abeda0786d1",
+          "sql": "SELECT `user_id` , `real_name` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000166
+        },
+        {
+          "digest": "fd1895ba641c1e98b36ab9c8af36b0d5",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `order_review` WHERE `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000272
+        },
+        {
+          "digest": "b3163c2bdae6283e570f7b64c06983b5",
+          "sql": "SELECT `id` , `order_id` , `order_no` , `family_id` , `elder_id` , `companion_id` , `score` , `tags` , `content` , `is_anonymous` , `companion_reply` , `reply_time` , `is_valid` , `review_seq` , `create_time` , `update_time` , `deleted` FROM `order_review` WHERE `deleted` = ? ORDER BY `create_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000224
+        }
+      ]
+    },
+    {
+      "name": "admin.audit.list",
+      "method": "GET",
+      "path": "/api/admin/companion/audit?page=1&size=10",
+      "role": "admin",
+      "note": "AdminServiceImpl",
+      "http": 200,
+      "sql_count": 5,
+      "iterations": 20,
+      "p50_ms": 11.22,
+      "p95_ms": 13.04,
+      "p99_ms": 16.36,
+      "mean_ms": 11.49,
+      "min_ms": 10.34,
+      "max_ms": 16.36,
+      "sql": [
+        {
+          "digest": "b0794a5d269371ccd5f76a92164a72b4",
+          "sql": "SELECT `id` , ROLE , `real_name` , `nickname` , `username` FROM `sys_user` WHERE `deleted` = ? AND ( `id` IN (...) )",
+          "count": 1,
+          "seconds": 0.00013
+        },
+        {
+          "digest": "2d706afd148a13346788ca320e0fabf3",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `companion_audit_record` WHERE `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000249
+        },
+        {
+          "digest": "d688fac55601f995d9767be35741c2ef",
+          "sql": "SELECT `id` , `applicant_user_id` , `real_name` , `id_card` , `service_area` , `available_time` , `certificates` , `apply_remark` , `audit_status` , `reject_reason` , `audit_admin_id` , `audit_remark` , `submit_time` , `audit_time` , `create_time` , `update_time` , `deleted` FROM `companion_audit_record` WHERE `deleted` = ? ORDER BY `audit_status` ASC , `submit_time` ASC , `id` ASC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000198
+        },
+        {
+          "digest": "137ab129f6e442c600dcae08979a10b3",
+          "sql": "SELECT `id` , `username` , `phone` FROM `sys_user` WHERE `deleted` = ? AND ( `id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000187
+        },
+        {
+          "digest": "6ef4da8ef9d14c4899d0d5de84cec83b",
+          "sql": "SELECT `audit_status` AS STATUS , COUNT ( * ) AS `cnt` FROM `companion_audit_record` WHERE `deleted` = ? GROUP BY `audit_status`",
+          "count": 1,
+          "seconds": 0.000167
+        }
+      ]
+    },
+    {
+      "name": "admin.settlement.list",
+      "method": "GET",
+      "path": "/api/admin/settlement?page=1&size=10",
+      "role": "admin",
+      "note": "AdminServiceImpl",
+      "http": 200,
+      "sql_count": 15,
+      "iterations": 20,
+      "p50_ms": 26.77,
+      "p95_ms": 31.91,
+      "p99_ms": 43.24,
+      "mean_ms": 28.14,
+      "min_ms": 25.41,
+      "max_ms": 43.24,
+      "sql": [
+        {
+          "digest": "af6270d447a9e9032b4f9316798669c0",
+          "sql": "SELECT `id` , `user_id` , `real_name` , `id_card` , `gender` , `birth_date` , `phone` , `service_area` , `service_region_code` , `longitude` , `latitude` , `available_time` , `introduction` , `certificate_no` , `health_cert_expire` , `audit_status` , `reject_reason` , `audit_admin_id` , `audit_time` , `work_status` , `score` , `review_count` , `order_count` , `accept_count` , `remark` , `create_time` , `update_time` , `deleted` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` = ? ) ORDER BY `id` ASC LIMIT ?",
+          "count": 10,
+          "seconds": 0.001417
+        },
+        {
+          "digest": "74b534c13a456077ab394263d5c412c1",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` FROM `elder_profile` WHERE `id` IN (...)",
+          "count": 1,
+          "seconds": 0.000208
+        },
+        {
+          "digest": "b0794a5d269371ccd5f76a92164a72b4",
+          "sql": "SELECT `id` , ROLE , `real_name` , `nickname` , `username` FROM `sys_user` WHERE `deleted` = ? AND ( `id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000171
+        },
+        {
+          "digest": "80e0f8a50b211a4e69ee6abeda0786d1",
+          "sql": "SELECT `user_id` , `real_name` FROM `companion_profile` WHERE `deleted` = ? AND ( `user_id` IN (...) )",
+          "count": 1,
+          "seconds": 0.000147
+        },
+        {
+          "digest": "f15e9b8846f262ff8231025af009c12c",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `companion_order` WHERE `deleted` = ? AND ( STATUS IN (...) )",
+          "count": 1,
+          "seconds": 0.000358
+        },
+        {
+          "digest": "09c9fd13ff9f0311ea20220fc4aee9ce",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `deleted` = ? AND ( STATUS IN (...) ) ORDER BY `finish_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000352
+        }
+      ]
+    },
+    {
+      "name": "admin.fulfillment.risk-list",
+      "method": "GET",
+      "path": "/api/admin/fulfillment/risk-list?page=1&size=10",
+      "role": "admin",
+      "note": "FulfillmentServiceImpl",
+      "http": 200,
+      "sql_count": 4,
+      "iterations": 20,
+      "p50_ms": 9.6,
+      "p95_ms": 11.34,
+      "p99_ms": 11.6,
+      "mean_ms": 9.7,
+      "min_ms": 8.79,
+      "max_ms": 11.6,
+      "sql": [
+        {
+          "digest": "74b534c13a456077ab394263d5c412c1",
+          "sql": "SELECT `id` , `user_id` , NAME , `gender` , `birth_date` FROM `elder_profile` WHERE `id` IN (...)",
+          "count": 1,
+          "seconds": 0.000154
+        },
+        {
+          "digest": "276cf7d940723648e785a23162190b35",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `companion_order` WHERE `deleted` = ? AND ( STATUS = ? )",
+          "count": 1,
+          "seconds": 0.000329
+        },
+        {
+          "digest": "ef875b12d72fe4320f34874a3302f8cb",
+          "sql": "SELECT `id` , `order_no` , `family_id` , `elder_id` , `scenario_code` , `service_sku_id` , `service_type` , `companion_id` , `hospital` , `department` , `visit_time` , `address` , `longitude` , `latitude` , `remark` , STATUS , `fee` , `actual_fee` , `payment_status` , `service_summary` , `service_photos` , `accept_time` , `start_time` , `finish_time` , `cancel_time` , `cancel_reason` , `cancel_by` , `arbitrate_flag` , `refund_flag` , `arbitrate_result` , `version` , `fulfillment_risk` , `urge_count` , `last_urge_at` , `service_region_code` , `create_time` , `update_time` , `deleted` FROM `companion_order` WHERE `deleted` = ? AND ( STATUS = ? ) ORDER BY `FIELD` ( `fulfillment_risk` , ?, ... ) , `create_time` ASC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000287
+        },
+        {
+          "digest": "02dc7f716bd49a5b3d888e584cc48109",
+          "sql": "SELECT DISTINCTROW `order_id` FROM `order_fulfillment_event` WHERE `deleted` = ? AND `trigger_source` = ? AND `order_id` IN (...)",
+          "count": 1,
+          "seconds": 0.000242
+        }
+      ]
+    },
+    {
+      "name": "admin.oper-log",
+      "method": "GET",
+      "path": "/api/admin/oper-log?page=1&size=10",
+      "role": "admin",
+      "note": "AdminServiceImpl",
+      "http": 200,
+      "sql_count": 2,
+      "iterations": 20,
+      "p50_ms": 5.72,
+      "p95_ms": 8.67,
+      "p99_ms": 22.58,
+      "mean_ms": 6.63,
+      "min_ms": 5.02,
+      "max_ms": 22.58,
+      "sql": [
+        {
+          "digest": "9195d73355b0535396eea8d86482d24c",
+          "sql": "SELECT COUNT ( * ) AS `total` FROM `admin_oper_log` WHERE `deleted` = ?",
+          "count": 1,
+          "seconds": 0.000257
+        },
+        {
+          "digest": "06291a788b8fa9e07fbc45a1184359e4",
+          "sql": "SELECT `id` , `operator_id` , `operator_name` , `oper_type` , `target_type` , `target_id` , `target_desc` , `before_status` , `after_status` , `remark` , `request_url` , `request_method` , `ip` , `oper_time` , `create_time` , `update_time` , `deleted` FROM `admin_oper_log` WHERE `deleted` = ? ORDER BY `oper_time` DESC , `id` DESC LIMIT ?",
+          "count": 1,
+          "seconds": 0.000178
+        }
+      ]
+    }
+  ]
+}
