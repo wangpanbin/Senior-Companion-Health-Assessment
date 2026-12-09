@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# 编辑器侧换行与编码约定（与 .gitattributes 配套）
+#
+# .gitattributes 管的是「git 怎么存」：* text=auto eol=lf，blob 与检出都是 LF，
+# 已经把「CRLF 被 git add 进索引、只改几行却整篇翻转」这条路径堵死。
+# 但 git 管不到「编辑器保存时写什么换行」—— 本文件负责这一半：
+# 让 IDE / 编辑器默认就写 LF，从源头不再产生需要 git 去归一化的内容。
+#
+# 两者分工，缺一不可：
+#   .gitattributes  → 兜底（就算有人写进 CRLF，也不进 blob）
+#   .editorconfig   → 治本（默认不产生 CRLF）
+#
+# 本文件自身也是 LF，且刻意只用 eol / charset / 缩进三类设置：
+# 不开 trim_trailing_whitespace 与 insert_final_newline —— 它们会把「顺手保存」
+# 变成跨文件的大段 diff，与本次目标（换行归一化）无关，要另开一次专门的重排提交。
+# ---------------------------------------------------------------------------
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+
+# 后端 Java 与 AI 服务 Python 用 4 空格（见 docs/agents/backend-conventions.md）
+[*.{java,py}]
+indent_size = 4
+
+# 前端与配置、文档用 2 空格（与 frontend/.prettierrc.json 的 tabWidth: 2 同口径）
+[*.{js,mjs,cjs,ts,vue,json,yml,yaml,css,scss,html,md,sql}]
+indent_size = 2
+
+# Windows 批处理必须 CRLF —— 与 .gitattributes 里的两条保持同口径。
+# 目前仓库里没有 .bat / .cmd，属预防性声明。
+[*.{bat,cmd}]
+end_of_line = crlf
