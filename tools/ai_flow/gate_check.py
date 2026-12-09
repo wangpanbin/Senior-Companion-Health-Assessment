@@ -821,8 +821,58 @@ def check_price_parity():
 
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# 门禁 10：前端注册表 —— 「模板里用了，就必须被注册」
+# --------------------------------------------------------------------------
+# 背景：入口 chunk 曾经是 1065 KB，因为 main.js 里 `app.use(ElementPlus)` +
+# `import * as ElementPlusIconsVue` 全量注册（878 个图标，实测只用到 34 个）。
+# 按需引入的标准解是 unplugin-vue-components，但 AGENTS.md §0.2 禁止新增依赖，
+# 所以换成「生成器 + 门禁」：`tools/gen_frontend_registrations.py` 扫描模板产出
+# `frontend/src/plugins/element-plus.generated.js`，本门禁负责不让人忘了跑它。
+#
+# 为什么这道门禁必须存在（而不是「记得跑就行」）：
+#   漏注册的后果不是构建失败，而是**运行时 console 报 failed to resolve component** +
+#   那个页面悄无声息地少一块 UI。构建是绿的、lint 是绿的、单测多半也是绿的。
+#   这正是最需要机器盯而不是人盯的一类回退。
+#
+# 门禁 11：首屏 JS 预算 —— 与 `frontend/dist` 的实测体积比
+# --------------------------------------------------------------------------
+# 只在 dist 存在时跑（CI 里 build 之后），否则跳过而不是判红：
+# 没构建过不代表回退。基线文件 tools/perf/frontend-baseline.json 是上一版的实测值。
+
+def check_frontend_registrations():
+    script = "tools/gen_frontend_registrations.py"
+    if not (ROOT / script).exists():
+        return False, "缺少 %s" % script
+    cmd = [sys.executable, script, "--check"]
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    out = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, env=env)
+    text = (out.stdout or b"").decode("utf-8", "replace") + (out.stderr or b"").decode("utf-8", "replace")
+    detail = " ".join(text.strip().splitlines()[-3:]) if text.strip() else ""
+    return out.returncode == 0, detail or ("组件/图标注册与模板一致" if out.returncode == 0 else "校验失败")
+
+
+def check_frontend_bundle():
+    dist_index = ROOT / "frontend/dist/index.html"
+    if not dist_index.exists():
+        return True, "SKIP：frontend/dist 不存在（未构建），体积门禁不适用"
+    script = "tools/perf/frontend_bundle_probe.py"
+    baseline = "tools/perf/frontend-baseline.json"
+    if not (ROOT / script).exists() or not (ROOT / baseline).exists():
+        return True, "SKIP：缺少 %s 或 %s" % (script, baseline)
+    cmd = [sys.executable, script, "--check", baseline]
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    out = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, env=env)
+    text = (out.stdout or b"").decode("utf-8", "replace") + (out.stderr or b"").decode("utf-8", "replace")
+    lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
+    head = [ln for ln in lines if "基线 gzip" in ln or "PASS" in ln or "FAIL" in ln]
+    return out.returncode == 0, " | ".join(head) if head else " ".join(lines[-2:])
+
+
 GATE_IDS = ("secrets", "metric-dict", "faq", "error-codes", "page-codes", "role-codes",
-            "state-colors", "md", "price-parity")
+            "state-colors", "md", "price-parity", "frontend-registrations", "frontend-bundle")
 
 
 def main(argv=None):
@@ -884,6 +934,12 @@ def main(argv=None):
     if enabled("price-parity"):
         ok, detail, _ = check_price_parity()
         add("价格口径一致", ok, detail)
+    if enabled("frontend-registrations"):
+        ok, detail = check_frontend_registrations()
+        add("前端组件/图标注册表", ok, detail)
+    if enabled("frontend-bundle"):
+        ok, detail = check_frontend_bundle()
+        add("首屏 JS 体积预算", ok, detail)
 
     print("=" * 74)
     print("静态门禁汇总（tools/ai_flow/gate_check.py）")

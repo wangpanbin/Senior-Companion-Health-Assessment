@@ -216,6 +216,25 @@ jobs:
       - name: 生产构建
         run: pnpm run build
 
+      # ---------------------------------------------------------------- #
+      # 性能回退门禁（两项）
+      #
+      # ⚠️ 必须放在「生产构建」**之后**：首屏体积预算量的是 `frontend/dist`，
+      #    而注册表一致性要读 `frontend/node_modules`（从 element-plus 的目录
+      #    反推组件名与目录的对应关系），所以只能在这个 job 里跑，
+      #    不能搬到 static-gates（那边没有 pnpm install）。
+      #
+      # 规则本体仍只在 `tools/ai_flow/gate_check.py`，这里只调用。
+      #   · frontend-registrations：模板里用到的 el-* 组件 / 图标是否都已注册、
+      #     是否还有 `from 'element-plus'` 主桶引用（主桶顶层 makeInstaller([...])
+      #     是副作用调用，走一次整包就回来了）。漏注册的后果是运行时白屏而构建全绿，
+      #     所以必须由机器盯。
+      #   · frontend-bundle：首屏 JS（gzip）相对 tools/perf/frontend-baseline.json
+      #     回退 > 2% 即红。没构建过时它自己会跳过，不会误判。
+      # ---------------------------------------------------------------- #
+      - name: 前端注册表与首屏体积预算
+        run: python3 tools/ai_flow/gate_check.py --only frontend-registrations,frontend-bundle
+
   # ------------------------------------------------------------------ #
   # 密钥体检
   #

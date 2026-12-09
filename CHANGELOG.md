@@ -15,6 +15,16 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **backend/ + frontend/ + tools/**：**性能第一轮**。先把可量的东西立起来，再动刀，最后把「不再变慢」交给机器守。
+  - **探针（零新增依赖）**：`tools/perf/perf_probe.py` 量 32 条热接口的 p50/p95/p99 与**每请求 SQL 条数**（后者取 `performance_schema` 的 digest 前后差集，不装 driver、不改被测代码）；`tools/perf/frontend_bundle_probe.py` 量首屏 JS 的 raw/gzip 体积（口径 = 入口 chunk + 所有 `modulepreload`，即 Vite 写出的「静态 import 闭包」）。二者各自踩到过一个会把结论带偏的坑并已修复：用 `urllib` 逐请求新建 TCP 会让 loopback 握手（10–15 ms）比被测接口全部 SQL 加起来还大；不预热时冷 JVM 上整批接口慢 1.6–1.8 倍。
+  - **N+1**：`OrderView.Batch` 渲染每行订单都单发一次 `companion_profile WHERE user_id=? LIMIT 1`（同类的 `sys_user` 早已批量，只有这一半没做完）。改为与 `userNames()` 同构的惰性批量取，语义逐字对齐（仍按 `id ASC` 取最早一条；用 `containsKey` 而非 `putIfAbsent`，否则 `real_name` 为 `null` 时会被后一条覆盖）。一次改动四处受益：家属订单列表 / 后台订单列表 / 结算列表 / 履约风险列表。SQL 条数 15→6、11→5、8→4，p95 −35% ~ −39%。
+  - **索引**：`V26__perf_indexes.sql` 给 `medication_task` 补 `idx_deleted_plan_time (deleted, plan_time)`。四条聚合查询全部按 `plan_time` 范围过滤，而建表时给的四个索引没有一个首列能用上（`uk_plan_time` 的 plan_time 在第 2 列、`idx_status_plan_time` 首列是 status、`idx_plan_date` 列名都不同），EXPLAIN 实测 `type=ALL / rows=1710`，加完变 `type=range / rows=1`；隔离基准 −20% ~ −30%。只加索引，不改列、不碰数据。
+  - **首屏体积**：撤掉 Element Plus 全量注册。原先 `app.use(ElementPlus)` + `import * as ElementPlusIconsVue` 把 **878** 个图标全打进包（实测只用到 34 个），加上 `manualChunks` 的对象写法把主桶当 chunk 入口硬拉回依赖图，入口固定 1065 KB。改为「生成器 + 门禁」：`tools/gen_frontend_registrations.py` 扫模板产出按需注册文件（44 组件 / 34 图标，逐个从 `element-plus/es/components/<目录>` 深引用），并把 44 个文件的 `from 'element-plus'` 主桶引用改写成深引用（主桶顶层 `makeInstaller([...])` 是副作用调用，走一次主桶整包就回来了）。首屏 JS raw 1271.8 → 775.7 KB（−39.0%）、gzip 411.1 → 259.2 KB（−37.0%）。未引入 `unplugin-vue-components`（禁止新增依赖）。
+  - **门禁**：`gate_check.py` 新增 `frontend-registrations`（模板用到的组件/图标是否都已注册、是否还有主桶引用，带负向测试）与 `frontend-bundle`（首屏 gzip 回退 > 2% 即红；`dist/` 不存在时跳过而非判红）。延迟与 SQL 条数**不进** CI —— 它们依赖跑着的后端与 MySQL，把不稳定的东西塞进门禁只会换来「门禁经常红」。
+  - **口径与天花板**（写完就得认）：成本模型是 `p50 ≈ 1.2ms + 1.55ms × SELECT 条数`，所以本系统上的性能优化等价于「减少往返次数」。p95 5× 与首屏 −50% **没有达到**，原因与「撤回清单」（关 SQL 日志 / 合并统计查询 / 异步注册日期选择器 / 按需 CSS / 读路径统一开事务）记在 `docs/reports/performance-round1-2026-12-08.md`。现状基线见 `docs/perf-baseline.md`。
+
 ### Added
 
 - **backend/ + frontend/**：**报告资料库**。家属把既往检查报告 / 化验单集中归档到老人健康档案，陪诊员到院可直接出示。`V25__exam_report.sql` 新建 `exam_report`（逻辑删除、`file_id` 唯一，**刻意不设任何结论 / 建议 / 异常判定列**）；5 个端点：建归档（仅 FAMILY，文件须本人以 `EXAM_REPORT` 上传）、分页列表、详情、逻辑删除、受控读取原件。`FileBizType` 新增 `EXAM_REPORT`（收窄 pdf/jpg/png，纳入通用上传白名单与类型闸门），`UploadAccessGuardFilter` 受控读取名单同步纳入。VO 的 `fileUrl` 恒为 `/api/exam-report/{id}/file`，不暴露 `/uploads` 原始地址；陪诊员可见性为**订单驱动**（仅 `ACCEPTED` / `IN_SERVICE`，订单结束即失效），列表 / 详情 / 读取三入口同口径；详情带固定 `disclaimer`。前端在家属端健康档案页内嵌面板（列表 + 上传弹窗 + 详情抽屉，原件走 blob 预览）。详见 `docs/api/18-exam-report.md`。

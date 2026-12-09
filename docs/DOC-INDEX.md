@@ -71,6 +71,7 @@
 | `docs/user-guide.md` | 四角色操作手册 | 手写 | 产品 | 2026-12-03 |
 | `docs/deployment.md` | 部署步骤、profile 与 fail-closed 配置、排障表 | 手写 | 工程 | 2026-12-03 |
 | `docs/db/README.md` 及 `01`–`04` | 由 DDL 生成的 ER 图 / 数据字典 / 索引 / 种子说明 | **脚本**（`backend/sql/tools/gen_db_docs.py`） | 后端 | 2026-12-03 |
+| `docs/perf-baseline.md` | 性能基线：后端延迟与 SQL 条数的测量方法、成本模型、当前基线、已知天花板；前端首屏产物体积口径 | 手写（数字由 `tools/perf/` 脚本现取） | 工程 | 2026-12-08 |
 
 ## 四、历史证据（只读，不参与现状校验）
 
@@ -92,7 +93,9 @@
 
 ```powershell
 python tools/check_docs.py        # 链接 / ADR 编号 / 本机路径 / 术语 / 生成物表头 / 端口重复
-python tools/ai_flow/gate_check.py # 密钥 / 指标字典 / FAQ 锚点 / 错误码 / 页面编号 / 角色 / 状态色 / Markdown / 价格
+python tools/ai_flow/gate_check.py # 密钥 / 指标字典 / FAQ 锚点 / 错误码 / 页面编号 / 角色 / 状态色 / Markdown / 价格 / 前端注册表 / 首屏体积
+python tools/gen_frontend_registrations.py --check  # Element Plus 按需注册表是否与模板一致
+python tools/perf/frontend_bundle_probe.py --check tools/perf/frontend-baseline.json  # 首屏 JS 体积
 python tools/repo_metrics.py      # 端点 / Controller / 表 / 路由等规模数字现取
 ```
 

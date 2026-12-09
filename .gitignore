@@ -220,3 +220,10 @@ frontend/logs-dev.err.txt
 *.mp4
 *.wav
 *.mp3
+
+# 性能探针的「本次采集」产物（tools/perf/）。
+# baseline.json 与 frontend-baseline.json 是**基线**，必须入库 —— 体积门禁就是拿它们比；
+# 这两个是每次跑一次就变的一次性采集结果，入库只会让每次采集都产生一个假 diff。
+/tools/perf/after.json
+/tools/perf/after*.table.md
+/tools/perf/current.json
