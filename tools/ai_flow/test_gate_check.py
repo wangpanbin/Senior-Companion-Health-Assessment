@@ -400,5 +400,148 @@ class PriceParityTest(unittest.TestCase):
         self.assertFalse(ok)
 
 
+class FrontendApiRegistryTest(unittest.TestCase):
+    """check_frontend_api：src/api 的模块必须能从 '@/api' 取到，文件头必须写清契约与模块号。"""
+
+    def _tree(self, tmp, index_body, files):
+        api = Path(tmp) / "frontend/src/api"
+        api.mkdir(parents=True)
+        (api / "index.js").write_text(index_body, encoding="utf-8")
+        for name, body in files.items():
+            (api / name).write_text(body, encoding="utf-8")
+        return tmp
+
+    HEADER = "/**" + chr(10) + " * 对应文档：docs/api/03-order.md" + chr(10) + " * 负责模块：M4" + chr(10) + " */" + chr(10)
+
+    def test_clean_tree_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "export * as orderApi from './order'" + chr(10),
+                       {"order.js": self.HEADER})
+            ok, detail, _ = gc.check_frontend_api(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_unregistered_module_fails(self):
+        """新写了 scenario.js 却没补 index.js 出口 → 必须报（FE-10 那个坑）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "export * as orderApi from './order'" + chr(10),
+                       {"order.js": self.HEADER, "scenario.js": self.HEADER})
+            ok, detail, problems = gc.check_frontend_api(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("scenario" in p for p in problems))
+        self.assertIn("export * as scenarioApi", detail)
+
+    def test_orphan_export_fails(self):
+        """index.js 出口指向不存在的文件 → 必须报。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "export * as ghostApi from './ghost'" + chr(10), {})
+            ok, _detail, problems = gc.check_frontend_api(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("ghost" in p for p in problems))
+
+    def test_missing_header_fails(self):
+        """文件头缺「负责模块」→ 必须报（只有「对应文档」不算齐全）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "export * as orderApi from './order'" + chr(10),
+                       {"order.js": "/**" + chr(10) + " * 对应文档：docs/api/03-order.md" + chr(10) + " */" + chr(10)})
+            ok, _detail, problems = gc.check_frontend_api(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("负责模块" in p for p in problems))
+
+
+class CssTokenTest(unittest.TestCase):
+    """check_css_tokens：组件里 var(--nl-*) 的令牌必须真实存在。"""
+
+    def _tree(self, tmp, scss, vue, vue_name="Widget.vue"):
+        src = Path(tmp) / "frontend/src"
+        (src / "styles").mkdir(parents=True)
+        (src / "components").mkdir(parents=True)
+        (src / "styles/index.scss").write_text(scss, encoding="utf-8")
+        (src / "components" / vue_name).write_text(vue, encoding="utf-8")
+        return tmp
+
+    def test_declared_token_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, ":root { --nl-text-1: #101828; }",
+                       "<style>.a{color:var(--nl-text-1)}</style>")
+            ok, detail, _ = gc.check_css_tokens(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_undeclared_token_fails(self):
+        """写错一个字母的令牌名 → 必须报（有 fallback 时页面也看起来正常）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, ":root { --nl-text-1: #101828; }",
+                       "<style>.a{color:var(--nl-color-text-secondary,#909399)}</style>")
+            ok, detail, problems = gc.check_css_tokens(tmp)
+        self.assertFalse(ok)
+        self.assertIn("--nl-color-text-secondary", detail)
+        self.assertTrue(problems)
+
+    def test_comment_mention_is_not_usage(self):
+        """注释里提到旧令牌名不能算使用 —— 否则改完还要被迫保留定义。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, ":root { --nl-text-1: #101828; }",
+                       "<style>/* 曾写成 var(--nl-bg-subtle, #f2f4f7) */"
+                       ".a{color:var(--nl-text-1)}</style>")
+            ok, detail, _ = gc.check_css_tokens(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_runtime_set_property_token_passes(self):
+        """组件用 setProperty 注入的令牌（量出来的高度）不算未定义，且允许留 fallback。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(
+                tmp,
+                ":root { --nl-text-1: #101828; }",
+                "<script setup>root.style.setProperty('--nl-bar-h', h + 'px')</script>"
+                + chr(10) + "<style>.a{height:var(--nl-bar-h, 52px)}</style>",
+            )
+            ok, detail, _ = gc.check_css_tokens(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_fallback_on_declared_token_fails(self):
+        """已定义的令牌还写 fallback → 必须报（兜底会把「名字写错」变成「看起来正常」）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, ":root { --nl-text-1: #101828; }",
+                       "<style>.a{color:var(--nl-text-1, #333)}</style>")
+            ok, detail, _ = gc.check_css_tokens(tmp)
+        self.assertFalse(ok)
+        self.assertIn("fallback", detail)
+
+
+class FrontendImportsTest(unittest.TestCase):
+    """check_frontend_imports：axios 只在 utils/request.js，views/ 不直接取 request。"""
+
+    def _tree(self, tmp, files):
+        src = Path(tmp) / "frontend/src"
+        (src / "utils").mkdir(parents=True)
+        (src / "views").mkdir(parents=True)
+        (src / "utils/request.js").write_text("import axios from 'axios'" + chr(10), encoding="utf-8")
+        for rel, body in files.items():
+            p = src / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body, encoding="utf-8")
+        return tmp
+
+    def test_clean_tree_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"api/order.js": "import request from '@/utils/request'" + chr(10)})
+            ok, detail, _ = gc.check_frontend_imports(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_direct_axios_import_fails(self):
+        """绕过 utils/request 直连 axios → 拦截器的刷新 / 拆包 / 提示全部失效。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"api/order.js": "import axios from 'axios'" + chr(10)})
+            ok, _detail, problems = gc.check_frontend_imports(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("axios" in p for p in problems))
+
+    def test_view_reaching_request_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"views/home.vue": "<script setup>import request from '@/utils/request'</script>"})
+            ok, _detail, problems = gc.check_frontend_imports(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("views/home.vue" in p for p in problems))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

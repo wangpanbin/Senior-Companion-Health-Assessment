@@ -248,6 +248,6 @@ onMounted(() => {
   margin: var(--nl-space-3) 0 0;
   font-size: var(--nl-font-micro);
   line-height: var(--nl-lh-micro);
-  color: var(--nl-text-4);
+  color: var(--nl-text-3);
 }
 </style>

@@ -871,8 +871,145 @@ def check_frontend_bundle():
     return out.returncode == 0, " | ".join(head) if head else " ".join(lines[-2:])
 
 
+# --------------------------------------------------------------------------
+# 门禁 12-14：前端三条结构约定（原先是 docs/agents/frontend-conventions.md 里的散文）
+# --------------------------------------------------------------------------
+# 这三条都满足「机械可判 + 违反了构建不报错 + 只有全局视图才能发现」：
+#   · api 注册表 —— 漏登记 `index.js` 时页面改走路径直连，构建、lint、单测全绿；
+#   · 令牌名 —— 写错的 `--nl-*` 在 CSS 里**静默失效**（有 fallback 时更像「改对了」）；
+#   · import 收口 —— 直接 import axios 绕过拦截器，401 刷新 / 脱包 / 提示全部失效。
+# 规则能写成检查的就不要再写进文档：文档里的副本必然与代码漂移（见 AGENTS.md §0.2.1）。
+
+def _strip_css_comments(text):
+    """去掉 /* */ 与 // 注释：注释里提到某个令牌名不算「使用」。"""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"(?m)^\s*//.*$", "", text)
+
+
+API_EXPORT_RE = re.compile(r"export\s+\*\s+as\s+\w+\s+from\s+['\"]\./([A-Za-z0-9_]+)['\"]")
+API_HEADER_KEYS = ("对应文档", "负责模块")
+API_HEADER_LINES = 15
+
+
+def check_frontend_api(root=None):
+    """frontend/src/api 的每个模块都必须能从 `@/api` 取到，且文件头写清契约与模块号。"""
+    base = Path(root) if root else ROOT
+    api_dir = base / "frontend/src/api"
+    index = api_dir / "index.js"
+    if not index.exists():
+        return False, "缺少 frontend/src/api/index.js", ["缺少 frontend/src/api/index.js"]
+    exported = set(API_EXPORT_RE.findall(index.read_text(encoding="utf-8")))
+    modules = set(p.stem for p in api_dir.glob("*.js") if p.name != "index.js")
+    problems = []
+    for name in sorted(modules - exported):
+        problems.append(
+            "%s.js 未登记 → 在 frontend/src/api/index.js 补 `export * as %sApi from './%s'`"
+            % (name, name, name))
+    for name in sorted(exported - modules):
+        problems.append(
+            "index.js 里的 %s 出口悬空 → frontend/src/api/%s.js 不存在，删掉那一行" % (name, name))
+    for p in sorted(api_dir.glob("*.js")):
+        if p.name == "index.js":
+            continue
+        head = "\n".join(p.read_text(encoding="utf-8").splitlines()[:API_HEADER_LINES])
+        missing = [k for k in API_HEADER_KEYS if k not in head]
+        if missing:
+            problems.append(
+                "%s 文件头缺%s → 补 `对应文档：docs/api/<n>-<name>.md` 与 `负责模块：M<n> <模块名>`"
+                % (p.name, "、".join(missing)))
+    detail = "src/api %d 个模块 / index.js 登记 %d 个" % (len(modules), len(exported))
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，全部已登记且文件头齐全", []
+
+
+CSS_TOKEN_DECL_RE = re.compile(r"(--nl-[a-z0-9-]+)\s*:")
+CSS_TOKEN_USE_RE = re.compile(r"var\(\s*(--nl-[a-z0-9-]+)")
+CSS_TOKEN_FALLBACK_RE = re.compile(r"var\(\s*(--nl-[a-z0-9-]+)\s*,")
+CSS_SETPROP_RE = re.compile(r"setProperty\(\s*['\"](--nl-[a-z0-9-]+)['\"]")
+
+
+def check_css_tokens(root=None):
+    """① 组件里 `var(--nl-*)` 用到的令牌必须真实存在；② 存在的令牌不许再写 fallback。
+
+    两条治的是同一个病：**令牌名写错时页面看起来仍然正常**。
+    ① 把名字集合对齐，写错的立刻报错；② 禁掉 `var(--nl-x, 兜底值)` ——
+    那层 fallback 会把「名字写错」变成「渲染正常但换主题不跟随」。
+    例外：运行期由 JS `setProperty` 注入的令牌（如量出来的高度）可以留 fallback。
+    """
+    base = Path(root) if root else ROOT
+    src = base / "frontend/src"
+    styles = src / "styles"
+    if not styles.is_dir():
+        return False, "缺少 frontend/src/styles", ["缺少 frontend/src/styles"]
+
+    static = set()
+    for p in sorted(styles.glob("*.scss")):
+        static |= set(CSS_TOKEN_DECL_RE.findall(_strip_css_comments(p.read_text(encoding="utf-8"))))
+    runtime = set()
+    for p in sorted(list(src.rglob("*.vue")) + list(src.rglob("*.js"))):
+        runtime |= set(CSS_SETPROP_RE.findall(_strip_css_comments(p.read_text(encoding="utf-8"))))
+    declared = static | runtime
+
+    used = {}
+    fallback = {}
+    for p in sorted(list(src.rglob("*.vue")) + list(src.rglob("*.scss"))):
+        rel = p.relative_to(base).as_posix()
+        text = _strip_css_comments(p.read_text(encoding="utf-8"))
+        for token in CSS_TOKEN_USE_RE.findall(text):
+            used.setdefault(token, rel)
+        for token in CSS_TOKEN_FALLBACK_RE.findall(text):
+            if token in static:
+                fallback.setdefault(token, rel)
+
+    problems = [
+        "%s（%s）未声明 → 在 frontend/src/styles/index.scss 的 :root 里定义，或改用已存在的令牌"
+        % (t, used[t])
+        for t in sorted(used)
+        if t not in declared
+    ]
+    problems += [
+        "%s（%s）已定义却写了 fallback → 去掉 `, 兜底值`，名字写错要立刻暴露"
+        % (t, fallback[t])
+        for t in sorted(fallback)
+    ]
+    detail = "%d 个 --nl-* 令牌，组件用到 %d 个" % (len(declared), len(used))
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，全部有定义且无多余 fallback", []
+
+
+AXIOS_IMPORT_RE = re.compile(r"(?:from|require\()\s*['\"]axios['\"]")
+REQUEST_IMPORT_RE = re.compile(r"from\s+['\"][^'\"]*utils/request['\"]")
+
+
+def check_frontend_imports(root=None):
+    """① 只有 utils/request.js 可以 import axios；② views/ 不直接取 request。"""
+    base = Path(root) if root else ROOT
+    src = base / "frontend/src"
+    if not src.is_dir():
+        return False, "缺少 frontend/src", ["缺少 frontend/src"]
+    problems = []
+    files = sorted(list(src.rglob("*.vue")) + list(src.rglob("*.js")))
+    for p in files:
+        rel = p.relative_to(base).as_posix()
+        text = p.read_text(encoding="utf-8")
+        if rel != "frontend/src/utils/request.js" and AXIOS_IMPORT_RE.search(text):
+            problems.append(
+                "%s 直接 import axios → 改 `import request from '@/utils/request'`" % rel)
+        if rel.startswith("frontend/src/views/") and REQUEST_IMPORT_RE.search(text):
+            problems.append(
+                "%s 在页面里直接取 request → 把请求写进 frontend/src/api/<module>.js，页面从 '@/api' 取"
+                % rel)
+    detail = "扫描 %d 个前端源文件" % len(files)
+    if problems:
+        return False, "｜".join(problems[:6]), problems
+    return True, detail + "，import 收口符合约定", []
+
+
 GATE_IDS = ("secrets", "metric-dict", "faq", "error-codes", "page-codes", "role-codes",
-            "state-colors", "md", "price-parity", "frontend-registrations", "frontend-bundle")
+            "state-colors", "md", "price-parity", "frontend-registrations", "frontend-bundle",
+            "frontend-api", "css-tokens", "frontend-imports")
 
 
 def main(argv=None):
@@ -940,6 +1077,15 @@ def main(argv=None):
     if enabled("frontend-bundle"):
         ok, detail = check_frontend_bundle()
         add("首屏 JS 体积预算", ok, detail)
+    if enabled("frontend-api"):
+        ok, detail, _ = check_frontend_api()
+        add("src/api 注册表", ok, detail)
+    if enabled("css-tokens"):
+        ok, detail, _ = check_css_tokens()
+        add("设计令牌名有定义", ok, detail)
+    if enabled("frontend-imports"):
+        ok, detail, _ = check_frontend_imports()
+        add("前端 import 收口", ok, detail)
 
     print("=" * 74)
     print("静态门禁汇总（tools/ai_flow/gate_check.py）")

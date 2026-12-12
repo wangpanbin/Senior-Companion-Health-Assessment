@@ -1,21 +1,12 @@
 # 2 · 后端编码规范（Alibaba Java 规范为基线）
 
-> 本文件是 `AGENTS.md` **§2** 的落地位置。
-> 拆分原因：运行时给仓库根 `AGENTS.md` 的上下文预算是 **32 KB**，
-> 拆分前它有 **54 KB** —— 超出预算的部分**每次会话都被静默丢弃**，
-> 丢掉的恰好是订单状态机、Do/Don't 底线、验收清单这些最该被看见的内容。
-> 拆开后 `AGENTS.md` 只留红线与导航，细则**按需加载**。
->
-> ⚠️ 硬约束仍在 `AGENTS.md`（始终在上下文里）：§0 合规红线、§0.2 AI 自我约束、
-> §10 Do/Don't 最低底线、§11 验收检查清单。本文件是细则，不覆盖那些硬约束。
->
-> 小节编号（§2.1 …）**未改动**，仓库其它文档里的 `AGENTS.md §2.N` 引用仍然对得上。
+> 本文件是 `AGENTS.md` **§2** 的落地位置；小节编号与拆分前一致，其它文档里的 `AGENTS.md §2.N` 引用照旧可用。
+> 硬约束（§0 合规红线 / §10 底线 / §11 验收）仍在根 `AGENTS.md`，本文件不覆盖它们。
 
 ---
 
 ## 2.1 必须遵守的硬约束
 
-- **JDK 21**，`pom.xml` 已锁定 `<java.version>21</java.version>`。
 - **包名**统一 `org.company.nianglin.*`；新模块继续沿用 `constant / config / common / exception / util` 这些已有包，不要新建并列顶层包。
 - **Lombok**已就绪：Entity / DTO / VO 用 `@Data`；链式 setter 用 `@Accessors(chain = true)`；Controller / Service 优先 `@RequiredArgsConstructor` + `final` 注入字段；日志统一 `@Slf4j`。**不要**手写 getter / setter / `private static final Logger log = ...`。
 - **不要**在 Entity 上做业务校验，业务校验在 DTO 上用 Jakarta Validation（`@NotBlank`、`@NotNull`、`@Size`、`@Pattern`、`@Min`、`@Max`）并在 Controller 上加 `@Valid` / `@Validated`。
@@ -100,20 +91,18 @@ public class OrderServiceImpl implements OrderService {
 
 - 所有业务表 Entity **必须**继承 `BaseEntity`（已含 `id / createTime / updateTime / deleted`）。
 - 表名约定：下划线小写，复数或资源名（如 `companion_order`、`elder_profile`、`order_checkin`、`medication_task`）。
-- 字段命名：数据库 `snake_case` ↔ Java `camelCase`（MyBatis-Plus 已配 `map-underscore-to-camel-case: true`，无需再单独 `@TableField` 映射）。
+- 字段命名：数据库 `snake_case` ↔ Java `camelCase`。
 - 金额用 `BigDecimal`（数据库 `DECIMAL`）；时间统一 `LocalDateTime`（Jackson 已配 `yyyy-MM-dd HH:mm:ss`、`GMT+8`，**不要**再用 `Date`）。
-- 主键：`@TableId(type = IdType.AUTO)`（MyBatis-Plus + DB 自增已开启）。
 - 乐观锁字段：`@Version private Integer version;`（订单等并发敏感表必须）。
-- 逻辑删除：依赖全局配置（`logic-delete-field: deleted` / `logic-delete-value: 1` / `logic-not-delete-value: 0`），**不要**再加 `@TableLogic`，也**不要**自己写 `WHERE deleted=0`。
+- 逻辑删除靠全局配置，**不要**再加 `@TableLogic`，也**不要**自己写 `WHERE deleted=0`。
 - 字符集：所有表 `utf8mb4` / `utf8mb4_general_ci`（计划书硬约束）。
 
 ## 2.6 统一响应、分页、错误码
 
 - `Result<T>`：`{ code, message, data }`。成功用 `Result.success(data)` / `Result.success(msg, data)`；失败用 `Result.fail(ResultCode.X)` / `Result.fail(code, message)`。
 - **业务错误一律 HTTP 200**（除 Spring Security 直接抛的 401 / 403 与容器返回的 404 / 405 外）。前端 Axios 拦截器已经按 `code` 拆包，**不要**把业务失败做成 HTTP 500。
-- `PageResult<T>`：`{ total, page, size, pages, records }`。MyBatis-Plus `Page` 转 `PageResult.of(page, mapper::toVO)`。
-- `PageQuery<T>`：`page / size / sortField / sortOrder`；`size` 上限 100（注解 `@Max(100)` + `MybatisPlusConfig.setMaxLimit(100L)` 双重保护）。
-- 排序字段 `sortField` 必须**白名单**，在 Service 层校验（防 SQL 注入 / 索引失效）。
+- `PageResult<T>`：`{ total, page, size, pages, records }`，由 MyBatis-Plus `Page` 转。
+- `PageQuery<T>` 的字段、`size` 上限、排序字段白名单的位置以 `dto/PageQuery` 与 `MybatisPlusConfig` 为准 —— 新增列表接口时**排序字段必须在 Service 层白名单校验**（防 SQL 注入 / 索引失效）。
 
 ## 2.7 错误码（ResultCode）
 
@@ -145,8 +134,8 @@ public class OrderServiceImpl implements OrderService {
 ## 2.8 鉴权 / Spring Security
 
 - `SecurityConfig` 早已不是骨架版：匿名白名单在 `PUBLIC_ENDPOINTS`，其余 `anyRequest().authenticated()`，`/api/admin/**` 与 `/api/settlement/**` 在过滤链上收口为 ADMIN。**新增免登录端点必须改 `PUBLIC_ENDPOINTS`，且要在这里说明理由**（白名单是最容易被悄悄放宽的地方）。
-- 接口鉴权用 `@PreAuthorize("hasRole('FAMILY')")`（注意 `hasRole` 会自动拼 `ROLE_` 前缀，与 `RoleConstants.ROLE_PREFIX = "ROLE_"` 对应）。
-- JWT 规格（已写入 `application.yml` 的 `nianglin.jwt`）：`accessToken` 120 分钟，`refreshToken` 7 天，载荷 `sub / role / iat / exp`；登出走 Redis 黑名单。
+- 接口鉴权用 `@PreAuthorize("hasRole('FAMILY')")`（`hasRole` 自动拼 `ROLE_` 前缀，与 `RoleConstants.ROLE_PREFIX` 对应）。
+- JWT 有效期、载荷、密钥来源以 `application.yml` 的 `nianglin.jwt` 为准；登出走 Redis 黑名单。
 - 老人账号写操作必须由家属代操作：服务端要做两层校验（角色 + 资源归属），**不要**只校验角色。
 
 ### 2.8.1 三类守卫的适用条件与当前落点（改接口前先对号入座）
@@ -176,17 +165,10 @@ public class OrderServiceImpl implements OrderService {
 ## 2.9 日志与脱敏
 
 - 统一 `Logback`（`logback-spring.xml`），用 `<springProfile>` 分环境，**不要拆成两个 xml 文件**：
-  - `dev`（本地开发）：业务包 `DEBUG`、框架 `INFO`、MyBatis-Plus `INFO`，root `INFO`；`CONSOLE` / `FILE` / `ERROR_FILE` 三个 appender 都启用，保留 30 / 60 天滚动。
-  - `prod`：所有 logger 与 root 一律 `ERROR`；`nianglin.log` 的 `ThresholdFilter` 双保险收紧到 `ERROR`，避免 INFO/WARN 噪音污染磁盘。
-  - **无 profile（漏配 `SPRING_PROFILES_ACTIVE`）**：root `INFO` 只挂 `CONSOLE`，**故意不落盘**。
-    这一档存在的唯一理由是把「静默 exit 1」变成「看得见异常」—— 加固前三个 appender 全在
-    `<springProfile>` 里，漏配时全部 `not referenced`，控制台只剩三条 WARN，真正的启动异常被吞掉。
-- ⚠️ **`FILE` / `ERROR_FILE` 必须定义在会同时引用它们的那个 `<springProfile>` 里**：
-  `prod` 块重定义了同 `<file>` / `fileNamePattern` 的 `FILE`，若外层还留一份，logback 会报
-  `Collisions detected with FileAppender/RollingAppender instances defined earlier. Aborting.`
-  并让 Spring Boot 抛 `Logback configuration error detected`（**prod 直接起不来**，2026-11-27 在 main 上复现）；
-  反过来，定义在「无 profile」档可见范围内却不引用，又会把 `not referenced` 噪声请回来。
-  - 临时排查时**临时**改 `prod` 分块切回 INFO，**排查完必须恢复 ERROR**，不要把放宽后的配置提交进库。
+- 统一 `Logback`（`logback-spring.xml`），用 `<springProfile>` 分环境，**不要拆成两个 xml 文件**；各档级别以该文件为准。
+  - **无 profile（漏配 `SPRING_PROFILES_ACTIVE`）**档 = root `INFO` 只挂 `CONSOLE`、**故意不落盘**：它存在的唯一理由是把「静默 exit 1」变成「看得见异常」（三个 appender 全在 `<springProfile>` 里时，漏配会让真正的启动异常被吞掉）。
+- ⚠️ **同一个 appender（同 `<file>` / `fileNamePattern`）只能在会引用它的那个 `<springProfile>` 里定义一次**：外层再留一份，logback 报 `Collisions detected with FileAppender/RollingAppender instances defined earlier. Aborting.`，prod **直接起不来**；反过来定义了却不引用，会带回 `not referenced` 噪声。
+- 临时排查可以临时把 `prod` 切回 INFO，**排查完必须恢复 ERROR**，不要把放宽后的配置提交进库。
 - 业务代码打日志**先脱敏再拼接**，禁止先拼后脱敏（容易漏字段）。
 - 现有脱敏工具 `MaskUtil`（`org.company.nianglin.util.MaskUtil`）：
   - `MaskUtil.phone(String)` → `138****8888`
@@ -203,8 +185,8 @@ public class OrderServiceImpl implements OrderService {
 - 配置三层：`application.yml`（共享） / `application-dev.yml`（开发） / `application-prod.yml`（生产）。
 - **所有敏感配置（MySQL 密码、Redis 密码、JWT secret）必须走环境变量**；配置默认值只能是 `CHANGE_ME` 这类占位串，禁止写真实密码。
 - 业务配置统一挂在 `nianglin.*` 命名空间下（如 `nianglin.order.auto-cancel-minutes`、`nianglin.security.login-fail-threshold`），**不要**散落到 `spring.*` 之下。
-- CORS：开发期允许 `http://localhost:5141` / `http://127.0.0.1:5141`（前端 dev server 真实端口是 **5141**，由 `vite.config.js` 的 `VITE_PORT` 默认值与 `playwright.config.js` 的 `BASE_URL` 一致确定；`application-dev.yml` 用 `[*]` 通配放行）；生产由 `nianglin.cors.allowed-origins` 收紧为真实域名。
-- ⚠️ **`SecurityConfig` 与 `WebMvcConfig` 两处 `@Value` 兜底默认值必须同步**（2026-09-29 收尾验证发现）：两者读同一个 `nianglin.cors.allowed-origins`，但各有各的兜底串。`application-dev.yml` 配了值所以开发期看不出差异，而 **`application-prod.yml` 根本没有 `nianglin.cors` 段** → 生产会静默走 `@Value` 兜底。当时只修了 `WebMvcConfig`、漏了 `SecurityConfig`，结果是同一进程内 Spring Security 层放行 5173、MVC 层放行 5141。**改端口时两处一起改，并确认目标 profile 是否真的会走到兜底。**
+- CORS：开发期放行前端 dev server（端口以 `README.md` 的技术形态表为准；`application-dev.yml` 用 `[*]` 放行）；生产由 `nianglin.cors.allowed-origins` 收紧为真实域名。
+- ⚠️ **`SecurityConfig` 与 `WebMvcConfig` 两处 `@Value` 兜底默认值必须同步**：两者读同一个 `nianglin.cors.allowed-origins`，却各带各的兜底串；`application-prod.yml` 没有 `nianglin.cors` 段，生产会静默走兜底串（曾出现同一进程内 Security 层与 MVC 层放行不同端口）。**改端口时两处一起改，并确认目标 profile 是否真的会走到兜底。**
 
 ## 2.11 Python 侧（ai-service）编码规范
 

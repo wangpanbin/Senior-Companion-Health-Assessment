@@ -405,6 +405,14 @@ jobs:
       - name: 价格口径一致（文档金额 ⊆ SKU 价格集合）
         run: python3 tools/ai_flow/gate_check.py --only price-parity
 
+      # 前端三条结构约定（原先只是 docs/agents/frontend-conventions.md §3.4.1 / §3.6 / §3.10 的文字）：
+      #   · src/api 注册表 —— 新增 <module>.js 忘了补 index.js 出口，页面就会改走路径直连；
+      #   · 设计令牌名 —— 写错的 --nl-* 在 CSS 里静默失效（带 fallback 时看起来还是对的）；
+      #   · import 收口 —— 直连 axios 会绕过拦截器的刷新 / 拆包 / 提示。
+      # 三者共同特征：违反了构建、lint、单测全绿。规则写进代码后，文档里那份副本已删除。
+      - name: 前端结构约定（api 注册表 / 令牌名 / import 收口）
+        run: python3 tools/ai_flow/gate_check.py --only frontend-api,css-tokens,frontend-imports
+
       # 全量扫描：不需要 BASE ref，也就不需要 fetch-depth: 0
       # 与上面那套「三种来源逐级兜底」的逻辑一并删除 —— 那段兜底本身
       # 就容易静默走 `exit 0`，表现是「门禁看着绿其实什么都没验」。

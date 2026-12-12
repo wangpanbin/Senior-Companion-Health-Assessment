@@ -63,19 +63,9 @@
 
 ### 改完各跑什么
 
-| 改动范围 | 命令 |
-|---|---|
-| `backend/` | `mvn -B verify`（含单测与 jacoco） |
-| `frontend/` | `pnpm run lint:check` 与 `pnpm run test`；改动涉及构建产物或依赖时再跑 `pnpm run build` |
-| `ai-service/` | `python -m pytest ai-service/tests -q` |
-| `ai-service/knowledge/faq.json` | `python tools/check_faq_anchors.py` |
-| 静态门禁（密钥 / 指标字典 / FAQ 锚点 / 错误码 / 页面编号 / 角色集合 / 状态色表 / Markdown / 价格口径） | `python tools/ai_flow/gate_check.py`；分段跑用 `--only <id>`，可选值见 `--help` |
-| 文档一致性（相对链接与锚点 / ADR 编号 / 本机路径 / 术语别名 / 生成物表头 / 端口重复） | `python tools/check_docs.py`；明细用 `-v` |
-| 坏字符扫描 | `python tools/scan_bad_chars.py`（不在 gate_check 里，单独跑） |
-
-CI 定义在 `.github/workflows/ci.yml`，与上表同源。新增检查项时改 `tools/ai_flow/gate_check.py` 并同步 workflow，
-不要在 workflow 里另抄一份规则 —— 抄两份必然漂移。
-本地全量一键跑：`tools/verify_all.ps1`。交付前完整自检步骤见 [`docs/agents/verify-checklist.md`](docs/agents/verify-checklist.md)。
+按 [`docs/agents/verify-checklist.md`](docs/agents/verify-checklist.md) 的顺序跑 —— 命令、判据、人工判断项都在那一份，本文不存副本。
+门禁脚本自身的规则只有一份：`tools/ai_flow/gate_check.py`（CI 调同一份，不在 workflow 里另抄）。
+本地全量一键跑：`tools/verify_all.ps1`。
 
 ### 0.2.1 文档单一真源（写文档、改文档前必读）
 
@@ -151,18 +141,10 @@ plans/            专项实施计划，一个特性一份
 
 ## 11 · 验收
 
-交付前按 [`docs/agents/verify-checklist.md`](docs/agents/verify-checklist.md) 的顺序自检：静态门禁 → 坏字符扫描 →
-前端 lint / test / build → 后端 `mvn -B verify` → AI 服务 pytest，再逐条核对清单里的「人工判断项」。
-该清单覆盖 §0.2 表里的全部命令与判据。
+交付前按 [`docs/agents/verify-checklist.md`](docs/agents/verify-checklist.md) 跑完命令项并逐条核对「人工判断项」，全绿才算完成。
+该清单是验收口径的唯一真源 —— 本文件不复述它，也不用另一份表格重复一遍。
 
-需要人工判断的三条：
-
-- 改动文件清单已列明，且落在 `feature/...` / `bugfix/...` / `docs/...` 分支上（只改文档且经确认可免开分支）。
-- 接口改动已同步 `docs/api/<module>.md` 与 Knife4j 注解；错误码改动已同步 `ResultCode.java` 与 `docs/api/README.md` 错误码总表。
-- 老人模式（`<html class="elderly-mode">`）下的字号、触控区域、菜单隐藏行为符合预期。
-
-引用仓库规模数字（提交 / 文件 / 测试 / 端点数）前先跑 `python tools/repo_metrics.py` 现取并注明基线 ref，
-不要手抄上一份文档里的数字。
+引用仓库规模数字（提交 / 文件 / 测试 / 端点数）前先跑 `python tools/repo_metrics.py` 现取并注明基线 ref，不要手抄上一份文档里的数字。
 
 ## 12 · 反馈与更新
 

@@ -1,15 +1,6 @@
 # 4 · 业务规则（核心约束，不是建议）
 
-> 本文件是 `AGENTS.md` **§4** 的落地位置。
-> 拆分原因：运行时给仓库根 `AGENTS.md` 的上下文预算是 **32 KB**，
-> 拆分前它有 **54 KB** —— 超出预算的部分**每次会话都被静默丢弃**，
-> 丢掉的恰好是订单状态机、Do/Don't 底线、验收清单这些最该被看见的内容。
-> 拆开后 `AGENTS.md` 只留红线与导航，细则**按需加载**。
->
-> ⚠️ 硬约束仍在 `AGENTS.md`（始终在上下文里）：§0 合规红线、§0.2 AI 自我约束、
-> §10 Do/Don't 最低底线、§11 验收检查清单。本文件是细则，不覆盖那些硬约束。
->
-> 小节编号（§4.1 …）**未改动**，仓库其它文档里的 `AGENTS.md §4.N` 引用仍然对得上。
+> 本文件是 `AGENTS.md` **§4** 的落地位置；小节编号与拆分前一致。
 
 ---
 
@@ -51,10 +42,8 @@ PENDING ──► ACCEPTED ──► IN_SERVICE ──► COMPLETED ──► RE
 - 需要"先判状态再判归属"的场景（如待接单订单应回 3002 而非 4003），用
   `requireTransitionAllowed(from, target, operator)` **只判定不落库**，它与落库共用同一份规则。
 
-> ✅ **现状（2026-09-28 落地，commit `7171ecd`）**：原 4 处硬编码 `from != X` 守卫与
-> 终态守卫已清零，`canTransitTo` 有了真实调用点，6 处流转 + `forceTerminal` 全部改经该入口。
-> **反向验证已实测**：删 `TRANSITIONS` 一条边 → `OrderStatusTest` 与 `OrderTransitionServiceTest`
-> 双双变红；改回即恢复全绿。改转移表现在会让测试失败，这是收口前做不到的。
+> 转移表与守卫的回归测试是 `OrderStatusTest` + `OrderTransitionServiceTest`：改 `TRANSITIONS` 一条边，两者就该红。
+> 改完测试不红，说明改的那处不在权威路径上。
 
 ## 4.2 打卡节点（M5）
 

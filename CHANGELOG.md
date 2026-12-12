@@ -17,6 +17,12 @@
 
 ### Changed
 
+- **docs/ + tools/**：**agent 说明文档去散文**。按 no-prose 审计（第一步盘点 → 第二步先编码后删字）处理了 10 份常被读取的文档（`AGENTS.md` + `docs/agents/` 九份），共 82,185 → 67,623 字节（−14,562 B，−17.7%），其中根 `AGENTS.md` 12,692 → 11,329 B。
+  - **能机检的改成了门禁**（`gate_check.py` 新增三项，均带自测并接进 CI 的 static-gates job）：`frontend-api`（`src/api` 每个模块必须能在 `index.js` 登记、文件头必须有「对应文档 / 负责模块」）；`css-tokens`（`var(--nl-*)` 的令牌必须真实存在，已定义的令牌不许写 fallback —— 写错的令牌名此前会让页面「看起来正常」）；`frontend-imports`（axios 只在 `utils/request.js` 出现，`views/` 不直接取 request，绕过拦截器的刷新 / 拆包 / 提示会静默失效）。
+  - **门禁新增当场遤到 6 处既有违规并已修**：`api/index.js` 漏登记 `scenario`（页面只能按路径直连）；`examPrep` / `health` / `vitalSign` 三个 api 文件缺「负责模块」；`ScenarioPrepCard.vue` 用了不存在的 `--nl-text-4`（现改 `--nl-text-3`）；`views/feedback/index.vue` 用了不存在的 `--nl-text-weak`（现改 `--nl-text-disabled`）。
+  - **删掉的是重复与失效副本**：九份文档开头那段一模一样的「拆分原因 / 32 KB 预算」引文；`frontend-conventions.md` §3.1 风格取值表与 §3.2 ESLint 规则清单（以 `.prettierrc.json` / `eslint.config.js` 为准）；§3.4.1 的 fallback 禁令、§3.6 拦截器行为、§3.10 api 登记（已由上述门禁承担）；`database.md` 的关键业务表清单与 DDL 细节（`backend/sql/` 与 `docs/db/` 为真源）；`testing.md` 的单测文件清单与用例条数；`business-rules.md` §4.1 的「现状（2026-09-28 落地）」进度段（回归由 `OrderStatusTest` / `OrderTransitionServiceTest` 承担）；`AGENTS.md` 的「改完各跑什么」表（`verify-checklist.md` 为唯一真源）与 §11 的重复清单。小节编号未改，仓库里 `AGENTS.md §N.N` 形式的引用照旧可用。
+  - 未做第三步（对幸存文字做盲法消融实验）—— 幸存内容为合规红线、状态机语义、脱敏台账与运行时坑，属于「挪到代码里就是另一份会漂移的副本」的那一类。
+
 - **backend/ + frontend/ + tools/**：**性能第一轮**。先把可量的东西立起来，再动刀，最后把「不再变慢」交给机器守。
   - **探针（零新增依赖）**：`tools/perf/perf_probe.py` 量 32 条热接口的 p50/p95/p99 与**每请求 SQL 条数**（后者取 `performance_schema` 的 digest 前后差集，不装 driver、不改被测代码）；`tools/perf/frontend_bundle_probe.py` 量首屏 JS 的 raw/gzip 体积（口径 = 入口 chunk + 所有 `modulepreload`，即 Vite 写出的「静态 import 闭包」）。二者各自踩到过一个会把结论带偏的坑并已修复：用 `urllib` 逐请求新建 TCP 会让 loopback 握手（10–15 ms）比被测接口全部 SQL 加起来还大；不预热时冷 JVM 上整批接口慢 1.6–1.8 倍。
   - **N+1**：`OrderView.Batch` 渲染每行订单都单发一次 `companion_profile WHERE user_id=? LIMIT 1`（同类的 `sys_user` 早已批量，只有这一半没做完）。改为与 `userNames()` 同构的惰性批量取，语义逐字对齐（仍按 `id ASC` 取最早一条；用 `containsKey` 而非 `putIfAbsent`，否则 `real_name` 为 `null` 时会被后一条覆盖）。一次改动四处受益：家属订单列表 / 后台订单列表 / 结算列表 / 履约风险列表。SQL 条数 15→6、11→5、8→4，p95 −35% ~ −39%。

@@ -21,7 +21,7 @@
 | 路径 | 唯一真源事实 | 生成方式 | 负责人 | 核对日期 |
 |---|---|---|---|---|
 | `README.md` | 对外基线：项目定位、四角色价值、产品边界、快速开始、接口速查、文档导航 | 手写 | 文档维护 | 2026-12-03 |
-| `AGENTS.md` | 编码红线（合规 / 隐私 / 产品边界）、细则索引、验收命令、Git 分支模型 | 手写 | 文档维护 | 2026-12-03 |
+| `AGENTS.md` | 编码红线（合规 / 隐私 / 产品边界）、细则索引、验收命令、Git 分支模型 | 手写 | 文档维护 | 2026-12-12 |
 | `GLOSSARY.md` | 领域术语与命名（中文名 ↔ 代码标识符）；同义词禁用表 | 手写 | 文档维护 | 2026-12-03 |
 | `CHANGELOG.md` | 版本变更记录；**旧表述、进度时态、已废止口径的唯一落点** | 手写 | 文档维护 | 2026-12-03 |
 
@@ -55,14 +55,14 @@
 | `docs/design/design.md` | 视觉规范、设计令牌、页面编号 M-xx / W-xx | 手写 | 前端 | 2026-12-03 |
 | `docs/spec/metric-dictionary.md` | 指标字典人读面（与机器面 CI 比对） | 手写 | 后端 | 2026-12-03 |
 | `docs/spec/已实现功能汇总.md` | 功能条目与实现落点的对应关系（功能 ↔ 端点 / 页面 / 契约）；不复制阈值、金额、错误码、页面编号 | 手写 | 文档维护 | 2026-12-03 |
-| `docs/agents/backend-conventions.md` | 后端分层与编码规范 | 手写 | 后端 | 2026-12-03 |
-| `docs/agents/frontend-conventions.md` | 前端分层与编码规范 | 手写 | 前端 | 2026-12-03 |
-| `docs/agents/business-rules.md` | 订单状态机、打卡、老人账号、脱敏豁免台账 | 手写 | 后端 | 2026-12-03 |
-| `docs/agents/database.md` | Flyway 迁移与数据初始化规则 | 手写 | 后端 | 2026-12-03 |
-| `docs/agents/testing.md` | 测试分层与质量门禁 | 手写 | 工程 | 2026-12-03 |
-| `docs/agents/git-workflow.md` | 分支模型、提交信息、标签口径（含 Git 标签与产品版本映射） | 手写 | 工程 | 2026-12-03 |
-| `docs/agents/api-first.md` | 接口先行的先后顺序 | 手写 | 后端 | 2026-12-03 |
-| `docs/agents/doc-sync.md` | 改完代码要同步哪些文档 | 手写 | 文档维护 | 2026-12-03 |
+| `docs/agents/backend-conventions.md` | 后端分层与编码规范 | 手写 | 后端 | 2026-12-12 |
+| `docs/agents/frontend-conventions.md` | 前端分层与编码规范 | 手写 | 前端 | 2026-12-12 |
+| `docs/agents/business-rules.md` | 订单状态机、打卡、老人账号、脱敏豁免台账 | 手写 | 后端 | 2026-12-12 |
+| `docs/agents/database.md` | Flyway 迁移与数据初始化规则 | 手写 | 后端 | 2026-12-12 |
+| `docs/agents/testing.md` | 测试分层与质量门禁 | 手写 | 工程 | 2026-12-12 |
+| `docs/agents/git-workflow.md` | 分支模型、提交信息、标签口径（含 Git 标签与产品版本映射） | 手写 | 工程 | 2026-12-12 |
+| `docs/agents/api-first.md` | 接口先行的先后顺序 | 手写 | 后端 | 2026-12-12 |
+| `docs/agents/doc-sync.md` | 改完代码要同步哪些文档 | 手写 | 文档维护 | 2026-12-12 |
 | `docs/agents/modules.md` | 共享模块索引（新增能力前先查） | 手写 | 后端 | 2026-12-03 |
 | `docs/agents/FRONTEND_CONTRACT.md` | 前后端联调契约、数据结构与 E2E 前置 | 手写 | 前端 | 2026-12-03 |
 | `docs/agents/interaction-checklist.md` | 前端交互自查清单 | 手写 | 前端 | 2026-12-03 |
@@ -93,7 +93,7 @@
 
 ```powershell
 python tools/check_docs.py        # 链接 / ADR 编号 / 本机路径 / 术语 / 生成物表头 / 端口重复
-python tools/ai_flow/gate_check.py # 密钥 / 指标字典 / FAQ 锚点 / 错误码 / 页面编号 / 角色 / 状态色 / Markdown / 价格 / 前端注册表 / 首屏体积
+python tools/ai_flow/gate_check.py # 全部静态门禁（列表用 --help，不要在这里抄一份）
 python tools/gen_frontend_registrations.py --check  # Element Plus 按需注册表是否与模板一致
 python tools/perf/frontend_bundle_probe.py --check tools/perf/frontend-baseline.json  # 首屏 JS 体积
 python tools/repo_metrics.py      # 端点 / Controller / 表 / 路由等规模数字现取

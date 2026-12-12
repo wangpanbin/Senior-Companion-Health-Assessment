@@ -3,6 +3,7 @@ import request from '@/utils/request'
 /**
  * 体征记录接口（V4 · P2-2）
  * 对应文档：docs/api/12-elder-health.md §6 ~ §8
+ * 负责模块：M3 用户与档案管理 · 体征记录（V4）
  *
  * 统一口径：只记录测量数值，接口不返回任何解释、区间或判断字段。
  * 三端共用同一份 VO，展示文本 `valueText` 由后端拼好，前端不再拼字符串。

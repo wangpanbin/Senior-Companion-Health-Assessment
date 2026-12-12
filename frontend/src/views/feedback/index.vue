@@ -417,7 +417,7 @@ onMounted(loadList)
   }
 
   &.is-disabled {
-    color: var(--nl-text-weak);
+    color: var(--nl-text-disabled);
     cursor: not-allowed;
     background: var(--nl-bg-sunken);
     border-color: var(--nl-border);
