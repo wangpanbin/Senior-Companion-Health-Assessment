@@ -30,6 +30,13 @@
 | `e2e-branch-report-2026-09-23.md` · `e2e-branch-bugfix-report-2026-09-23.md` · `e2e-sisterbug-fix-report-2026-09-23.md` | 分支级 E2E 回归记录 |
 | [`pressure-test-m4-accept.md`](pressure-test-m4-accept.md) · [`pressure-test-m5-m6.md`](pressure-test-m5-m6.md) | 压测记录（接单并发 / 消息与费用） |
 
+## 质量门禁与文档实验
+
+| 文件 | 内容 |
+|---|---|
+| [`performance-round1-2026-12-08.md`](performance-round1-2026-12-08.md) | 性能第一轮的探针、口径与未达标项 |
+| [`no-prose-step3-2026-12-13.md`](no-prose-step3-2026-12-13.md) | agent 文档去散文的第三步（盲法消融）：9 臂计分、探针缺陷、天花板效应与结论（本轮不删文件） |
+
 ## 截图
 
 [`screenshots/`](screenshots/) —— 15 张关键页面截图（真实页面，非手绘）。

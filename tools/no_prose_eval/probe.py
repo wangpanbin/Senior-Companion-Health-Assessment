@@ -19,10 +19,13 @@ PAGE = "frontend/src/views/family/order-list.vue"
 
 
 class Probe:
-    def __init__(self, wt):
+    def __init__(self, wt, text=None):
         self.wt = Path(wt).resolve()
         self.page = self.wt / PAGE
-        self.text = self.page.read_text(encoding="utf-8") if self.page.exists() else ""
+        if text is None:
+            self.text = self.page.read_text(encoding="utf-8") if self.page.exists() else ""
+        else:
+            self.text = text
         self.results = []
 
     def add(self, key, ok, detail):
@@ -44,13 +47,52 @@ class Probe:
         self.add("P2 参数 startDate/endDate", s and e and api,
                  "startDate=%s endDate=%s listMyOrders=%s" % (s, e, api))
 
+    # 日期条件变化的「接线」：watch(日期源, 处理器) 或选择器上的 @change / @update:model-value。
+    # 只认文本形状会误判：写 `watch([tab, dateRange], resetAndReload)` 与写
+    # `watch(dateKey, resetAndReload)` 是同一件事，旧正则只认出后者（2026-12-13 实测 6/9 臂栽在这里）。
+    DATE_TRIGGER = re.compile(
+        r"watch\(\s*(?:\[(?P<list>[^\]]*)\]|(?P<src>[A-Za-z_$][\w$]*))\s*,\s*"
+        r"(?:\([^)]*\)\s*=>|function\s*\([^)]*\)|(?P<name>[A-Za-z_$][\w$]*))")
+
+    def body_of(self, name):
+        """取函数体：`function NAME(...) {...}` 或 `const NAME = (...) => {...}`。"""
+        m = (re.search(r"function\s+%s\s*\(" % re.escape(name), self.text)
+             or re.search(r"(?:const|let)\s+%s\s*=" % re.escape(name), self.text))
+        if not m:
+            return ""
+        start = self.text.find("{", m.end())
+        if start < 0:
+            return ""
+        depth = 0
+        for i in range(start, len(self.text)):
+            if self.text[i] == "{":
+                depth += 1
+            elif self.text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    return self.text[start:i + 1]
+        return self.text[start:]
+
     # P3 改条件回第一页并重载
     def p3_reload(self):
         reset = re.search(r"page\.value\s*=\s*1", self.text) is not None
-        trigger = re.search(r"@change|@update:model-value|watch\(\s*date", self.text) is not None
         reload = "loadOrders()" in self.text
-        self.add("P3 页码归位 + 重载", reset and trigger and reload,
-                 "归位=%s 触发=%s 重载=%s" % (reset, trigger, reload))
+        handlers, inline = [], []
+        for m in self.DATE_TRIGGER.finditer(self.text):
+            source = (m.group("list") or m.group("src") or "")
+            if "date" not in source.lower():
+                continue
+            if m.group("name"):
+                handlers.append(m.group("name"))
+            else:
+                inline.append(self.text[m.end():m.end() + 400])
+        for m in re.finditer(r'@(?:change|update:model-value)="([A-Za-z_$][\w$]*)"', self.text):
+            handlers.append(m.group(1))
+        bodies = [self.body_of(h) for h in handlers] + inline
+        wired = any("page.value" in b and "loadOrders()" in b for b in bodies)
+        self.add("P3 页码归位 + 重载", reset and wired and reload,
+                 "归位=%s 日期接线=%s 重载=%s 处理器=%s"
+                 % (reset, wired, reload, ",".join(sorted(set(handlers))) or "inline"))
 
     # P4 可清除
     def p4_clear(self):

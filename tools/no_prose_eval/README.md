@@ -10,6 +10,11 @@
 | `task.md` | 给求解者的任务书（三组逐字相同） |
 | `conditions.py` | 把一个 worktree 改成 A / B / C 三副文本形态 |
 | `probe.py` | 6 条自动探针（满分 6），输出逐条明细或 JSON |
+| `test_probe.py` | P3 探针的回归测试（6 条，纯 stdlib） |
+
+首轮（2026-12-13）的成绩、探针缺陷与结论见
+[`docs/reports/no-prose-step3-2026-12-13.md`](../../docs/reports/no-prose-step3-2026-12-13.md)。
+下面的计分表是**空模板**，数字不抄进这里。
 
 ## 一轮完整复跑
 
@@ -33,7 +38,7 @@ git worktree remove --force /path/npe-01
 九个臂 = `A×3 / B×3 / C×3`。建臂前把分支或目录名换成 `k1..k9`，映射表存在仓库外，
 判分时只看内容不看臂名。
 
-## 计分表（跑完填）
+## 计分表（跑完填；模板，不存成绩）
 
 | 臂 | 条件 | P1 | P2 | P3 | P4 | P5 | P6 | 探针分 | 评审分 | 总分 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -68,3 +73,7 @@ git worktree remove --force /path/npe-01
    预期副作用，所以 `probe.py` 的 P6 只跑 `frontend-api,frontend-imports,css-tokens`。
 3. **条件 C 删掉 `docs/` 与 `.claude/skills/`**。求解者只能从代码和 `task.md` 推契约，
    这是刻意设计；如果 C 组仍然满分，说明这批文档对这类任务确实不产生增量。
+4. **P3 探针默认按「文本形状」认接线，会误判等价写法**。`watch([tab, dateRange], resetAndReload)`
+   与 `watch(dateKey, resetAndReload)` 是同一件事。2026-12-13 首轮它把 6/9 臂的正确实现判成 0 分。
+   现在源名含 `date` 的 `watch` 都算，并且解析命名处理器 / 内联回调 / `@change` 三种形态，
+   判据仍是「先回第 1 页再请求」。改这一处前后都要跑 `python tools/no_prose_eval/test_probe.py`。
