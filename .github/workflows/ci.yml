@@ -413,6 +413,19 @@ jobs:
       - name: 前端结构约定（api 注册表 / 令牌名 / import 收口）
         run: python3 tools/ai_flow/gate_check.py --only frontend-api,css-tokens,frontend-imports
 
+      # 代码结构硬约束（原先只是 AGENTS.md §0 / §1 / §10 与 frontend-conventions §3.8 的文字）：
+      #   · lockfile 唯一 —— 入库只允许 frontend/pnpm-lock.yaml；
+      #   · 依赖冻结 —— pom / package.json / requirements 不许出现清单外的新依赖；
+      #   · 接口前缀 —— controller 的类级 @RequestMapping 必须落在 /api 下；
+      #   · Controller 形态 —— 不吞异常、不放 Service、不直接吐 Entity；
+      #   · 浏览器存储 —— localStorage / sessionStorage 不落密码 / 证件号 / 未脱敏手机号；
+      #   · 地图边界 —— 百度地图只出现在家属订单详情与陪诊打卡两页（ADR-0022）；
+      #   · SQL 绑定 —— mapper 里不许 ${} 拼接；
+      #   · 状态唯一入口 —— 订单状态只能由 OrderTransitionService 写。
+      # 八条的共同点：违反了构建 / lint / 单测全绿，只有全局视图才看得见。
+      - name: 代码结构硬约束（lockfile / 依赖 / 接口前缀 / Controller / 存储 / 地图 / SQL / 状态入口）
+        run: python3 tools/ai_flow/gate_check.py --only lockfiles,deps-frozen,api-prefix,controller-shape,storage-secrets,map-boundary,sql-binding,transition-entry
+
       # 全量扫描：不需要 BASE ref，也就不需要 fetch-depth: 0
       # 与上面那套「三种来源逐级兜底」的逻辑一并删除 —— 那段兜底本身
       # 就容易静默走 `exit 0`，表现是「门禁看着绿其实什么都没验」。

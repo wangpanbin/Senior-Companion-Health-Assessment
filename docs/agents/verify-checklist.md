@@ -11,8 +11,8 @@ python tools/ai_flow/gate_check.py --all-md
 python tools/scan_bad_chars.py
 ```
 
-- `gate_check.py` 覆盖：密钥体检、指标字典人读面↔机器面、FAQ 锚点、错误码双向一致、页面编号双向一致、
-  角色集合三处一致、状态色表↔组件映射、Markdown 三项校验。分段跑用 `--only <id>`，可选值见 `--help`。
+- `gate_check.py` 覆盖哪些项，以 `python tools/ai_flow/gate_check.py --help` 的 `--only` 取值为准，本文不抄清单。
+  分段跑用 `--only <id>`。
 - 坏字符扫描不在 `gate_check.py` 里，是独立脚本（CI 的 static-gates job 单独跑它）。
 - 判据：退出码 0，输出里没有 FAIL。
 
@@ -51,7 +51,7 @@ python -m pytest ai-service/tests -q
 - [ ] 接口改动：先改 `docs/api/<module>.md`，再改后端（带 Knife4j 注解），再改前端 `@/api/<module>.js`。
 - [ ] 错误码改动：`ResultCode.java` 与 `docs/api/README.md` 错误码总表两处都改了。
 - [ ] 新增「返回全名」的位置：已在 `docs/agents/business-rules.md` §4.6 台账登记（位置 / 守卫点 / 理由）。
-- [ ] 脱敏字段走 `MaskUtil`；日志不含身份证号 / 完整手机号 / 密码；localStorage 没写敏感信息。
+- [ ] 脱敏字段走 `MaskUtil`；日志不含身份证号 / 完整手机号 / 密码。
 - [ ] 订单状态流转走 `OrderStatus.canTransitTo(...)`，`OrderStatusTest` 通过。
 - [ ] 前端交互改动已按 `docs/agents/interaction-checklist.md` 自查；新踩的坑已补进该清单。
 - [ ] 老人模式（`<html class="elderly-mode">`）下字号 / 触控区域 / 菜单隐藏行为符合预期。

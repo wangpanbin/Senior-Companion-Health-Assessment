@@ -132,7 +132,7 @@ python -m unittest tools.ai_flow.test_gate_check -v
 | `python3 tools/ai_flow/gate_check.py --only md --all-md` | 全量，扫仓库所有 .md |
 | `python3 -m unittest tools.ai_flow.test_gate_check -v` | 门禁脚本自身的回归测试 |
 
-`--only` 取值：`secrets` / `metric-dict` / `faq` / `error-codes` / `md`；
+`--only` 的取值以 `python tools/ai_flow/gate_check.py --help` 为准；
 `--skip` 同理（逗号分隔），`--skip-faq` 是 `--skip faq` 的别名。
 
 > 2026-11-24 前的 CI 跑的是 `--only md --base "$BASE..HEAD"`（增量），靠一段
