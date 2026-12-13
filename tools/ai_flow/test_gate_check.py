@@ -19,6 +19,7 @@
    git 的 --stdin 会把行尾 \r 当成路径的一部分，规则被静默跳过。
 """
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -543,5 +544,363 @@ class FrontendImportsTest(unittest.TestCase):
         self.assertTrue(any("views/home.vue" in p for p in problems))
 
 
+class LockfileGateTest(unittest.TestCase):
+    """check_lockfiles：仓库只允许一份 lockfile。"""
+
+    def _repo(self, tmp, files):
+        subprocess.run(["git", "init", "-q"], cwd=tmp, check=True, capture_output=True)
+        for rel in files:
+            p = Path(tmp) / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=tmp, check=True, capture_output=True)
+        return tmp
+
+    def test_only_frontend_pnpm_lockfile_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._repo(tmp, ["frontend/pnpm-lock.yaml"])
+            ok, detail, _ = gc.check_lockfiles(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_root_pnpm_lockfile_fails(self):
+        """仓库根又生成一份 pnpm-lock.yaml → 必须报（两份 lockfile 会各自漂移）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._repo(tmp, ["frontend/pnpm-lock.yaml", "pnpm-lock.yaml"])
+            ok, _detail, problems = gc.check_lockfiles(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any(p.startswith("pnpm-lock.yaml") for p in problems))
+
+    def test_package_lock_fails(self):
+        """混入 package-lock.json → 必须报，并指出唯一允许的位置。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._repo(tmp, ["frontend/pnpm-lock.yaml", "presentation/package-lock.json"])
+            ok, detail, _ = gc.check_lockfiles(tmp)
+        self.assertFalse(ok)
+        self.assertIn("frontend/pnpm-lock.yaml", detail)
+
+
+class DepsFrozenGateTest(unittest.TestCase):
+    """check_deps_frozen：三份依赖清单都不许出现清单外的新依赖。"""
+
+    POM = ("<project><dependencies>"
+           "<dependency><groupId>g</groupId><artifactId>a</artifactId></dependency>"
+           "</dependencies></project>")
+
+    def _tree(self, tmp, deps, dev, pom_xml, req):
+        pkg = Path(tmp) / "frontend/package.json"
+        pkg.parent.mkdir(parents=True, exist_ok=True)
+        pkg.write_text(
+            '{"dependencies": %s, "devDependencies": %s}'
+            % (json.dumps(deps), json.dumps(dev)), encoding="utf-8")
+        (Path(tmp) / "backend").mkdir(parents=True, exist_ok=True)
+        (Path(tmp) / "backend/pom.xml").write_text(pom_xml, encoding="utf-8")
+        (Path(tmp) / "ai-service").mkdir(parents=True, exist_ok=True)
+        (Path(tmp) / "ai-service/requirements.txt").write_text(req, encoding="utf-8")
+        return tmp
+
+    def _patch(self, deps, dev, pom, req):
+        originals = (gc.FROZEN_FRONTEND_DEPS, gc.FROZEN_FRONTEND_DEV_DEPS,
+                     gc.FROZEN_BACKEND_DEPS, gc.FROZEN_PY_DEPS)
+        gc.FROZEN_FRONTEND_DEPS = frozenset(deps)
+        gc.FROZEN_FRONTEND_DEV_DEPS = frozenset(dev)
+        gc.FROZEN_BACKEND_DEPS = frozenset(pom)
+        gc.FROZEN_PY_DEPS = frozenset(req)
+        return originals
+
+    def _restore(self, originals):
+        (gc.FROZEN_FRONTEND_DEPS, gc.FROZEN_FRONTEND_DEV_DEPS,
+         gc.FROZEN_BACKEND_DEPS, gc.FROZEN_PY_DEPS) = originals
+
+    def test_all_within_allowlist_passes(self):
+        originals = self._patch(["vue"], ["vite"], ["g:a"], ["fastapi"])
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                self._tree(tmp, {"vue": "^3"}, {"vite": "^6"}, self.POM, "fastapi>=0.110\n")
+                ok, detail, _ = gc.check_deps_frozen(tmp)
+        finally:
+            self._restore(originals)
+        self.assertTrue(ok, detail)
+
+    def test_new_frontend_dependency_fails(self):
+        """悄悄 pnpm add 一个新包 → 必须报，并给出「报批后登记清单」的动作。"""
+        originals = self._patch(["vue"], ["vite"], ["g:a"], ["fastapi"])
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                self._tree(tmp, {"vue": "^3", "lodash": "^4"}, {"vite": "^6"}, self.POM, "fastapi>=0.110\n")
+                ok, _detail, problems = gc.check_deps_frozen(tmp)
+        finally:
+            self._restore(originals)
+        self.assertFalse(ok)
+        self.assertTrue(any("lodash" in p for p in problems))
+        self.assertTrue(any("FROZEN_" in p for p in problems))
+
+    def test_new_backend_dependency_fails(self):
+        originals = self._patch(["vue"], ["vite"], ["g:a"], ["fastapi"])
+        pom = ("<project><dependencies>"
+               "<dependency><groupId>g</groupId><artifactId>a</artifactId></dependency>"
+               "<dependency><groupId>evil</groupId><artifactId>lib</artifactId></dependency>"
+               "</dependencies></project>")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                self._tree(tmp, {"vue": "^3"}, {"vite": "^6"}, pom, "fastapi>=0.110\n")
+                ok, _detail, problems = gc.check_deps_frozen(tmp)
+        finally:
+            self._restore(originals)
+        self.assertFalse(ok)
+        self.assertTrue(any("evil:lib" in p for p in problems))
+
+    def test_new_python_dependency_fails(self):
+        """ai-service 清单经人工逐项批准，多一行就要红。"""
+        originals = self._patch(["vue"], ["vite"], ["g:a"], ["fastapi"])
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                self._tree(tmp, {"vue": "^3"}, {"vite": "^6"}, self.POM,
+                           "fastapi>=0.110\npyyaml>=6\n")
+                ok, _detail, problems = gc.check_deps_frozen(tmp)
+        finally:
+            self._restore(originals)
+        self.assertFalse(ok)
+        self.assertTrue(any("pyyaml" in p for p in problems))
+
+
+class ApiPrefixGateTest(unittest.TestCase):
+    """check_api_prefix：controller 的类级路径必须落在 /api 下。"""
+
+    def _tree(self, tmp, files):
+        ctrl = Path(tmp) / gc.CONTROLLER_DIR
+        for rel, body in files.items():
+            p = ctrl / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body, encoding="utf-8")
+        return tmp
+
+    def test_api_path_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"OrderController.java":
+                             '@RestController\n@RequestMapping("/api/order")\nclass OrderController {}'})
+            ok, detail, _ = gc.check_api_prefix(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_path_without_api_prefix_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"OrderController.java":
+                             '@RestController\n@RequestMapping("/order")\nclass OrderController {}'})
+            ok, _detail, problems = gc.check_api_prefix(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("/api/<模块>" in p for p in problems))
+
+    def test_infra_path_is_exempt(self):
+        """/sse 与 /uploads 不是业务接口，豁免；但 /apiary 这类前缀伪装不算 /api。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {
+                "MessageSseController.java": '@RequestMapping("/sse")\nclass A {}',
+                "UploadRedirectController.java": '@RequestMapping("/uploads")\nclass B {}',
+                "FakeController.java": '@RequestMapping("/apiary")\nclass C {}',
+            })
+            ok, _detail, problems = gc.check_api_prefix(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("FakeController" in p for p in problems))
+        self.assertFalse(any("MessageSseController" in p for p in problems))
+
+    def test_missing_class_level_mapping_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"NoPrefixController.java": "@RestController\nclass D {}"})
+            ok, _detail, problems = gc.check_api_prefix(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("没有类级" in p for p in problems))
+
+
+class ControllerShapeGateTest(unittest.TestCase):
+    """check_controller_shape：Controller 不吞异常、不放 Service、不直接吐 Entity。"""
+
+    def _tree(self, tmp, files):
+        ctrl = Path(tmp) / gc.CONTROLLER_DIR
+        for rel, body in files.items():
+            p = ctrl / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body, encoding="utf-8")
+        return tmp
+
+    def test_clean_controller_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"OrderController.java":
+                             "@RestController\n@RequestMapping(\"/api/order\")\nclass A {\n"
+                             "  public Result<OrderVO> x() { return Result.success(s.ok()); }\n}"})
+            ok, detail, _ = gc.check_controller_shape(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_result_fail_in_controller_fails(self):
+        """Controller 里 return Result.fail —— 异常没走 GlobalExceptionHandler。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"BadController.java":
+                             "@RequestMapping(\"/api/x\")\nclass B {\n"
+                             "  public Result<?> x() { return Result.fail(ResultCode.PARAM_ERROR); }\n}"})
+            ok, _detail, problems = gc.check_controller_shape(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("BusinessException" in p for p in problems))
+
+    def test_entity_import_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"LeakyController.java":
+                             "import org.company.nianglin.entity.CompanionOrder;\n"
+                             "@RequestMapping(\"/api/x\")\nclass C {}"})
+            ok, _detail, problems = gc.check_controller_shape(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("Entity" in p for p in problems))
+
+    def test_service_impl_in_controller_dir_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"OrderServiceImpl.java": "class OrderServiceImpl {}"})
+            ok, _detail, problems = gc.check_controller_shape(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("service/impl" in p for p in problems))
+
+
+class StorageSecretsGateTest(unittest.TestCase):
+    """check_storage_secrets：浏览器存储不落密码 / 证件号 / 未脱敏手机号。"""
+
+    def _tree(self, tmp, body, name="views/Panel.vue"):
+        p = Path(tmp) / "frontend/src" / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body, encoding="utf-8")
+        return tmp
+
+    def test_flag_value_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "<script setup>localStorage.setItem(KEY, String(!!enabled))</script>")
+            ok, detail, _ = gc.check_storage_secrets(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_masked_phone_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "<script setup>localStorage.setItem(KEY, maskPhone(u.phone))</script>")
+            ok, detail, _ = gc.check_storage_secrets(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_password_in_storage_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "<script setup>localStorage.setItem('u', JSON.stringify({ password: p }))</script>")
+            ok, _detail, problems = gc.check_storage_secrets(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("敏感字段" in p for p in problems))
+
+    def test_unmasked_phone_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "<script setup>sessionStorage.setItem('u', JSON.stringify({ phone: u.phone }))</script>")
+            ok, _detail, problems = gc.check_storage_secrets(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("未脱敏手机号" in p for p in problems))
+
+    def test_test_fixture_is_skipped(self):
+        """测试夹具里出现 password 不算违规 —— 否则为了过门禁要给测试改名。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, "localStorage.setItem('u', JSON.stringify({ password: 'x' }))",
+                       name="__tests__/panel.test.js")
+            ok, detail, _ = gc.check_storage_secrets(tmp)
+        self.assertTrue(ok, detail)
+
+
+class MapBoundaryGateTest(unittest.TestCase):
+    """check_map_boundary：百度地图只在 ADR-0022 批准的两页出现。"""
+
+    def _tree(self, tmp, files):
+        for rel, body in files.items():
+            p = Path(tmp) / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body, encoding="utf-8")
+        return tmp
+
+    def test_approved_page_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"frontend/src/views/family/order-detail.vue":
+                             "<script setup>import NlMapPanel from '@/components/NlMapPanel.vue'</script>"})
+            ok, detail, _ = gc.check_map_boundary(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_new_consumer_fails(self):
+        """在老人端页面顺手放一张地图 → 必须报（ELDER 不渲染地图是产品边界）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"frontend/src/views/elder/medication.vue":
+                             "<script setup>import NlMapPanel from '@/components/NlMapPanel.vue'</script>"})
+            ok, _detail, problems = gc.check_map_boundary(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("ADR-0022" in p for p in problems))
+
+
+class SqlBindingGateTest(unittest.TestCase):
+    """check_sql_binding：mapper 里不许 ${} 拼接。"""
+
+    def _tree(self, tmp, files):
+        for rel, body in files.items():
+            p = Path(tmp) / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body, encoding="utf-8")
+        return tmp
+
+    def test_bound_parameter_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"backend/src/main/resources/mapper/OrderMapper.xml":
+                             "<mapper><select>SELECT * FROM t WHERE id = #{id}</select></mapper>"})
+            ok, detail, _ = gc.check_sql_binding(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_interpolated_xml_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"backend/src/main/resources/mapper/OrderMapper.xml":
+                             "<mapper><select>SELECT * FROM t ORDER BY ${column}</select></mapper>"})
+            ok, _detail, problems = gc.check_sql_binding(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("${}" in p for p in problems))
+
+    def test_interpolated_annotation_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"backend/src/main/java/X/Mapper.java":
+                             '@Select("SELECT * FROM t ORDER BY ${column}")\n'
+                             "public interface Mapper {}"})
+            ok, _detail, problems = gc.check_sql_binding(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("注解 SQL" in p for p in problems))
+
+
+class TransitionEntryGateTest(unittest.TestCase):
+    """check_transition_entry：订单状态只有一个写入口。"""
+
+    ENTRY = ("backend/src/main/java/org/company/nianglin/"
+             "service/support/OrderTransitionService.java")
+
+    def _tree(self, tmp, files):
+        for rel, body in files.items():
+            p = Path(tmp) / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body, encoding="utf-8")
+        return tmp
+
+    def test_entry_only_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {self.ENTRY: "boolean ok = from.canTransitTo(target);"})
+            ok, detail, _ = gc.check_transition_entry(tmp)
+        self.assertTrue(ok, detail)
+
+    def test_lambda_write_fails(self):
+        """在别的 Service 里用 lambda 改状态 → 必须报（这条以前只写在 doc-sync 的自查句里）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {
+                self.ENTRY: "from.canTransitTo(target);",
+                "backend/src/main/java/org/company/nianglin/service/impl/OrderServiceImpl.java":
+                    "orderMapper.update(order, Wrappers.lambdaUpdate().set(CompanionOrder::getStatus, 'DONE'));",
+            })
+            ok, _detail, problems = gc.check_transition_entry(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("OrderTransitionService#transition" in p for p in problems))
+
+    def test_missing_entry_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tree(tmp, {"backend/src/main/java/X/Other.java": "class Other {}"})
+            ok, _detail, problems = gc.check_transition_entry(tmp)
+        self.assertFalse(ok)
+        self.assertTrue(any("唯一入口" in p for p in problems))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

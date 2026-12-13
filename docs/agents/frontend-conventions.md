@@ -70,9 +70,8 @@
 
 ## 3.8 localStorage 读写
 
-- 所有 key 集中在 `frontend/src/utils/auth.js`（key 名以该文件为准），**不要**在业务代码里散写 `localStorage.setItem('xxx', ...)`。
-- `clearAuth()` 是清空登录态的唯一入口，登出 / 401 都用它。
-- **禁止**写入密码、身份证号、完整手机号。
+- 登录态 key 全在 `frontend/src/utils/auth.js`，业务代码只调它导出的函数；`clearAuth()` 是清空登录态的唯一入口。
+- 组件自己的本地草稿可以自建 key，但不许写密码 / 证件号 / 未脱敏手机号（`gate_check.py --only storage-secrets` 强制）。
 
 ## 3.9 路由与守卫
 

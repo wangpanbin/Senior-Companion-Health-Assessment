@@ -26,10 +26,12 @@ playwright / 覆盖率。结果是「本地全绿、CI 红了」。
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 # --------------------------------------------------------------------------
@@ -1007,9 +1009,360 @@ def check_frontend_imports(root=None):
     return True, detail + "，import 收口符合约定", []
 
 
+# --------------------------------------------------------------------------
+# 门禁 15-21：代码结构硬约束
+# --------------------------------------------------------------------------
+# 这几条原先只是 AGENTS.md §0 / §1 / §10 与 docs/agents/frontend-conventions.md
+# §3.8 里的文字。入选标准与门禁 12-14 同一把尺子：
+#   · 规则本身是机械的，判断它不需要语境；
+#   · 违反了**构建、lint、单测全绿**，只有「全局视图」才看得见；
+#   · 文档里的那份副本不会在 CI 里报错，所以它等于没人管。
+# 规则搬进代码之后，文档里对应的句子已删除（AGENTS.md §0.2.1 单一真源）。
+
+LOCKFILE_NAMES = ("pnpm-lock.yaml", "package-lock.json", "yarn.lock",
+                  "npm-shrinkwrap.json", "bun.lockb")
+LOCKFILE_ALLOWED = frozenset({"frontend/pnpm-lock.yaml"})
+
+FROZEN_DEP_HINT = "依赖清单冻结：先说明理由并报批，再把新依赖登记进本文件的 FROZEN_* 清单"
+
+FROZEN_FRONTEND_DEPS = frozenset({
+    "@baidumap/jsapi-loader", "@element-plus/icons-vue", "axios", "echarts",
+    "element-plus", "pinia", "vue", "vue-router",
+})
+FROZEN_FRONTEND_DEV_DEPS = frozenset({
+    "@eslint/js", "@playwright/test", "@vitejs/plugin-vue", "@vue/test-utils",
+    "eslint", "eslint-config-prettier", "eslint-plugin-vue", "jsdom",
+    "prettier", "sass", "vite", "vitest",
+})
+FROZEN_BACKEND_DEPS = frozenset({
+    "cn.hutool:hutool-all", "com.alibaba:easyexcel", "com.aliyun.oss:aliyun-sdk-oss",
+    "com.baomidou:mybatis-plus-spring-boot3-starter",
+    "com.github.xiaoymin:knife4j-openapi3-jakarta-spring-boot-starter",
+    "com.mysql:mysql-connector-j", "io.jsonwebtoken:jjwt-api",
+    "io.jsonwebtoken:jjwt-impl", "io.jsonwebtoken:jjwt-jackson", "javax.xml.bind:jaxb-api",
+    "org.apache.commons:commons-pool2", "org.flywaydb:flyway-core",
+    "org.flywaydb:flyway-mysql", "org.glassfish.jaxb:jaxb-runtime",
+    "org.projectlombok:lombok", "org.springframework.boot:spring-boot-starter-aop",
+    "org.springframework.boot:spring-boot-starter-data-redis",
+    "org.springframework.boot:spring-boot-starter-security",
+    "org.springframework.boot:spring-boot-starter-test",
+    "org.springframework.boot:spring-boot-starter-validation",
+    "org.springframework.boot:spring-boot-starter-web",
+    "org.springframework.boot:spring-boot-starter-websocket",
+    "org.springframework.security:spring-security-test",
+})
+# ai-service 的清单经人工逐项批准（ADR-0020），因此这里是**白名单**而不是快照比对。
+FROZEN_PY_DEPS = frozenset({
+    "fastapi", "uvicorn", "langchain", "langchain-core", "langchain-openai",
+    "pydantic-settings", "httpx", "pytest", "pytest-asyncio",
+})
+
+# 业务接口统一 /api 前缀。两条基础设施路径不是业务接口，故豁免：
+#   /sse      —— EventSource 不能带 Authorization 头，单独成一路；
+#   /uploads  —— 静态回源与 OSS 签名跳转，不能挂在 /api 下（否则被鉴权链拦掉）。
+API_PREFIX_EXEMPT = frozenset({"/sse", "/uploads"})
+
+CONTROLLER_DIR = "backend/src/main/java/org/company/nianglin/controller"
+CLASS_MAPPING_RE = re.compile(r'@RequestMapping\(\s*(?:value\s*=\s*)?"([^"]*)"')
+
+STORAGE_WRITE_RE = re.compile(r"(localStorage|sessionStorage)\.setItem\(")
+STORAGE_SECRET_RE = re.compile(
+    r"(?i)(password|passwd|pwd|idcard|id_card|idnumber|id_number|bankcard|bank_card|身份证|密码)")
+STORAGE_PHONE_RE = re.compile(r"(?i)phone")
+
+# ADR-0022：百度地图只在家属订单详情与陪诊员打卡页渲染，且只显示直线距离。
+# 新增消费方等于放宽隐私边界，必须走 ADR，不能顺手 import。
+MAP_ALLOWED_IMPORTERS = frozenset({
+    "frontend/src/components/index.js",
+    "frontend/src/components/NlMapPanel.vue",
+    "frontend/src/utils/baiduMap.js",
+    "frontend/src/views/family/order-detail.vue",
+    "frontend/src/views/companion/execute.vue",
+})
+MAP_REF_RE = re.compile(r"NlMapPanel|utils/baiduMap|baidumap/jsapi-loader")
+
+SKIP_DIR_PARTS = ("__tests__/", "/e2e/", "assets/landing/")
+
+
+def _in_tests(rel):
+    """测试夹具里出现敏感字段 / 地图引用是合法的，判定时跳过。"""
+    return (any(part in rel for part in SKIP_DIR_PARTS)
+            or rel.endswith(".test.js") or rel.endswith(".spec.js"))
+
+
+def _tracked_files(base):
+    """git 索引里的文件清单；不在仓库内返回 None（门禁不能把「查不了」当「没问题」）。"""
+    proc = subprocess.run(["git", "ls-files", "-z"], cwd=str(base), capture_output=True)
+    if proc.returncode != 0:
+        return None
+    return [p for p in proc.stdout.decode("utf-8", "replace").split("\0") if p]
+
+
+def check_lockfiles(root=None):
+    """仓库里只允许一份 lockfile：frontend/pnpm-lock.yaml。"""
+    base = Path(root) if root else ROOT
+    tracked = _tracked_files(base)
+    if tracked is None:
+        return False, "不在 git 仓库内，无法判定 lockfile", ["git ls-files 失败"]
+    found = [p for p in tracked if Path(p).name in LOCKFILE_NAMES]
+    problems = [
+        "%s 不该入库 → 删掉它，包管理器统一 pnpm（lockfile 只留 frontend/pnpm-lock.yaml）" % p
+        for p in sorted(found) if p not in LOCKFILE_ALLOWED
+    ]
+    problems += [
+        "%s 缺失 → 跑一次 pnpm install 并一起提交" % p
+        for p in sorted(LOCKFILE_ALLOWED - set(found))
+    ]
+    detail = "入库 lockfile %d 份" % len(found)
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "（仅 frontend/pnpm-lock.yaml）", []
+
+
+def _py_requirement_names(text):
+    names = set()
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or line.startswith("-"):
+            continue
+        name = re.split(r"[<>=!~\[\s;]", line, maxsplit=1)[0].strip().lower()
+        if name:
+            names.add(name)
+    return names
+
+
+def _pom_direct_deps(path):
+    root = ET.parse(str(path)).getroot()
+    ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
+    deps = set()
+    for dep in root.findall("%sdependencies/%sdependency" % (ns, ns)):
+        gid = (dep.findtext("%sgroupId" % ns) or "").strip()
+        aid = (dep.findtext("%sartifactId" % ns) or "").strip()
+        if gid and aid:
+            deps.add("%s:%s" % (gid, aid))
+    return deps
+
+
+def check_deps_frozen(root=None):
+    """三份依赖清单都不许出现清单外的新依赖。"""
+    base = Path(root) if root else ROOT
+    problems, counts = [], []
+
+    pkg_path = base / "frontend/package.json"
+    if pkg_path.exists():
+        data = json.loads(pkg_path.read_text(encoding="utf-8"))
+        for key, allowed in (("dependencies", FROZEN_FRONTEND_DEPS),
+                             ("devDependencies", FROZEN_FRONTEND_DEV_DEPS)):
+            names = set(data.get(key) or {})
+            counts.append("%s %d" % (key, len(names)))
+            for name in sorted(names - allowed):
+                problems.append("frontend/package.json 的 %s 出现清单外的 %s → %s"
+                                % (key, name, FROZEN_DEP_HINT))
+            for name in sorted(allowed - names):
+                problems.append("frontend/package.json 的 %s 少了已批准的 %s → 补回那一行"
+                                % (key, name))
+    else:
+        problems.append("缺少 frontend/package.json → 判不了依赖，不能当通过")
+
+    pom_path = base / "backend/pom.xml"
+    if pom_path.exists():
+        names = _pom_direct_deps(pom_path)
+        counts.append("pom %d" % len(names))
+        for name in sorted(names - FROZEN_BACKEND_DEPS):
+            problems.append("backend/pom.xml 出现清单外的 %s → %s" % (name, FROZEN_DEP_HINT))
+        for name in sorted(FROZEN_BACKEND_DEPS - names):
+            problems.append("backend/pom.xml 少了已批准的 %s → 补回那一行" % name)
+    else:
+        problems.append("缺少 backend/pom.xml → 判不了依赖，不能当通过")
+
+    req_path = base / "ai-service/requirements.txt"
+    if req_path.exists():
+        names = _py_requirement_names(req_path.read_text(encoding="utf-8"))
+        counts.append("requirements %d" % len(names))
+        for name in sorted(names - FROZEN_PY_DEPS):
+            problems.append("ai-service/requirements.txt 出现清单外的 %s → %s（该清单经人工逐项批准，ADR-0020）"
+                            % (name, FROZEN_DEP_HINT))
+    else:
+        problems.append("缺少 ai-service/requirements.txt → 判不了依赖，不能当通过")
+
+    detail = " / ".join(counts) if counts else "未找到依赖清单"
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，全部在冻结清单内", []
+
+
+def check_api_prefix(root=None):
+    """controller 的类级 @RequestMapping 必须落在 /api 下（基础设施路径除外）。"""
+    base = Path(root) if root else ROOT
+    ctrl = base / CONTROLLER_DIR
+    if not ctrl.is_dir():
+        return False, "缺少 %s" % CONTROLLER_DIR, ["缺少 %s" % CONTROLLER_DIR]
+    problems, count = [], 0
+    for p in sorted(ctrl.rglob("*.java")):
+        rel = p.relative_to(base).as_posix()
+        m = CLASS_MAPPING_RE.search(p.read_text(encoding="utf-8"))
+        if not m:
+            problems.append("%s 没有类级 @RequestMapping(\"/api/<模块>\") → 补上，路径不要散落在方法上" % rel)
+            continue
+        count += 1
+        path = m.group(1)
+        if path == "/api" or path.startswith("/api/") or path in API_PREFIX_EXEMPT:
+            continue
+        problems.append("%s 的 @RequestMapping(\"%s\") 不在 /api 下 → 改成 /api/<模块>（只有 %s 例外）"
+                        % (rel, path, "、".join(sorted(API_PREFIX_EXEMPT))))
+    detail = "%d 个 controller 的类级路径" % count
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，全部落在 /api 下", []
+
+
+def check_controller_shape(root=None):
+    """Controller 层只做三件事：接参、校验、转调；异常、Entity、Service 都不该出现在这里。"""
+    base = Path(root) if root else ROOT
+    ctrl = base / CONTROLLER_DIR
+    if not ctrl.is_dir():
+        return False, "缺少 %s" % CONTROLLER_DIR, ["缺少 %s" % CONTROLLER_DIR]
+    problems, count = [], 0
+    for p in sorted(ctrl.rglob("*.java")):
+        rel = p.relative_to(base).as_posix()
+        text = p.read_text(encoding="utf-8")
+        count += 1
+        if p.name.endswith("ServiceImpl.java") or p.name.endswith("Service.java"):
+            problems.append("%s 是 Service 却放在 controller/ → 移到 service/impl/" % rel)
+        if "Result.fail(" in text:
+            problems.append("%s 里 Result.fail(...) → 业务失败抛 BusinessException(ResultCode.X)，由 GlobalExceptionHandler 统一转"
+                            % rel)
+        if re.search(r"import\s+org\.company\.nianglin\.entity\.", text):
+            problems.append("%s 直接 import Entity → 返回 VO，转换放在 Service 或 VO 工厂里" % rel)
+    detail = "扫描 %d 个 controller" % count
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，形态符合约定", []
+
+
+def _call_text(text, start, limit=400):
+    """从 `setItem(` 起截到配对的右括号，够判定写入的字段名即可。"""
+    depth = 0
+    for i in range(start, min(len(text), start + limit)):
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return text[start:i + 1]
+    return text[start:start + limit]
+
+
+def check_storage_secrets(root=None):
+    """localStorage / sessionStorage 不许写密码、证件号、未脱敏手机号。"""
+    base = Path(root) if root else ROOT
+    src = base / "frontend/src"
+    if not src.is_dir():
+        return False, "缺少 frontend/src", ["缺少 frontend/src"]
+    problems, count = [], 0
+    for p in sorted(list(src.rglob("*.js")) + list(src.rglob("*.vue"))):
+        rel = p.relative_to(base).as_posix()
+        if _in_tests(rel):
+            continue
+        text = p.read_text(encoding="utf-8")
+        for m in STORAGE_WRITE_RE.finditer(text):
+            count += 1
+            stmt = _call_text(text, m.start())
+            line = text.count("\n", 0, m.start()) + 1
+            if STORAGE_SECRET_RE.search(stmt):
+                problems.append("%s:%d 往 %s 写了敏感字段 → 密码 / 证件号 / 卡号一律不落浏览器存储"
+                                % (rel, line, m.group(1)))
+            elif STORAGE_PHONE_RE.search(stmt) and "mask" not in stmt.lower():
+                problems.append("%s:%d 往 %s 写了未脱敏手机号 → 先过 MaskUtil 等价的前端脱敏再存"
+                                % (rel, line, m.group(1)))
+    detail = "扫描 %d 处存储写入" % count
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，无敏感字段", []
+
+
+def check_map_boundary(root=None):
+    """百度地图只允许出现在 ADR-0022 批准的两页。"""
+    base = Path(root) if root else ROOT
+    src = base / "frontend/src"
+    if not src.is_dir():
+        return False, "缺少 frontend/src", ["缺少 frontend/src"]
+    problems = []
+    present = [rel for rel in MAP_ALLOWED_IMPORTERS
+               if (base / rel).exists()]
+    for p in sorted(list(src.rglob("*.js")) + list(src.rglob("*.vue"))):
+        rel = p.relative_to(base).as_posix()
+        if _in_tests(rel) or rel in MAP_ALLOWED_IMPORTERS:
+            continue
+        text = p.read_text(encoding="utf-8")
+        if MAP_REF_RE.search(text):
+            problems.append("%s 引用了百度地图 → 只允许 %s（ADR-0022）；要放宽先改 ADR 再改这里"
+                            % (rel, "、".join(sorted(MAP_ALLOWED_IMPORTERS))))
+    detail = "%d/%d 个批准的地图消费点存在" % (len(present), len(MAP_ALLOWED_IMPORTERS))
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，无越界引用", []
+
+
+def check_sql_binding(root=None):
+    """MyBatis 里不许出现 ${} 拼接：一律 #{} 参数绑定或 LambdaQueryWrapper。"""
+    base = Path(root) if root else ROOT
+    main_dir = base / "backend/src/main"
+    if not main_dir.is_dir():
+        return False, "缺少 backend/src/main", ["缺少 backend/src/main"]
+    problems, count = [], 0
+    for p in sorted(main_dir.rglob("*.xml")):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if "${" in text and re.search(r"<(select|insert|update|delete)\b", text, re.I):
+            problems.append("%s 的 SQL 里出现 ${} → 改成 #{} 参数绑定" % p.relative_to(base).as_posix())
+    for p in sorted(main_dir.rglob("*.java")):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if "${" in text and re.search(r"@(Select|Insert|Update|Delete)\b", text):
+            problems.append("%s 的注解 SQL 里出现 ${} → 改成 #{} 参数绑定；动态列名用白名单校验后再拼"
+                            % p.relative_to(base).as_posix())
+        count += 1
+    detail = "扫描 %d 个 Java 源文件" % count
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，无 ${} 拼接", []
+
+
+def check_transition_entry(root=None):
+    """订单状态只有一个写入口：OrderTransitionService。
+
+    这条此前是 doc-sync.md 里的一句「旁路写不出来就用 grep 自查」——
+    把自查动作写成门禁，才不用每次靠人记得 grep。
+    """
+    base = Path(root) if root else ROOT
+    main_dir = base / "backend/src/main"
+    if not main_dir.is_dir():
+        return False, "缺少 backend/src/main", ["缺少 backend/src/main"]
+    entry = base / "backend/src/main/java/org/company/nianglin/service/support/OrderTransitionService.java"
+    problems = []
+    if not entry.exists():
+        problems.append("缺少 OrderTransitionService.java → 状态流转的唯一入口不能消失")
+    elif "canTransitTo" not in entry.read_text(encoding="utf-8"):
+        problems.append("OrderTransitionService.java 里没有 canTransitTo(...) → 合法流转判定必须留在入口内")
+    for p in sorted(main_dir.rglob("*.java")):
+        # 入口自己的实现（OrderTransitionService / OrderTransitionServiceImpl）当然要写状态
+        if p.name.startswith("OrderTransitionService"):
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if "set(CompanionOrder::getStatus" in text:
+            rel = p.relative_to(base).as_posix()
+            problems.append("%s 用 lambda 直接写订单状态 → 改调 OrderTransitionService#transition(...)" % rel)
+    detail = "扫描 %d 个 Java 源文件" % sum(1 for _ in main_dir.rglob("*.java"))
+    if problems:
+        return False, detail + "｜" + "；".join(problems[:6]), problems
+    return True, detail + "，状态写入只有一个入口", []
+
+
 GATE_IDS = ("secrets", "metric-dict", "faq", "error-codes", "page-codes", "role-codes",
             "state-colors", "md", "price-parity", "frontend-registrations", "frontend-bundle",
-            "frontend-api", "css-tokens", "frontend-imports")
+            "frontend-api", "css-tokens", "frontend-imports",
+            "lockfiles", "deps-frozen", "api-prefix", "controller-shape",
+            "storage-secrets", "map-boundary", "sql-binding", "transition-entry")
 
 
 def main(argv=None):
@@ -1086,6 +1439,30 @@ def main(argv=None):
     if enabled("frontend-imports"):
         ok, detail, _ = check_frontend_imports()
         add("前端 import 收口", ok, detail)
+    if enabled("lockfiles"):
+        ok, detail, _ = check_lockfiles()
+        add("lockfile 唯一", ok, detail)
+    if enabled("deps-frozen"):
+        ok, detail, _ = check_deps_frozen()
+        add("依赖清单冻结", ok, detail)
+    if enabled("api-prefix"):
+        ok, detail, _ = check_api_prefix()
+        add("接口 /api 前缀", ok, detail)
+    if enabled("controller-shape"):
+        ok, detail, _ = check_controller_shape()
+        add("Controller 形态", ok, detail)
+    if enabled("storage-secrets"):
+        ok, detail, _ = check_storage_secrets()
+        add("浏览器存储不含敏感字段", ok, detail)
+    if enabled("map-boundary"):
+        ok, detail, _ = check_map_boundary()
+        add("地图渲染边界", ok, detail)
+    if enabled("sql-binding"):
+        ok, detail, _ = check_sql_binding()
+        add("SQL 参数绑定", ok, detail)
+    if enabled("transition-entry"):
+        ok, detail, _ = check_transition_entry()
+        add("订单状态唯一入口", ok, detail)
 
     print("=" * 74)
     print("静态门禁汇总（tools/ai_flow/gate_check.py）")

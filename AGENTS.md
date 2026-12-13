@@ -16,8 +16,7 @@
 | 项目性质 | 软件工程课程设计：老年人就医陪诊与用药协同管理 |
 | 技术栈 | 不在本文件维护，以清单文件为准：后端 `backend/pom.xml`、前端 `frontend/package.json`、AI 助手服务 `ai-service/requirements.txt` |
 | 包名 / 入口 | 后端 `org.company.nianglin`；前端 `@/...` 指向 `frontend/src`（见 `frontend/vite.config.js` 的 alias） |
-| 接口前缀 | 后端所有接口统一 `/api` |
-| 前端包管理器 | pnpm；lockfile 只允许出现在 `frontend/pnpm-lock.yaml`，不要在仓库根或其它目录生成 lockfile，也不要引入 `package-lock.json` |
+| 前端包管理器 | pnpm（唯一合法的 lockfile 位置由 `gate_check.py --only lockfiles` 强制） |
 
 ## 0.1 合规红线（不可逾越）
 
@@ -25,8 +24,7 @@
 
 1. 不做诊断、不开药方。药品字典只返回通用信息（名称、规格、通用说明），接口与页面必须有免责声明。
    文案里不得出现「建议服用」「推荐剂量」「诊断为」「可能是 XX 病」。
-2. 隐私最小化。密码 BCrypt 存储；接口返回时手机号 `138****8888`、身份证号 `110101********4567`、姓名按场景脱敏；
-   localStorage 不得写入密码、身份证号、完整手机号。
+2. 隐私最小化。密码 BCrypt 存储；接口返回时手机号 `138****8888`、身份证号 `110101********4567`、姓名按场景脱敏。
    「按场景脱敏」有一张豁免台账，记录哪些位置允许返回全名、谁能看到、为什么，见
    `docs/agents/business-rules.md` §4.6。要新增「返回全名」的位置，先在台账里登记一行，再改代码。
 3. 三个领域的产品边界。下表是**当前口径**，不是「一期 / 二期」的补丁叠加：
@@ -34,7 +32,7 @@
 | 领域 | 当前口径 | 依据 |
 |---|---|---|
 | 在线支付 | **不做**。线上记账 + 线下结算，系统内不存在「已支付」状态 | [ADR-0009](docs/adr/0009-order-fee-item-model.md) |
-| 地图导航 | 仅 FAMILY 订单详情与 COMPANION 打卡页渲染百度地图，**只显示直线距离**；不做路线规划 / ETA / 语音导航，ELDER 与 ADMIN 不渲染 | [ADR-0022](docs/adr/0022-map-live-tracking.md) |
+| 地图导航 | **只显示直线距离**；不做路线规划 / ETA / 语音导航（渲染位置由 `map-boundary` 门禁锁在 ADR-0022 批准的两页） | [ADR-0022](docs/adr/0022-map-live-tracking.md) |
 | IM 聊天 | 仅按陪诊订单的家属 ↔ 陪诊员双向聊天；ELDER 只读、ADMIN 仲裁只读；不做自由加好友式 IM | [ADR-0011](docs/adr/0011-order-chat.md) · 契约 `docs/api/11-order-chat.md` |
 
    越出上表的一律主动拒绝或改写成表内形态。地图已放开的部分不放宽任何隐私约束：坐标不进日志，
@@ -57,8 +55,8 @@
   （`clean install -DskipTests` 这类）。`git commit` / `git push` / `git reset` / `git clean`、
   重启服务、删容器前先确认。
 - 仓库里不留明文密码、真实手机号、真实身份证号；示例数据用占位串（如 `13800000000`、`110101199001010001`）。
-- 不引入 `backend/pom.xml`、`frontend/package.json`、`ai-service/requirements.txt` 之外的新依赖；
-  确需新增时在回复里说明理由，等人工确认后再写。
+- 依赖清单冻结：三份清单的允许集就是 `gate_check.py --only deps-frozen` 里的
+  `FROZEN_*` 常量；确需新增时先在回复里说明理由，等人工确认后再登记进清单。
 - 不确定就问，不要瞎猜；宁可少写，不要乱写。
 
 ### 改完各跑什么
@@ -125,18 +123,16 @@ docs/adr/         架构决策记录
 plans/            专项实施计划，一个特性一份
 ```
 
-放置细则：Service 不写进 `controller/`；Entity 不直接当 VO 返回；前端接口调用走 `@/api/<module>.js`，
-组件内不直接 import axios。
+放置细则：新目录先在上面这棵树里找位置，找不到就说明为什么需要它，不要另起一套。
 
 ## 10 · 底线（Do / Don't）
 
 这几条不可协商，其余细则在 `docs/agents/` 对应文件里：
 
 - 先读本文件与对应细则文档，再动手。接口改动先文档、后后端、再前端（细则见 `docs/agents/api-first.md`）。
-- 业务失败抛 `BusinessException(ResultCode.X)`；不在 Controller 里吞异常，不绕过 `GlobalExceptionHandler` 返回 `Result.fail(...)`。
-- 脱敏先调 `MaskUtil` 再拼字符串；日志与 localStorage 不出现手机号 / 身份证号 / 密码。
+- 业务失败抛 `BusinessException(ResultCode.X)`，由 `GlobalExceptionHandler` 统一转 `Result.fail(code, message)`。
+- 脱敏先调 `MaskUtil` 再拼字符串；日志不出现手机号 / 身份证号 / 密码。
 - 订单状态流转走 `OrderStatus.canTransitTo(...)`，不硬编码状态字符串。
-- SQL 用 `LambdaQueryWrapper` 或参数绑定，不拼接用户输入。
 - 不在 `main` / `develop` 上直接 commit / push。
 
 ## 11 · 验收
