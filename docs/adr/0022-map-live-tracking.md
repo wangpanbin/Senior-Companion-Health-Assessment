@@ -78,7 +78,8 @@
 所以必须申请**浏览器端**应用类型的 AK，安全边界在 **Referer 白名单**，不在 AK 保密。
 
 - 环境变量 `VITE_BAIDU_MAP_AK`；占位写 `frontend/.env.development`（入库，空值 + 申请指引注释），
-  真值写 `frontend/.env.development.local`（`.gitignore` 的 `*.local` 已忽略）。
+  真值优先配成**进程环境变量**（不在磁盘上留明文，Vite `loadEnv` 里环境变量优先于 `.env*` 文件）；
+  备选 `frontend/.env.development.local`（`.gitignore` 的 `*.local` 已忽略）。样例见 `frontend/.env.example`。
 - **不放服务端**：把浏览器 AK 藏到后端再下发，本质上仍是公开值（DevTools 一眼可见），
   只是多一个未鉴权接口暴露面，**净收益为负**。
 - **不申请服务端 AK**：本次不做逆地理编码与路线规划（D8），一个浏览器端 AK 足够。

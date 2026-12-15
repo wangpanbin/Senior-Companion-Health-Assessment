@@ -17,7 +17,7 @@
  */
 import BMapLoader from '@baidumap/jsapi-loader'
 
-/** AK 由环境变量注入；`.env.development` 只是空占位，真值放 `.env.development.local`（gitignored） */
+/** AK 由环境变量 `VITE_BAIDU_MAP_AK` 注入（进程环境变量优先；`.env.development` 只是空占位） */
 const AK = import.meta.env.VITE_BAIDU_MAP_AK
 
 /** 加载超时（毫秒）。8 秒既够慢网加载脚本，又不至于让用户盯着空框 */
