@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#E8913A"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">登录响应式与 Landing 融合</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">v7.3 登录三页响应式；v7.4 Landing 与产品页融合；v7.5 后台表格溢出修复</text>
+  </g>
+
+  <g id="points" data-pptx-bounds="64 200 560 380">
+    <g id="pt-1">
+      <rect x="64" y="200" width="560" height="86" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="236" font-size="20" font-weight="bold" fill="#1D2430">登录三页响应式（v7.3）</text>
+      <text x="96" y="266" font-size="17" fill="#5A6572">登录、注册、找回密码在桌面与窄屏下自适应布局</text>
+    </g>
+    <g id="pt-2">
+      <rect x="64" y="302" width="560" height="86" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="338" font-size="20" font-weight="bold" fill="#1D2430">Landing 融合（v7.4）</text>
+      <text x="96" y="368" font-size="17" fill="#5A6572">介绍页与功能入口合并，降低跳转层级</text>
+    </g>
+    <g id="pt-3">
+      <rect x="64" y="404" width="560" height="86" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="440" font-size="20" font-weight="bold" fill="#1D2430">后台表格溢出修复（v7.5）</text>
+      <text x="96" y="470" font-size="17" fill="#5A6572">长文本与宽列在窄屏自动折行/滚动，不撑破布局</text>
+    </g>
+  </g>
+
+  <g id="shot" data-pptx-bounds="656 200 560 380">
+    <rect x="656" y="200" width="560" height="380" rx="12" fill="#F4F7FA"/>
+    <image href="../images/login.png" x="688" y="232" width="496" height="288" preserveAspectRatio="xMidYMid meet"/>
+    <text x="688" y="552" font-size="16" fill="#5A6572">登录页（响应式布局）</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">18</text>
+  </g>
+</svg>

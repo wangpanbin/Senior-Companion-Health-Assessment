@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="cover">
+  <defs>
+    <linearGradient id="coverField" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1F6FB2"/>
+      <stop offset="100%" stop-color="#155A8F"/>
+    </linearGradient>
+  </defs>
+
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="url(#coverField)"/>
+
+  <g id="cover-decoration" data-pptx-bounds="880 80 360 360" data-pptx-role="decoration">
+    <circle cx="1060" cy="260" r="150" fill="#FFFFFF" fill-opacity="0.06"/>
+    <circle cx="1060" cy="260" r="96" fill="#FFFFFF" fill-opacity="0.06"/>
+    <circle cx="1060" cy="260" r="48" fill="#E8913A" fill-opacity="0.35"/>
+  </g>
+
+  <g id="cover-title" data-pptx-bounds="120 230 760 180">
+    <rect x="120" y="232" width="64" height="6" rx="3" fill="#E8913A"/>
+    <text x="120" y="330" font-size="64" font-weight="bold" fill="#FFFFFF" letter-spacing="4">银龄伴诊</text>
+    <text x="120" y="386" font-size="28" fill="#EAF2F8">老年人就医陪诊与用药协同管理平台</text>
+  </g>
+
+  <g id="cover-subtitle" data-pptx-bounds="120 440 760 80">
+    <text x="120" y="478" font-size="24" fill="#D6E6F1">让不会用手机的老人，也能有人陪着把病看好</text>
+  </g>
+
+  <g id="cover-footer" data-pptx-bounds="120 610 760 40">
+    <line x1="120" y1="612" x2="320" y2="612" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="120" y="642" font-size="18" fill="#CFE0EC">课程设计最终汇报 · 2026-12</text>
+  </g>
+</svg>

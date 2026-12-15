@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">规模与质量指标</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">取数口径：python tools/repo_metrics.py，基线 v3.0</text>
+  </g>
+
+  <g id="metrics-backend" data-pptx-bounds="64 196 368 360">
+    <rect x="64" y="196" width="368" height="360" rx="12" fill="#F4F7FA"/>
+    <text x="96" y="244" font-size="22" font-weight="bold" fill="#1F6FB2">后端</text>
+    <g id="be-1">
+      <text x="96" y="312" font-size="44" font-weight="bold" fill="#1D2430">179</text>
+      <text x="220" y="312" font-size="18" fill="#5A6572">端点</text>
+    </g>
+    <g id="be-2">
+      <text x="96" y="376" font-size="44" font-weight="bold" fill="#1D2430">29</text>
+      <text x="180" y="376" font-size="18" fill="#5A6572">Controller</text>
+    </g>
+    <g id="be-3">
+      <text x="96" y="440" font-size="44" font-weight="bold" fill="#1D2430">39</text>
+      <text x="180" y="440" font-size="18" fill="#5A6572">表</text>
+    </g>
+    <g id="be-4">
+      <text x="96" y="504" font-size="44" font-weight="bold" fill="#1D2430">2051</text>
+      <text x="260" y="504" font-size="18" fill="#5A6572">实跑测试</text>
+    </g>
+  </g>
+
+  <g id="metrics-frontend" data-pptx-bounds="456 196 368 360">
+    <rect x="456" y="196" width="368" height="360" rx="12" fill="#F4F7FA"/>
+    <text x="488" y="244" font-size="22" font-weight="bold" fill="#1F6FB2">前端</text>
+    <g id="fe-1">
+      <text x="488" y="312" font-size="44" font-weight="bold" fill="#1D2430">57</text>
+      <text x="580" y="312" font-size="18" fill="#5A6572">路由</text>
+    </g>
+    <g id="fe-2">
+      <text x="488" y="376" font-size="44" font-weight="bold" fill="#1D2430">46</text>
+      <text x="580" y="376" font-size="18" fill="#5A6572">单测文件</text>
+    </g>
+    <g id="fe-3">
+      <text x="488" y="440" font-size="44" font-weight="bold" fill="#1D2430">34</text>
+      <text x="580" y="440" font-size="18" fill="#5A6572">E2E spec</text>
+    </g>
+    <g id="fe-4">
+      <text x="488" y="504" font-size="44" font-weight="bold" fill="#1D2430">328</text>
+      <text x="580" y="504" font-size="18" fill="#5A6572">E2E 用例实跑</text>
+    </g>
+  </g>
+
+  <g id="metrics-engineering" data-pptx-bounds="848 196 368 360">
+    <rect x="848" y="196" width="368" height="360" rx="12" fill="#F4F7FA"/>
+    <text x="880" y="244" font-size="22" font-weight="bold" fill="#1F6FB2">工程</text>
+    <g id="en-1">
+      <text x="880" y="312" font-size="44" font-weight="bold" fill="#1D2430">470</text>
+      <text x="880" y="350" font-size="17" fill="#5A6572">390 非合并 + 80 合并提交</text>
+    </g>
+    <g id="en-2">
+      <text x="880" y="410" font-size="44" font-weight="bold" fill="#1D2430">27</text>
+      <text x="960" y="410" font-size="18" fill="#5A6572">条 ADR</text>
+    </g>
+    <g id="en-3">
+      <text x="880" y="474" font-size="26" font-weight="bold" fill="#1D2430">四类测试体系</text>
+      <text x="880" y="512" font-size="17" fill="#5A6572">JUnit · Vitest · Playwright · pytest</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">06</text>
+  </g>
+</svg>

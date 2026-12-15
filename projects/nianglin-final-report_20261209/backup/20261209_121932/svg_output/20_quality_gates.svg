@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">工程质量门禁</text>
+  </g>
+
+  <g id="gates" data-pptx-bounds="64 200 1152 380">
+    <g id="g-1">
+      <rect x="64" y="200" width="368" height="170" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="252" font-size="20" font-weight="bold" fill="#1D2430">后端测试</text>
+      <text x="96" y="296" font-size="18" fill="#5A6572">mvn -B verify（含单测与 jacoco）</text>
+      <text x="96" y="332" font-size="18" fill="#5A6572">JUnit 2051 实跑</text>
+    </g>
+    <g id="g-2">
+      <rect x="456" y="200" width="368" height="170" rx="12" fill="#F4F7FA"/>
+      <text x="488" y="252" font-size="20" font-weight="bold" fill="#1D2430">前端测试</text>
+      <text x="488" y="296" font-size="18" fill="#5A6572">Vitest 单测 + Playwright E2E</text>
+      <text x="488" y="332" font-size="18" fill="#5A6572">328 用例实跑 · lint:check</text>
+    </g>
+    <g id="g-3">
+      <rect x="848" y="200" width="368" height="170" rx="12" fill="#F4F7FA"/>
+      <text x="880" y="252" font-size="20" font-weight="bold" fill="#1D2430">AI 服务测试</text>
+      <text x="880" y="296" font-size="18" fill="#5A6572">pytest 隔离运行</text>
+      <text x="880" y="332" font-size="18" fill="#5A6572">决策链与拒答边界覆盖</text>
+    </g>
+    <g id="g-4">
+      <rect x="64" y="390" width="1152" height="130" rx="12" fill="#1F6FB2"/>
+      <text x="96" y="440" font-size="20" font-weight="bold" fill="#FFFFFF">静态门禁与文档一致性</text>
+      <text x="96" y="480" font-size="17" fill="#EAF2F8">gate_check 密钥 / 指标字典 / FAQ 锚点 / 错误码 / 页面编号 / 角色集合 / 状态色表；check_docs 相对链接、锚点、ADR 编号、术语别名</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">20</text>
+  </g>
+</svg>

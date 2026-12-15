@@ -1,0 +1,1 @@
+质量保障分四层。后端 JUnit 单测、前端 Vitest 单测、Playwright E2E 和助手服务 pytest 各自隔离运行；gate_check 脚本统一调度密钥、指标字典、错误码、页面编号、角色集合、状态色和 FAQ 锚点等静态检查，本地和 CI 共用同一套。合规上 Java 与 Python 共读同一份医疗禁用词表，读不到就启动失败；文档以 DOC-INDEX 台账和 ADR 作为单一真源。

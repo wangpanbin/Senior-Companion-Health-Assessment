@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">四类角色</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">权限边界在服务端强校验，不是前端藏按钮</text>
+  </g>
+
+  <g id="card-elder" data-pptx-bounds="64 190 270 420">
+    <rect x="64" y="190" width="270" height="420" rx="12" fill="#F4F7FA"/>
+    <image href="../images/elder-home.png" x="96" y="216" width="206" height="120" preserveAspectRatio="xMidYMid meet"/>
+    <text x="96" y="376" font-size="20" font-weight="bold" fill="#1D2430">ELDER · 老人</text>
+    <text x="96" y="412" font-size="17" fill="#5A6572">看行程、查用药、接收提醒</text>
+    <text x="96" y="450" font-size="17" fill="#5A6572">界面大字、触控宽松</text>
+    <text x="96" y="488" font-size="17" fill="#5A6572">聊天只读，不主动下单</text>
+  </g>
+
+  <g id="card-family" data-pptx-bounds="360 190 270 420">
+    <rect x="360" y="190" width="270" height="420" rx="12" fill="#F4F7FA"/>
+    <image href="../images/family-home.png" x="392" y="216" width="206" height="120" preserveAspectRatio="xMidYMid meet"/>
+    <text x="392" y="376" font-size="20" font-weight="bold" fill="#1D2430">FAMILY · 家属</text>
+    <text x="392" y="412" font-size="17" fill="#5A6572">下单、追踪、用药协同</text>
+    <text x="392" y="450" font-size="17" fill="#5A6572">查看位置与订单记录</text>
+    <text x="392" y="488" font-size="17" fill="#5A6572">可评价、提反馈</text>
+  </g>
+
+  <g id="card-companion" data-pptx-bounds="656 190 270 420">
+    <rect x="656" y="190" width="270" height="420" rx="12" fill="#F4F7FA"/>
+    <image href="../images/companion-workbench.png" x="688" y="216" width="206" height="120" preserveAspectRatio="xMidYMid meet"/>
+    <text x="688" y="376" font-size="20" font-weight="bold" fill="#1D2430">COMPANION · 陪诊员</text>
+    <text x="688" y="412" font-size="17" fill="#5A6572">接单稳定 · 凭证齐全</text>
+    <text x="688" y="450" font-size="17" fill="#5A6572">打卡执行 · 服务留痕</text>
+    <text x="688" y="488" font-size="17" fill="#5A6572">评价公开、长期积累</text>
+  </g>
+
+  <g id="card-admin" data-pptx-bounds="952 190 264 420">
+    <rect x="952" y="190" width="264" height="420" rx="12" fill="#F4F7FA"/>
+    <image href="../images/admin-dashboard.png" x="984" y="216" width="200" height="120" preserveAspectRatio="xMidYMid meet"/>
+    <text x="984" y="376" font-size="20" font-weight="bold" fill="#1D2430">ADMIN · 管理员</text>
+    <text x="984" y="412" font-size="17" fill="#5A6572">数据可看 · 纠纷可调</text>
+    <text x="984" y="450" font-size="17" fill="#5A6572">评价巡查 · 反馈处理</text>
+    <text x="984" y="488" font-size="17" fill="#5A6572">过程可追溯、仲裁只读</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">03</text>
+  </g>
+</svg>

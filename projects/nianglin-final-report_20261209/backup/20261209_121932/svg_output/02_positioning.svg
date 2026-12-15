@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">项目定位</text>
+  </g>
+
+  <g id="position-statement" data-pptx-bounds="64 196 1152 100">
+    <text x="64" y="232" font-size="26" fill="#1D2430">围绕一次完整就医过程，把老人、家属、陪诊员与管理员放在同一套协同流程里：</text>
+    <text x="64" y="272" font-size="26" fill="#1D2430">从下单、接单、到场、打卡到完成，用药计划与提醒同步给家属与陪诊员。</text>
+  </g>
+
+  <g id="value-grid" data-pptx-bounds="64 340 1152 280">
+    <g id="value-line-1">
+      <rect x="64" y="340" width="360" height="260" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="392" font-size="22" font-weight="bold" fill="#1F6FB2">对老人</text>
+      <text x="96" y="440" font-size="18" fill="#1D2430">大字、大按钮、少跳转</text>
+      <text x="96" y="476" font-size="18" fill="#1D2430">有人陪，用药有人提醒</text>
+    </g>
+    <g id="value-line-2">
+      <rect x="460" y="340" width="360" height="260" rx="12" fill="#F4F7FA"/>
+      <text x="492" y="392" font-size="22" font-weight="bold" fill="#1F6FB2">对家属</text>
+      <text x="492" y="440" font-size="18" fill="#1D2430">行程与用药进度可见</text>
+      <text x="492" y="476" font-size="18" fill="#1D2430">消息与反馈可追踪</text>
+    </g>
+    <g id="value-line-3">
+      <rect x="856" y="340" width="360" height="260" rx="12" fill="#F4F7FA"/>
+      <text x="888" y="392" font-size="22" font-weight="bold" fill="#1F6FB2">对陪诊员</text>
+      <text x="888" y="440" font-size="18" fill="#1D2430">订单信息与凭证清晰</text>
+      <text x="888" y="476" font-size="18" fill="#1D2430">评价公开、服务可积累</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">02</text>
+  </g>
+</svg>

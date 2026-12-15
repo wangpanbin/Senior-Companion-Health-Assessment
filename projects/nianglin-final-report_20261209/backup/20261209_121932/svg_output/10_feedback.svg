@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">产品反馈四态闭环（v6.6）</text>
+  </g>
+
+  <g id="states" data-pptx-bounds="64 210 1152 220">
+    <g id="st-1">
+      <rect x="64" y="220" width="260" height="180" rx="12" fill="#F4F7FA"/>
+      <text x="194" y="280" font-size="20" font-weight="bold" fill="#1F6FB2" text-anchor="middle">待处理</text>
+      <text x="194" y="326" font-size="16" fill="#5A6572" text-anchor="middle">用户提交后进入队列</text>
+      <text x="194" y="356" font-size="16" fill="#5A6572" text-anchor="middle">带联系人与截图</text>
+    </g>
+    <g id="st-2">
+      <rect x="360" y="220" width="260" height="180" rx="12" fill="#F4F7FA"/>
+      <text x="490" y="280" font-size="20" font-weight="bold" fill="#1F6FB2" text-anchor="middle">处理中</text>
+      <text x="490" y="326" font-size="16" fill="#5A6572" text-anchor="middle">管理员认领并标注分类</text>
+    </g>
+    <g id="st-3">
+      <rect x="656" y="220" width="260" height="180" rx="12" fill="#F4F7FA"/>
+      <text x="786" y="280" font-size="20" font-weight="bold" fill="#1F6FB2" text-anchor="middle">已回复</text>
+      <text x="786" y="326" font-size="16" fill="#5A6572" text-anchor="middle">答复内容可见</text>
+      <text x="786" y="356" font-size="16" fill="#5A6572" text-anchor="middle">用户可查看状态</text>
+    </g>
+    <g id="st-4">
+      <rect x="952" y="220" width="260" height="180" rx="12" fill="#3FA7A0"/>
+      <text x="1082" y="280" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">已关闭</text>
+      <text x="1082" y="326" font-size="16" fill="#EAF6F5" text-anchor="middle">闭环留痕，可追溯</text>
+    </g>
+  </g>
+
+  <g id="shot" data-pptx-bounds="320 450 640 190">
+    <rect x="320" y="450" width="640" height="190" rx="12" fill="#F4F7FA"/>
+    <image href="../images/06-家属消息中心.png" x="352" y="468" width="576" height="128" preserveAspectRatio="xMidYMid meet"/>
+    <text x="352" y="624" font-size="16" fill="#5A6572">家属消息中心：反馈状态可追踪</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">10</text>
+  </g>
+</svg>

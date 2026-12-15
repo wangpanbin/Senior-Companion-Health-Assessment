@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">业务闭环收口（v7.0）</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">陪诊主流程 24 个 + 用药协同 3 个业务场景跑通闭环</text>
+  </g>
+
+  <g id="table" data-pptx-bounds="64 200 1152 380">
+    <rect x="64" y="200" width="1152" height="56" fill="#1F6FB2"/>
+    <text x="104" y="236" font-size="19" font-weight="bold" fill="#FFFFFF">闭环分组</text>
+    <text x="504" y="236" font-size="19" font-weight="bold" fill="#FFFFFF">覆盖范围</text>
+
+    <g id="row-1">
+      <rect x="64" y="256" width="1152" height="104" fill="#F4F7FA"/>
+      <text x="104" y="306" font-size="19" fill="#1D2430">陪诊主流程 · 24 个</text>
+      <text x="504" y="306" font-size="19" fill="#1D2430">下单 → 接单 → 打卡 → 到场 → 完成 → 结算记账 → 评价</text>
+    </g>
+    <g id="row-2">
+      <rect x="64" y="360" width="1152" height="104" fill="#FFFFFF" stroke="#DCE4EC"/>
+      <text x="104" y="410" font-size="19" fill="#1D2430">用药协同 · 3 个</text>
+      <text x="504" y="410" font-size="19" fill="#1D2430">用药计划、漏服记录、提醒与反馈协同</text>
+    </g>
+    <g id="row-3">
+      <rect x="64" y="464" width="1152" height="104" fill="#F4F7FA"/>
+      <text x="104" y="514" font-size="19" fill="#1D2430">收口口径</text>
+      <text x="504" y="514" font-size="19" fill="#1D2430">状态流转全部走 OrderStatus.canTransitTo，无硬编码状态串</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">14</text>
+  </g>
+</svg>

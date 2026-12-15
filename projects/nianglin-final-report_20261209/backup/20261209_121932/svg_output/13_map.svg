@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">家属端实时位置地图（v6.8 · ADR-0022）</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">只显示直线距离；不做路线规划、ETA 与语音导航；坐标不进日志</text>
+  </g>
+
+  <g id="shot-family" data-pptx-bounds="64 200 560 360">
+    <rect x="64" y="200" width="560" height="360" rx="12" fill="#F4F7FA"/>
+    <image href="../images/s14-family-map-near.png" x="96" y="228" width="496" height="268" preserveAspectRatio="xMidYMid meet"/>
+    <text x="96" y="532" font-size="16" fill="#5A6572">家属端：查看陪诊员当前位置与直线距离</text>
+  </g>
+
+  <g id="shot-companion" data-pptx-bounds="656 200 560 360">
+    <rect x="656" y="200" width="560" height="360" rx="12" fill="#F4F7FA"/>
+    <image href="../images/s14-companion-map.png" x="688" y="228" width="496" height="268" preserveAspectRatio="xMidYMid meet"/>
+    <text x="688" y="532" font-size="16" fill="#5A6572">陪诊员打卡页：位置事件按订单上报</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">13</text>
+  </g>
+</svg>

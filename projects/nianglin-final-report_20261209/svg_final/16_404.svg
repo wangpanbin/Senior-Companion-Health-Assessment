@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">404 兜底页（v7.1）</text>
+  </g>
+
+  <g id="main" data-pptx-bounds="160 230 960 320">
+    <g id="card-1">
+      <rect x="160" y="230" width="960" height="96" rx="12" fill="#F4F7FA"/>
+      <text x="200" y="272" font-size="20" font-weight="bold" fill="#1D2430">未匹配路由统一兜底</text>
+      <text x="200" y="306" font-size="18" fill="#5A6572">输入失效链接或删除页面后，落到友好 404 页，不白屏、不抛空白错误</text>
+    </g>
+    <g id="card-2">
+      <rect x="160" y="346" width="960" height="96" rx="12" fill="#F4F7FA"/>
+      <text x="200" y="388" font-size="20" font-weight="bold" fill="#1D2430">提供返回入口</text>
+      <text x="200" y="422" font-size="18" fill="#5A6572">一键回到对应角色首页，减少迷路</text>
+    </g>
+    <g id="card-3">
+      <rect x="160" y="462" width="960" height="96" rx="12" fill="#F4F7FA"/>
+      <text x="200" y="504" font-size="20" font-weight="bold" fill="#1D2430">全局错误边界补齐</text>
+      <text x="200" y="538" font-size="18" fill="#5A6572">前端异常有兜底视图，配合后端统一异常处理</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">16</text>
+  </g>
+</svg>

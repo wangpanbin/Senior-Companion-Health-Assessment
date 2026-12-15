@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">v6.0 基线里程碑收尾</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">漏服多级升级、检查准备提醒、健康证到期提醒、找回密码去短信化</text>
+  </g>
+
+  <g id="points" data-pptx-bounds="64 200 560 380">
+    <g id="pt-1">
+      <rect x="64" y="200" width="560" height="86" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="236" font-size="20" font-weight="bold" fill="#1D2430">漏服多级升级提醒</text>
+      <text x="96" y="266" font-size="17" fill="#5A6572">站内信 + 站外短信，频次与日额度可配；停用任务归还当日额度</text>
+    </g>
+    <g id="pt-2">
+      <rect x="64" y="302" width="560" height="86" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="338" font-size="20" font-weight="bold" fill="#1D2430">检查准备提醒</text>
+      <text x="96" y="368" font-size="17" fill="#5A6572">静态字典 + 就诊前一天站内信提醒</text>
+    </g>
+    <g id="pt-3">
+      <rect x="64" y="404" width="560" height="86" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="440" font-size="20" font-weight="bold" fill="#1D2430">健康证到期校验与提醒</text>
+      <text x="96" y="470" font-size="17" fill="#5A6572">陪诊员资质健康证到期前主动提醒</text>
+    </g>
+    <g id="pt-4">
+      <rect x="64" y="506" width="560" height="86" rx="12" fill="#F4F7FA"/>
+      <text x="96" y="542" font-size="20" font-weight="bold" fill="#1D2430">找回密码去短信化 · 工具层与门禁</text>
+      <text x="96" y="572" font-size="17" fill="#5A6572">AI 工具层与 static-gates 静态门禁落地</text>
+    </g>
+  </g>
+
+  <g id="shot" data-pptx-bounds="656 200 560 380">
+    <rect x="656" y="200" width="560" height="380" rx="12" fill="#F4F7FA"/>
+    <image href="../images/family-medication.png" x="680" y="232" width="512" height="288" preserveAspectRatio="xMidYMid meet"/>
+    <text x="680" y="552" font-size="16" fill="#5A6572">家属端用药计划 / 漏服提醒记录</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">08</text>
+  </g>
+</svg>

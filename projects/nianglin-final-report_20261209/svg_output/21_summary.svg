@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="ending">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">总结与后续方向</text>
+  </g>
+
+  <g id="achieved" data-pptx-bounds="64 196 560 380">
+    <rect x="64" y="196" width="560" height="380" rx="12" fill="#F4F7FA"/>
+    <text x="96" y="244" font-size="22" font-weight="bold" fill="#1D2430">本次交付完成了什么</text>
+    <text x="96" y="300" font-size="18" fill="#1D2430">· 四角色陪诊与用药协同主流程闭环</text>
+    <text x="96" y="340" font-size="18" fill="#1D2430">· 评价、反馈、位置、熟识度等关系闭环</text>
+    <text x="96" y="380" font-size="18" fill="#1D2430">· 适老化触控与 UI 设计系统统一</text>
+    <text x="96" y="420" font-size="18" fill="#1D2430">· 隐私脱敏、日志加固与工程质量门禁</text>
+    <text x="96" y="480" font-size="18" fill="#5A6572">27 条 ADR 记录关键取舍，边界清晰、可追溯</text>
+  </g>
+
+  <g id="next" data-pptx-bounds="656 196 560 380">
+    <rect x="656" y="196" width="560" height="380" rx="12" fill="#F4F7FA"/>
+    <text x="688" y="244" font-size="22" font-weight="bold" fill="#1D2430">后续可继续完善</text>
+    <text x="688" y="300" font-size="18" fill="#1D2430">· 更多真实场景下的易用性观察与迭代</text>
+    <text x="688" y="340" font-size="18" fill="#1D2430">· 助手服务在知识库范围内的能力扩充</text>
+    <text x="688" y="380" font-size="18" fill="#1D2430">· 性能压测与生产环境部署打磨</text>
+    <text x="688" y="420" font-size="18" fill="#1D2430">· 更多角色反馈通道与数据沉淀分析</text>
+  </g>
+
+  <g id="closing" data-pptx-bounds="64 600 1152 60">
+    <text x="640" y="640" font-size="26" font-weight="bold" fill="#1F6FB2" text-anchor="middle">谢谢各位老师与同学，欢迎提问</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 664 1152 30">
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">21</text>
+  </g>
+</svg>

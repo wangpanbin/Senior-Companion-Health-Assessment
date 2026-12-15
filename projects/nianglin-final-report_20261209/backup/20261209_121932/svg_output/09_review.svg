@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">评价公信力闭环（v6.4）</text>
+  </g>
+
+  <g id="flow" data-pptx-bounds="64 200 1152 150">
+    <g id="step-a">
+      <rect x="64" y="210" width="260" height="110" rx="12" fill="#F4F7FA"/>
+      <text x="194" y="256" font-size="19" font-weight="bold" fill="#1D2430" text-anchor="middle">已完成订单</text>
+      <text x="194" y="290" font-size="16" fill="#5A6572" text-anchor="middle">可评价前提校验</text>
+    </g>
+    <g id="step-b">
+      <rect x="360" y="210" width="260" height="110" rx="12" fill="#F4F7FA"/>
+      <text x="490" y="256" font-size="19" font-weight="bold" fill="#1D2430" text-anchor="middle">打分 + 文字评价</text>
+      <text x="490" y="290" font-size="16" fill="#5A6572" text-anchor="middle">提交后不可改</text>
+    </g>
+    <g id="step-c">
+      <rect x="656" y="210" width="260" height="110" rx="12" fill="#F4F7FA"/>
+      <text x="786" y="256" font-size="19" font-weight="bold" fill="#1D2430" text-anchor="middle">管理员巡查</text>
+      <text x="786" y="290" font-size="16" fill="#5A6572" text-anchor="middle">违规下架 / 留痕</text>
+    </g>
+    <g id="step-d">
+      <rect x="952" y="210" width="260" height="110" rx="12" fill="#1F6FB2"/>
+      <text x="1082" y="256" font-size="19" font-weight="bold" fill="#FFFFFF" text-anchor="middle">陪诊员展示</text>
+      <text x="1082" y="290" font-size="16" fill="#EAF2F8" text-anchor="middle">评分与评价沉淀</text>
+    </g>
+  </g>
+
+  <g id="shot" data-pptx-bounds="320 380 640 260">
+    <rect x="320" y="380" width="640" height="260" rx="12" fill="#F4F7FA"/>
+    <image href="../images/03-评价巡查.png" x="352" y="404" width="576" height="196" preserveAspectRatio="xMidYMid meet"/>
+    <text x="352" y="624" font-size="16" fill="#5A6572">管理员评价巡查后台</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">09</text>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">健壮性加固（v6.7）</text>
+  </g>
+
+  <g id="table" data-pptx-bounds="64 200 1152 380">
+    <rect x="64" y="200" width="1152" height="56" fill="#1F6FB2"/>
+    <text x="104" y="236" font-size="19" font-weight="bold" fill="#FFFFFF">问题</text>
+    <text x="504" y="236" font-size="19" font-weight="bold" fill="#FFFFFF">处理方式</text>
+
+    <g id="row-1">
+      <rect x="64" y="256" width="1152" height="104" fill="#F4F7FA"/>
+      <text x="104" y="306" font-size="19" fill="#1D2430">Redis 事务耦合</text>
+      <text x="504" y="306" font-size="19" fill="#1D2430">解耦为独立可重试步骤，避免事务连带失败</text>
+    </g>
+    <g id="row-2">
+      <rect x="64" y="360" width="1152" height="104" fill="#FFFFFF" stroke="#DCE4EC"/>
+      <text x="104" y="410" font-size="19" fill="#1D2430">重复请求 / 并发下单</text>
+      <text x="504" y="410" font-size="19" fill="#1D2430">引入幂等键，重复提交不产生重复业务结果</text>
+    </g>
+    <g id="row-3">
+      <rect x="64" y="464" width="1152" height="104" fill="#F4F7FA"/>
+      <text x="104" y="514" font-size="19" fill="#1D2430">无界查询 / 全表扫描</text>
+      <text x="504" y="514" font-size="19" fill="#1D2430">分页与查询条件收敛，禁止无限制全量拉取</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">11</text>
+  </g>
+</svg>

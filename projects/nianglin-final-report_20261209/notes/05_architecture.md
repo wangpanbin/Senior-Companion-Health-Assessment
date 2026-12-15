@@ -1,0 +1,1 @@
+技术形态上是三个进程。前端是 Vue 加 Vite 加 Element Plus 的单页应用；后端是 Spring Boot 加 MyBatis-Plus，配合 Security、JWT 和 Redis；AI 助手是独立的 Python 加 FastAPI 服务，只监听本机回环地址，浏览器不直连它。外围支撑组件包括 MySQL、Redis、对象存储和受限使用的百度地图，对外只经过后端的 /api 接口访问。

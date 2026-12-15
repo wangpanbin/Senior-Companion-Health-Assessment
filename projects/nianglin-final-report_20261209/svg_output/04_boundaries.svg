@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">刻意不做的事</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">这些不是没做完，而是刻意划定的产品边界</text>
+  </g>
+
+  <g id="bound-1" data-pptx-bounds="64 190 1152 88">
+    <rect x="64" y="190" width="1152" height="88" rx="12" fill="#F4F7FA"/>
+    <text x="96" y="226" font-size="22" font-weight="bold" fill="#1D2430">不做诊断、不开药方</text>
+    <text x="96" y="258" font-size="18" fill="#5A6572">药品字典只给通用信息 + 免责声明；助手命中医疗建议一律拒答。</text>
+  </g>
+
+  <g id="bound-2" data-pptx-bounds="64 294 1152 88">
+    <rect x="64" y="294" width="1152" height="88" rx="12" fill="#F4F7FA"/>
+    <text x="96" y="330" font-size="22" font-weight="bold" fill="#1D2430">不做在线支付</text>
+    <text x="96" y="362" font-size="18" fill="#5A6572">线上记账 + 线下结算；费用由后端按服务类型与预约时段报价。</text>
+  </g>
+
+  <g id="bound-3" data-pptx-bounds="64 398 1152 88">
+    <rect x="64" y="398" width="1152" height="88" rx="12" fill="#F4F7FA"/>
+    <text x="96" y="434" font-size="22" font-weight="bold" fill="#1D2430">不做自由加好友式 IM</text>
+    <text x="96" y="466" font-size="18" fill="#5A6572">只有按订单的家属 ↔ 陪诊员聊天；老人只读、管理员仲裁只读。</text>
+  </g>
+
+  <g id="bound-4" data-pptx-bounds="64 502 1152 88">
+    <rect x="64" y="502" width="1152" height="88" rx="12" fill="#F4F7FA"/>
+    <text x="96" y="538" font-size="22" font-weight="bold" fill="#1D2430">不做路线导航</text>
+    <text x="96" y="570" font-size="18" fill="#5A6572">地图只显示直线距离，无路线规划 / ETA / 语音导航。</text>
+  </g>
+
+  <g id="bound-5" data-pptx-bounds="64 606 1152 56">
+    <rect x="64" y="606" width="1152" height="56" rx="12" fill="#F4F7FA"/>
+    <text x="96" y="641" font-size="20" font-weight="bold" fill="#1D2430">不做大字号皮肤：老人模式是字号、触控、对比度、菜单、文案的整套横切体系</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 668 1152 30">
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">04</text>
+  </g>
+</svg>

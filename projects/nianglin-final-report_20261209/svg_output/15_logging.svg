@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">日志加固（v6.9）</text>
+  </g>
+
+  <g id="main" data-pptx-bounds="160 230 960 320">
+    <g id="card-1">
+      <rect x="160" y="230" width="960" height="96" rx="12" fill="#F4F7FA"/>
+      <text x="200" y="272" font-size="20" font-weight="bold" fill="#1D2430">敏感信息脱敏进日志</text>
+      <text x="200" y="306" font-size="18" fill="#5A6572">手机号、身份证号、姓名按场景脱敏，日志与 localStorage 不出现完整隐私字段</text>
+    </g>
+    <g id="card-2">
+      <rect x="160" y="346" width="960" height="96" rx="12" fill="#F4F7FA"/>
+      <text x="200" y="388" font-size="20" font-weight="bold" fill="#1D2430">坐标不进日志</text>
+      <text x="200" y="422" font-size="18" fill="#5A6572">位置事件只带必要业务标识，不上报姓名、手机号、身份证，坐标不落日志</text>
+    </g>
+    <g id="card-3">
+      <rect x="160" y="462" width="960" height="96" rx="12" fill="#F4F7FA"/>
+      <text x="200" y="504" font-size="20" font-weight="bold" fill="#1D2430">异常留痕可追溯</text>
+      <text x="200" y="538" font-size="18" fill="#5A6572">业务异常经 GlobalExceptionHandler 统一记录，请求链路可定位</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">15</text>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 90">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">v6.0 之后的演进主线</text>
+  </g>
+
+  <g id="stage-1" data-pptx-bounds="64 200 368 380">
+    <rect x="64" y="200" width="368" height="380" rx="12" fill="#F4F7FA"/>
+    <circle cx="112" cy="250" r="22" fill="#1F6FB2"/>
+    <text x="112" y="258" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+    <text x="152" y="258" font-size="22" font-weight="bold" fill="#1D2430">治理与闭环收口</text>
+    <text x="96" y="320" font-size="17" fill="#5A6572">v6.0 – v6.7</text>
+    <text x="96" y="368" font-size="18" fill="#1D2430">· 漏服多级升级提醒</text>
+    <text x="96" y="406" font-size="18" fill="#1D2430">· 检查准备提醒</text>
+    <text x="96" y="444" font-size="18" fill="#1D2430">· 评价公信力闭环</text>
+    <text x="96" y="482" font-size="18" fill="#1D2430">· 产品反馈通道</text>
+    <text x="96" y="520" font-size="18" fill="#1D2430">· 健壮性加固</text>
+  </g>
+
+  <g id="stage-2" data-pptx-bounds="456 200 368 380">
+    <rect x="456" y="200" width="368" height="380" rx="12" fill="#F4F7FA"/>
+    <circle cx="504" cy="250" r="22" fill="#1F6FB2"/>
+    <text x="504" y="258" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+    <text x="544" y="258" font-size="22" font-weight="bold" fill="#1D2430">履约体验补强</text>
+    <text x="488" y="320" font-size="17" fill="#5A6572">v6.8 – v7.0</text>
+    <text x="488" y="368" font-size="18" fill="#1D2430">· 实时位置地图</text>
+    <text x="488" y="406" font-size="18" fill="#1D2430">· 日志加固</text>
+    <text x="488" y="444" font-size="18" fill="#1D2430">· 业务闭环 27 单补齐</text>
+  </g>
+
+  <g id="stage-3" data-pptx-bounds="848 200 368 380">
+    <rect x="848" y="200" width="368" height="380" rx="12" fill="#F4F7FA"/>
+    <circle cx="896" cy="250" r="22" fill="#E8913A"/>
+    <text x="896" y="258" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+    <text x="936" y="258" font-size="22" font-weight="bold" fill="#1D2430">产品化与体验重构</text>
+    <text x="880" y="320" font-size="17" fill="#5A6572">v7.1 – v7.6</text>
+    <text x="880" y="368" font-size="18" fill="#1D2430">· 404 兜底页</text>
+    <text x="880" y="406" font-size="18" fill="#1D2430">· UI 设计系统重构</text>
+    <text x="880" y="444" font-size="18" fill="#1D2430">· 登录响应式 · Landing 融合</text>
+    <text x="880" y="482" font-size="18" fill="#1D2430">· 收藏与熟识度第六维</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">07</text>
+  </g>
+</svg>

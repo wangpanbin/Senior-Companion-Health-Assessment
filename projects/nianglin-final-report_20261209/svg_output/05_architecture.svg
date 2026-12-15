@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Microsoft YaHei, Arial, sans-serif" data-pptx-page-role="content">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" orient="auto">
+      <polygon points="0 0, 10 5, 0 10" fill="#1D2430"/>
+    </marker>
+  </defs>
+
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 120">
+    <rect x="64" y="58" width="48" height="6" rx="3" fill="#1F6FB2"/>
+    <text x="64" y="112" font-size="38" font-weight="bold" fill="#1D2430">系统架构</text>
+    <text x="64" y="146" font-size="18" fill="#5A6572">三进程同域对外只暴露 /api，浏览器不直连助手服务</text>
+  </g>
+
+  <g id="frontend" data-pptx-bounds="160 210 320 180">
+    <rect x="160" y="210" width="320" height="180" rx="12" fill="#1F6FB2"/>
+    <text x="320" y="262" font-size="24" font-weight="bold" fill="#FFFFFF" text-anchor="middle">前端 SPA</text>
+    <text x="320" y="302" font-size="18" fill="#EAF2F8" text-anchor="middle">Vue 3.5 + Vite + Element Plus</text>
+    <text x="320" y="334" font-size="18" fill="#EAF2F8" text-anchor="middle">Pinia · 多角色守卫</text>
+    <text x="320" y="366" font-size="16" fill="#CFE0EC" text-anchor="middle">端口 5141</text>
+  </g>
+
+  <g id="backend" data-pptx-bounds="480 210 320 180">
+    <rect x="480" y="210" width="320" height="180" rx="12" fill="#155A8F"/>
+    <text x="640" y="262" font-size="24" font-weight="bold" fill="#FFFFFF" text-anchor="middle">后端 API</text>
+    <text x="640" y="302" font-size="18" fill="#EAF2F8" text-anchor="middle">Spring Boot 3.3.5 · JDK 21</text>
+    <text x="640" y="334" font-size="17" fill="#EAF2F8" text-anchor="middle">MyBatis-Plus · Security/JWT</text>
+    <text x="640" y="366" font-size="16" fill="#CFE0EC" text-anchor="middle">Redis · 端口 8080</text>
+  </g>
+
+  <g id="assistant" data-pptx-bounds="800 210 320 180">
+    <rect x="800" y="210" width="320" height="180" rx="12" fill="#3FA7A0"/>
+    <text x="960" y="262" font-size="24" font-weight="bold" fill="#FFFFFF" text-anchor="middle">AI 助手服务</text>
+    <text x="960" y="302" font-size="18" fill="#EAF6F5" text-anchor="middle">Python 3.12 + FastAPI</text>
+    <text x="960" y="334" font-size="18" fill="#EAF6F5" text-anchor="middle">LangChain · 决策链固定</text>
+    <text x="960" y="366" font-size="16" fill="#D5EFEA" text-anchor="middle">127.0.0.1:8081（仅本机）</text>
+  </g>
+
+  <g id="infra" data-pptx-bounds="160 450 960 150">
+    <rect x="160" y="450" width="960" height="150" rx="12" fill="#F4F7FA"/>
+    <text x="192" y="492" font-size="20" font-weight="bold" fill="#1D2430">支撑组件</text>
+    <g id="infra-db">
+      <rect x="192" y="516" width="200" height="56" rx="10" fill="#FFFFFF" stroke="#DCE4EC"/>
+      <text x="292" y="551" font-size="18" fill="#1D2430" text-anchor="middle">MySQL 8.0</text>
+    </g>
+    <g id="infra-redis">
+      <rect x="412" y="516" width="200" height="56" rx="10" fill="#FFFFFF" stroke="#DCE4EC"/>
+      <text x="512" y="551" font-size="18" fill="#1D2430" text-anchor="middle">Redis · 缓存/分布式锁</text>
+    </g>
+    <g id="infra-oss">
+      <rect x="632" y="516" width="200" height="56" rx="10" fill="#FFFFFF" stroke="#DCE4EC"/>
+      <text x="732" y="551" font-size="18" fill="#1D2430" text-anchor="middle">对象存储（可切本地）</text>
+    </g>
+    <g id="infra-map">
+      <rect x="852" y="516" width="200" height="56" rx="10" fill="#FFFFFF" stroke="#DCE4EC"/>
+      <text x="952" y="551" font-size="18" fill="#1D2430" text-anchor="middle">百度地图 JSAPI（受限）</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="64 660 1152 30">
+    <text x="64" y="682" font-size="16" fill="#5A6572">银龄伴诊 · 最终汇报</text>
+    <text x="1216" y="682" font-size="16" fill="#5A6572" text-anchor="end">05</text>
+  </g>
+</svg>
