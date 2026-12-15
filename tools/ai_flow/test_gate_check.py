@@ -119,6 +119,27 @@ class PathCheckExemptTest(unittest.TestCase):
         """旧的单文件豁免不能被目录级改动误伤。"""
         self.assertTrue(gc.path_check_exempt("CHANGELOG.md"))
 
+    def test_projects_report_workspace_is_exempt(self):
+        """报告素材归档工作区（sources/ 是仓库文档当时的拷贝）属快照类。"""
+        self.assertTrue(gc.path_check_exempt(
+            "projects/nianglin-final-report_20261209/sources/CHANGELOG.md"))
+
+    def test_projects_prefix_lookalike_is_not_exempt(self):
+        """`projects` 只看目录边界，`projectsomething/` 不在豁免内。"""
+        self.assertFalse(gc.path_check_exempt("projectsomething/CHANGELOG.md"))
+
+    def test_report_workspace_is_detected_by_marker(self):
+        """报告素材工作区按 `.import-sources.lock` 标记识别（不限目录名）。"""
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "anywhere-report"
+            ws.mkdir()
+            (ws / gc.REPORT_WORKSPACE_MARKER).write_text("", encoding="utf-8")
+            self.assertTrue(gc.in_report_workspace(
+                "anywhere-report/sources/CHANGELOG.md", tmp))
+            self.assertFalse(gc.in_report_workspace("other/README.md", tmp))
+
     def test_normal_doc_is_not_exempt(self):
         """普通文档不豁免 —— 否则门禁就放瞎了。"""
         for rel in ("docs/api/README.md", "AGENTS.md", "docs/plan/README.md"):

@@ -41,10 +41,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # 历史存档与证据类文档：保留当时的本机路径与旧编号是**正确**的（它们是快照，
 # 不是现状描述）。现状校验只覆盖入口文档与仍在使用中的契约。
+# `projects/`：答辩 / 汇报报告素材归档工作区（`sources/` 是仓库文档当时的拷贝，
+# 相对链接按仓库根写，换到嵌套目录必然失效），属同一类快照。
 ARCHIVE_PREFIXES = (
     "docs/plan/archive/",
     "docs/reports/",
     "docs/review/",
+    "projects/",
     "docs/plan/convergence-2026-09.md",
     "docs/plan/gap-closure-2026-11.md",
     "docs/plan/desktop-adapt-2026-09.md",
@@ -93,7 +96,15 @@ def tracked_markdown(all_files: bool):
 
 
 def is_archive(rel: str) -> bool:
-    return rel.startswith(ARCHIVE_PREFIXES)
+    if rel.startswith(ARCHIVE_PREFIXES):
+        return True
+    # 报告素材归档工作区可能落在任意路径（不只 `projects/`）：以目录内标记文件认。
+    cur = ROOT
+    for seg in rel.split("/")[:-1]:
+        cur = cur / seg
+        if (cur / ".import-sources.lock").exists():
+            return True
+    return False
 
 
 def slug_variants(title: str):
@@ -133,6 +144,11 @@ def check_links(files, verbose):
     bad = []
     total = 0
     for rel in files:
+        # 快照类文档的链接按「当时所在的位置」写（如根 CHANGELOG 的拷贝被放进
+        # 嵌套的 sources/ 目录），换位置后必然失效；这不属于现状漂移，同 adr /
+        # machine-path / terms 项一样不参与现状校验。
+        if is_archive(rel):
+            continue
         path = ROOT / rel
         if not path.is_file():
             continue

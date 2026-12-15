@@ -12,7 +12,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # ① 疑似真实 JWT（eyJ 开头的 base64 头）
-JWT = re.compile(r"eyJ[A-Za-z0-9_-]{20,}")
+#
+# ⚠️ 必须要求**三段点分结构**（header.payload.signature）：只找 `eyJ` 开头的长串
+#    会被内嵌在 SVG / HTML 里的 base64 图片数据误报 —— base64 字母表包含
+#    `eyJ` 与足够长的字符序列，2026-12-15 实测 `9_review.svg` 的 data URI 被
+#    正则命中。真实 JWT 由 `.` 分隔三段（base64url 字母表本身不含 `.`），
+#    而 base64 图片数据里不会有这种结构，因此加回点分约束即可区分。
+JWT = re.compile(
+    r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*"
+)
 # ② 疑似明文口令赋值
 # ⚠️ **大小写敏感**，与 CI 的 `grep -E` 一致 —— CI 的模式只含小写 `password|passwd|secret`，
 # 所以 `RAW_PASSWORD = "..."` 这类大写写法**不会**被 CI 命中。

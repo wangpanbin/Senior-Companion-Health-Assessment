@@ -307,15 +307,35 @@ PATH_CHECK_EXEMPT_FILES = ("CHANGELOG.md",)
 
 # 历史档案目录，与上面同一判据：
 #   · `docs/plan/archive/` —— 计划存档，含「当时 git rm 了哪些文件」的执行步骤；
-#   · `docs/review/`       —— 评审记录，引用被评审那天的代码位置。
+#   · `docs/review/`       —— 评审记录，引用被评审那天的代码位置；
+#   · `projects/`          —— 答辩 / 汇报报告素材的归档工作区（sources/ 下是仓库文档当时的
+#                            拷贝，相对链接按仓库根写，换到嵌套目录必然悬空）。
 # 让快照随文件改名而失效，等于篡改历史；正确做法是**新文档**指向现在的位置。
 # 围栏（代码块成对）照旧检查 —— 那跟时间无关。
-PATH_CHECK_EXEMPT_DIRS = ("docs/plan/archive/", "docs/review/")
+PATH_CHECK_EXEMPT_DIRS = ("docs/plan/archive/", "docs/review/", "projects/")
+
+# 报告素材归档工作区的标记文件（ppt / 报告流水线生成）：目录内带 `.import-sources.lock`。
+# 这类工作区可能落在任意路径（不只 `projects/`），sources/ 下是仓库文档当时的拷贝，
+# 相对链接按仓库根写、换位置必然悬空 → 整树按快照类豁免路径判定（围栏照查）。
+# 靠标记而不是目录名，是为了不把未来的工作区名写死成清单。
+REPORT_WORKSPACE_MARKER = ".import-sources.lock"
+
+
+def in_report_workspace(rel, root=ROOT):
+    """rel 是否落在报告素材归档工作区（某层祖先目录带标记文件）内。"""
+    cur = Path(root)
+    for seg in rel.split("/")[:-1]:
+        cur = cur / seg
+        if (cur / REPORT_WORKSPACE_MARKER).exists():
+            return True
+    return False
 
 
 def path_check_exempt(rel):
     """该 .md 是否豁免「悬空路径」判定（只豁免路径，围栏照查）。"""
-    return rel in PATH_CHECK_EXEMPT_FILES or rel.startswith(PATH_CHECK_EXEMPT_DIRS)
+    return (rel in PATH_CHECK_EXEMPT_FILES
+            or rel.startswith(PATH_CHECK_EXEMPT_DIRS)
+            or in_report_workspace(rel))
 
 
 def git_ignored_paths(paths):
