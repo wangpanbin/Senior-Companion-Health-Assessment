@@ -53,6 +53,55 @@
 
 ---
 
+## 界面演示
+
+> 以下均为真实运行界面截图，使用演示环境种子数据，手机号 / 证件号 / 姓名已按场景脱敏或遮蔽，仅用于展示当前版本的产品形态。
+
+<p align="center">
+  <img src="docs/screenshots/landing.jpg" alt="银龄伴诊产品主页" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/family-home.png" alt="家属工作台" width="100%">
+      <br><strong>家属工作台</strong>：绑定老人、预约陪诊、用药计划与订单进度一屏聚合
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/family-order-detail.png" alt="家属订单详情（实时位置）" width="100%">
+      <br><strong>家属订单详情</strong>：服务进度时间线；地图只显示直线距离与更新时间，不含路线导航
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/companion-hall.png" alt="陪诊员接单大厅" width="100%">
+      <br><strong>陪诊员接单大厅</strong>：按推荐 / 距离 / 时间匹配排序，在线接单或拒单
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/admin-dashboard.png" alt="管理端数据看板" width="100%">
+      <br><strong>管理端数据看板</strong>：订单、履约、用药与用户等指标趋势可视化
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/companion-execute.png" alt="陪诊员订单执行打卡" width="270">
+      <br><strong>陪诊员订单执行</strong>：6 个服务节点顺序打卡、不可回退，重复打卡按幂等拒绝
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/elder-home.png" alt="老人端首页（老人模式）" width="270">
+      <br><strong>老人端首页（老人模式）</strong>：大字号、大触控区、高对比度，只读视图 + 一键 SOS
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="docs/screenshots/assistant.png" alt="家属智能助手" width="100%">
+      <br><strong>家属智能助手</strong>：只回答平台规则与推荐解释，每条回答标注依据来源，不提供医疗建议
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 已实现的功能点
 
 > 模块编号（M0–M14）对应 [`docs/plan/plan.md`](docs/plan/plan.md) 的模块拆分；
