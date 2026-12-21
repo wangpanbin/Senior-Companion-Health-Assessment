@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  *       {@code POST /api/execution/{orderId}/photo}，那里会校验「须为本单陪诊员」，
  *       否则返回 4003。若通用端点也收 CHECKIN，任何人都能往任意订单塞打卡照片，
  *       直接绕过归属校验。</li>
- *   <li>{@code REVIEW}：一期评价无图片字段，放开等于凭空造出一条无法关联的业务数据。</li>
+ *   <li>{@code REVIEW}：评价无图片字段，放开等于凭空造出一条无法关联的业务数据。</li>
  * </ul>
  *
  * <p>资质证件、投诉证据、头像、产品反馈截图四类没有归属校验需求，由调用方持有返回的 {@code url}

@@ -491,7 +491,7 @@ class ElderServiceTest {
     /* ================================================================== */
 
     @Test
-    @DisplayName("绑定：邀请码一期未开放，返回 501")
+    @DisplayName("绑定：邀请码未开放，返回 501")
     void bindShouldRejectInviteCode() {
         loginAs(RoleConstants.FAMILY, FAMILY_ID);
 

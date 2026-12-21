@@ -81,7 +81,7 @@ public class CompanionProfile extends BaseEntity {
     /**
      * 陪诊员档案经度
      *
-     * <p>一期由陪诊员自填或管理员代录；为 {@code null} 时距离维度记 0 并标注「未填写坐标」，
+     * <p>由陪诊员自填或管理员代录；为 {@code null} 时距离维度记 0 并标注「未填写坐标」，
      * <b>绝不按 (0,0) 推断</b>（见 {@code DistanceMatchRule}）。</p>
      */
     @Schema(description = "陪诊员档案经度，V3.4 新增；为空则距离维度不参与评分")

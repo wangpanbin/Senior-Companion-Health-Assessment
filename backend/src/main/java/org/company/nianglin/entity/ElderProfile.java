@@ -61,9 +61,9 @@ public class ElderProfile extends BaseEntity {
     private String phone;
 
     /**
-     * 常用地址（文字地址，一期不做地图导航），返回门牌号打码
+     * 常用地址（文字地址，不提供路线导航），返回门牌号打码
      */
-    @Schema(description = "常用地址（文字地址，一期不做地图导航），返回门牌号打码")
+    @Schema(description = "常用地址（文字地址，不提供路线导航），返回门牌号打码")
     private String address;
 
     /**

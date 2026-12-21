@@ -826,7 +826,7 @@ onBeforeUnmount(() => {
 
     <!-- 合规与说明 -->
     <NlNoticeBar tone="info">
-      银龄伴诊提供陪诊与用药协同管理，不做诊断、不开药方；一期支持线上记账、线下结算。
+      银龄伴诊提供陪诊与用药协同管理，不做诊断、不开药方；费用采用线上记账、线下结算。
     </NlNoticeBar>
   </NlDesktopShell>
 </template>

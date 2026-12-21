@@ -79,7 +79,7 @@ public class CompanionStatisticsController {
     @Operation(summary = "收入中心",
             description = "统计区间内的订单金额 / 实际收入 / 待结算 / 已结算 / 代垫合计 / 服务费合计。"
                     + "实际收入 = SUM(COALESCE(actual_fee, fee))，未结算时回退合同服务费；"
-                    + "<b>待结算 + 已结算 = 实际收入</b>。一期只有线上记账 + 线下结算，无在线支付")
+                    + "<b>待结算 + 已结算 = 实际收入</b>。仅支持线上记账 + 线下结算，无在线支付")
     @GetMapping("/me/income")
     public Result<CompanionIncomeVO> income(@Valid DateRangeQuery query) {
         return Result.success(companionStatisticsService.income(query));

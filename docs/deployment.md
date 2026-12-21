@@ -7,7 +7,7 @@
 > **Docker 一键部署说明**：计划书 §14 把「Docker + docker-compose + deploy.sh」列为技术亮点，
 > 但本机（Windows 11）未安装 Docker，**未经实跑验证的 compose 交付物在验收现场第一次
 > `up` 大概率翻车**，因此本轮**刻意不交付** Docker 资产（决策记录见 `docs/reports/验收报告.md` §3.0 与 `CHANGELOG.md`），
-> 如需容器化建议列入二期并配套实测验证。
+> 如需容器化，需另行配套实测验证。
 
 ---
 
@@ -208,7 +208,7 @@ SELECT dict_code, dict_value, status FROM sys_dict WHERE dict_type='OPS_PARAM';
 
 ---
 
-## 6 · 二期展望
+## 6 · 容器化与服务器托管（未实现）
 
 - **Docker + docker-compose 一键起 MySQL/Redis/app**（计划书 §14 技术亮点）：
   落地时应包含 compose 编排、健康检查、`deploy.sh` 与一次真实的 `up → 冒烟 → down` 验证记录。

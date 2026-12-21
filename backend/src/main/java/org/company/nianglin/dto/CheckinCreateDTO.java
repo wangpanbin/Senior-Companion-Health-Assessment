@@ -48,7 +48,7 @@ public class CheckinCreateDTO {
     @NotBlank(message = "纬度不能为空")
     private String latitude;
 
-    @Schema(description = "当前位置描述（一期不做逆地理编码，由前端传入）", example = "海南省人民医院 门诊大楼")
+    @Schema(description = "当前位置描述（不做逆地理编码，由前端传入）", example = "海南省人民医院 门诊大楼")
     @Size(max = 200, message = "位置描述不能超过 200 个字符")
     private String address;
 

@@ -33,7 +33,7 @@ import static org.mockito.BDDMockito.given;
  * <p>锁死四件事：</p>
  * <ol>
  *   <li><b>计价公式的唯一性</b>：{@code fee = base + (周末或夜间 ? extra : 0)}，
- *       四个象限各一条用例。这条公式从一期就在，只是基数与加价额从常量搬到了 SKU 行上。</li>
+ *       四个象限各一条用例。这条公式原先在代码里，只是基数与加价额从常量搬到了 SKU 行上。</li>
  *   <li><b>代办类不加价</b>：{@code offHoursExtra = 0.00} 时周末夜间仍是原价 ——
  *       这是「跑腿服务不按时段加价」这条产品决策的可执行表述。</li>
  *   <li><b>停用 SKU 不能下单（3013）</b>，但历史订单仍可查到它（{@code list(false)}）。</li>

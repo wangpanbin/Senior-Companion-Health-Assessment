@@ -68,7 +68,7 @@ describe('NlMapPanel · 降级卡片', () => {
     expect(text).toContain('前更新')
   })
 
-  it('降级卡片文案不出现「导航 / 路线 / 预计到达」（一期红线：不做导航）', async () => {
+  it('降级卡片文案不出现「导航 / 路线 / 预计到达」（合规红线：不做导航）', async () => {
     const wrapper = mountPanel()
     await flushPromises()
 

@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 轨迹点（{@code docs/api/04-companion-execution.md} §一 TrackPointVO）。
  *
- * <p><b>一期不渲染地图</b>，本对象的数据用途写在文档里且只有三个：
+ * <p><b>轨迹点接口不直接渲染地图</b>，本对象的数据用途写在文档里且只有三个：
  * 生成「陪诊路径文字摘要」、异常打卡申诉取证、答辩时展示轨迹原始数据。</p>
  *
  * <p>因此这里刻意<b>不返回</b> {@code accuracy} / {@code speed} /

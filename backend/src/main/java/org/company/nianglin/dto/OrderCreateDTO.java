@@ -35,7 +35,7 @@ import java.time.LocalDateTime;
  * {@code null}，校验被静默跳过 —— 结果是「打卡坐标超出阈值 → 4001」这条验收标准
  * 在任何真实订单上都永远不可能触发，看似实现了、实际是死代码。</p>
  *
- * <p>两列都可选（一期不做地图导航，不强制前端取定位），但<b>建议传</b>：
+ * <p>两列都可选（不提供路线导航，不强制前端取定位），但<b>建议传</b>：
  * 没有坐标的订单，陪诊员打卡时距离恒为 {@code null}，
  * 「是否到达陪诊地点」这件事就没有任何数据可以判定。</p>
  *
@@ -80,7 +80,7 @@ public class OrderCreateDTO {
     @NotNull(message = "请选择就诊时间")
     private LocalDateTime visitTime;
 
-    @Schema(description = "医院地址（文字地址，一期不做地图导航）",
+    @Schema(description = "医院地址（文字地址，不提供路线导航）",
             example = "海南省海口市秀英区秀华路19号 门诊大楼3楼")
     @NotBlank(message = "请填写医院地址")
     @Size(max = 200, message = "医院地址不能超过 200 个字符")

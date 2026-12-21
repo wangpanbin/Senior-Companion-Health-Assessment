@@ -978,7 +978,7 @@ public class OrderServiceImpl implements OrderService {
         notifyOrderCompleted(order);
 
         // 结算状态读库里的真实值返回，不写死 UNPAID ——
-        // 一期虽然恒为 UNPAID，但 M9 支持线下回填之后写死就是一句谎话
+        // 即使此前恒为 UNPAID，M9 支持线下回填之后写死就是一句谎话
         log.info("订单已完成 | orderId={} | companionId={} | declaredFee={}", orderId, me.userId(), dto.getFee());
         return OrderFlowResultVO.ofCompleted(now, order.getPaymentStatus());
     }
@@ -994,7 +994,7 @@ public class OrderServiceImpl implements OrderService {
      * <p><b>要哪些节点由订单所属 SKU 的 {@code required_nodes} 决定（ADR-0025）</b>：
      * 全程陪诊要 5 个、半程/短时跳过「离院」、代办类只要「出发/到院/完成」
      * （「取药」不在任何 SKU 的必填集里）。
-     * 一期把 {@code ARRIVE + FINISH} 写死在这里，对代办单是不成立的 ——
+     * 把 {@code ARRIVE + FINISH} 写死在这里，对代办单是不成立的 ——
      * 代取报告不存在「就诊中」，更不存在「取药」。</p>
      *
      * <p>{@code required_nodes} 是<b>必须集，不是白名单</b>：不在集里的节点仍然可以打，

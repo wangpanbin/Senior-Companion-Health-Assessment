@@ -844,7 +844,7 @@ class OrderServiceTest {
         assertNotNull(captor.getValue().getServicePhotos());
         assertEquals(OrderStatus.COMPLETED.name(), result.getStatus());
         assertEquals(PaymentStatus.UNPAID.name(), result.getPaymentStatus(),
-                "一期线下结算，完成时结算状态仍是未结算");
+                "线下结算，完成时结算状态仍是未结算");
     }
 
     @Test

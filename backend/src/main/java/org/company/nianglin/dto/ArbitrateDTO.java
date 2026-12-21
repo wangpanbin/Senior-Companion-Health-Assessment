@@ -18,7 +18,7 @@ import lombok.Data;
  *
  * <h3>退费是记账，不是退款</h3>
  *
- * <p>{@code refundToFamily} 只影响结算标记（一期不做在线支付，
+ * <p>{@code refundToFamily} 只影响结算标记（平台不做在线支付，
  * 见计划书「合规与隐私说明」），平台不会真的发起任何资金操作。</p>
  *
  * @author 银龄伴诊团队

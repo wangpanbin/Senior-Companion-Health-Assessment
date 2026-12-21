@@ -268,7 +268,7 @@ public class ElderServiceImpl implements ElderService {
 
         ElderBindType bindType = ElderBindType.of(dto.getBindType());
         if (bindType == ElderBindType.INVITE_CODE) {
-            // 一期不开放：elder_profile / sys_user 都没有邀请码列，
+            // 当前不开放：elder_profile / sys_user 都没有邀请码列，
             // 实现它要新增 Flyway 迁移，而 Entity 是从 V1 单向生成的，会漂移
             throw new BusinessException(ResultCode.NOT_IMPLEMENTED,
                     "邀请码绑定暂未开放，请改用手机号绑定");

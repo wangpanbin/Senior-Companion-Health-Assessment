@@ -14,7 +14,7 @@
  *      金额与结算状态直接取订单自带的 actualFee / fee / paymentStatus /
  *      paymentStatusLabel 字段。
  *
- * 合规红线：一期只有线上记账 + 线下结算，严禁「在线支付 / 提现 / 原路退回」字样。
+ * 合规红线：仅支持线上记账 + 线下结算，严禁「在线支付 / 提现 / 原路退回」字样。
  */
 import { ref, computed, onMounted } from 'vue'
 import {
@@ -116,7 +116,7 @@ onMounted(() => {
 
 <template>
   <NlPageShell title="我的收入" :has-tabs="true" :back="false">
-    <NlNoticeBar tone="primary">一期为线上记账 + 线下结算，金额以管理员结算为准。</NlNoticeBar>
+    <NlNoticeBar tone="primary">费用为线上记账 + 线下结算，金额以管理员结算为准。</NlNoticeBar>
 
     <!-- ============ 区间 KPI（后端口径，前端只展示） ============ -->
     <section class="kpi">

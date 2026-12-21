@@ -104,7 +104,7 @@ test.describe('家属端 · 实时位置卡（降级路径为主）', () => {
       // 地图有没有都不影响：距离与更新时间必须给出
       expect(body).toMatch(/直线约\s*[\d.]+\s*(米|公里)/)
       expect(body).toContain('前更新')
-      // 一期红线：不做导航。两种形态下都不得出现这些词
+      // 合规红线：不做导航。两种形态下都不得出现这些词
       expect(body).not.toContain('预计到达')
       expect(body).not.toContain('导航')
       expect(body).not.toContain('路线')

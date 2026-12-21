@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 /**
  * ServiceSku —— 对应表 {@code service_sku}（ADR-0025）。
  *
- * <p>服务商品：价格与履约规则的**唯一真源**。一期 6 条种子：
+ * <p>服务商品：价格与履约规则的**唯一真源**。共 6 条种子：
  * 全程陪诊 / 半程陪同 / 短时陪诊 / 代取报告 / 代取药 / 代送资料。</p>
  *
  * <h3>⚠️ 本类刻意不继承 {@link org.company.nianglin.common.BaseEntity}</h3>

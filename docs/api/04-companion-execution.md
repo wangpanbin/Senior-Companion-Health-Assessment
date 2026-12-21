@@ -26,7 +26,7 @@
 | `nodeLabel` | String | 中文节点名 |
 | `longitude` | String | 经度（字符串避免精度丢失，如 `"110.331200"`） |
 | `latitude` | String | 纬度 |
-| `address` | String | 打卡时的反向地理描述（**一期为可选，可由前端传入或留空**） |
+| `address` | String | 打卡时的反向地理描述（**可选，可由前端传入或留空**） |
 | `distance` | Integer | 与订单地址的直线距离（米），用于判断有效性 |
 | `isAbnormal` | Boolean | 是否异常打卡（超出阈值） |
 | `photos` | Array | 现场照片 URL 列表 |

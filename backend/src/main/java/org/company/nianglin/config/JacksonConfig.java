@@ -45,7 +45,7 @@ import java.time.format.DateTimeFormatterBuilder;
  * {@code 2026-09-15 22:57:48}、{@code 2026-09-15 22:57}（省略秒）、
  * {@code 2026-09-15T22:57:48}（历史 ISO 写法，避免老调用方直接 400）。</p>
  *
- * <p>注意：本项目一期对外的时间字段基本都是字符串形式（如
+ * <p>注意：本项目对外的时间字段基本都是字符串形式（如
  * {@code ElderCreateDTO.birthDate} 用 {@code yyyy-MM-dd} 字符串 + 正则校验），
  * 因此这里的反序列化器主要服务于后续模块（订单预约时间等）与测试代码。</p>
  *

@@ -101,9 +101,9 @@ public class CompanionOrder extends BaseEntity {
     private LocalDateTime visitTime;
 
     /**
-     * 医院地址（**文字地址，一期不做地图导航**）
+     * 医院地址（**文字地址，不提供路线导航**）
      */
-    @Schema(description = "医院地址（**文字地址，一期不做地图导航**）")
+    @Schema(description = "医院地址（**文字地址，不提供路线导航**）")
     private String address;
 
     /**
@@ -131,9 +131,9 @@ public class CompanionOrder extends BaseEntity {
     private String status;
 
     /**
-     * 服务费（元），一期不做在线支付，仅线上记账 + 线下结算
+     * 服务费（元），不做在线支付，仅线上记账 + 线下结算
      */
-    @Schema(description = "服务费（元），一期不做在线支付，仅线上记账 + 线下结算")
+    @Schema(description = "服务费（元），不做在线支付，仅线上记账 + 线下结算")
     private BigDecimal fee;
 
     /**
@@ -214,7 +214,7 @@ public class CompanionOrder extends BaseEntity {
     /**
      * 仲裁判定需退费给家属：0-否 1-是。
      *
-     * <p>退费只是<b>线下执行的记账线索</b> —— 一期不做在线支付（计划书合规与隐私说明），
+     * <p>退费只是<b>线下执行的记账线索</b> —— 平台不做在线支付（计划书合规与隐私说明），
      * 平台不发起任何资金操作，只把「该退」这件事记成订单行上的事实，
      * 结算台账据此对账，避免漏退。</p>
      */

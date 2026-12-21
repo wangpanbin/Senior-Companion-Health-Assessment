@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  *
  * <h3>为什么要有这个 VO，而不是让前端自己算</h3>
  *
- * <p>一期只有两种价格，前端维护一份 {@code estimateFee} 镜像勉强能对上；
+ * <p>早期只有两种价格，前端维护一份 {@code estimateFee} 镜像勉强能对上；
  * 6 个 SKU × 两个时段 = 12 种组合之后，镜像漂移的后果从「一个数字不对」变成
  * 「六套价格各自漂移」。报价与下单**共用同一个 {@code ServiceSkuService#quote}**，
  * 因此不可能出现「页面显示 88、入库 98」。</p>

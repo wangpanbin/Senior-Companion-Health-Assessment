@@ -6,7 +6,7 @@ import { getToken } from '@/utils/auth'
  * 对应文档：docs/api/07-message.md
  * 负责模块：M8 站内信与通知（后端 B）
  *
- * 背景：一期砍掉 IM 聊天，用站内信替代（计划书「范围控制」）。
+ * 背景：站内信是系统 → 用户的单向通知；订单内聊天见 docs/api/11-order-chat.md。
  * 四类消息：订单事件 / 资质审核结果 / 漏服提醒 / 系统公告。
  */
 

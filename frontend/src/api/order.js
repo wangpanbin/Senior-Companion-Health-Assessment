@@ -51,7 +51,7 @@ export function recommendCompanions(orderId, params) {
  * 服务商品列表（ADR-0025）
  * 对应文档：docs/api/03-order.md §二·补二
  *
- * 一期 6 个 SKU：全程陪诊 / 半程陪同 / 短时陪诊 / 代取报告 / 代取药 / 代送资料。
+ * 共 6 个 SKU：全程陪诊 / 半程陪同 / 短时陪诊 / 代取报告 / 代取药 / 代送资料。
  * `basePrice` / `offHoursExtra` 是**两位小数字符串**（不是 number）—— 直接展示，
  * 不要自己 `Number()` 再格式化，那会引入浮点误差。
  */

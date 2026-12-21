@@ -29,7 +29,7 @@ import java.util.List;
  *   周末 = 周六 / 周日
  * </pre>
  *
- * <p>这套规则从一期就存在（原先写在 {@code OrderServiceImpl} 的类常量里），
+ * <p>这套规则原先写在 {@code OrderServiceImpl} 的类常量里，
  * 本版只是把「基数与加价额」从常量搬到 {@code service_sku} 行上，
  * 判断逻辑只此一处。改价 = 改数据，不必改代码、也不必等前端发版。</p>
  *

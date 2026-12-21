@@ -59,7 +59,7 @@ public class ServiceSkuTerms {
     private static final int DEFAULT_CHECKIN_MAX_DISTANCE = 2000;
 
     /**
-     * 完结校验的兜底必填节点（与一期口径一致）。
+     * 完结校验的兜底必填节点（与既有口径一致）。
      *
      * <p>读到空配置时<b>宁可回到最严的旧规则</b>，也不能因为「读不到配置」
      * 变成「什么卡都不用打」—— 后者会让「完结订单」变成一次无留痕的点击。</p>

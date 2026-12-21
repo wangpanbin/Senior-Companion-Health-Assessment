@@ -4,7 +4,7 @@
  *
  * 两个入口（顶部 Tab 切换）：
  *   1. 绑定已有老人 —— `POST /user/elder/bind`，入参 ElderBindDTO：
- *        bindType  绑定方式，一期仅支持 PHONE（INVITE_CODE 后端返回 501）
+ *        bindType  绑定方式，仅支持 PHONE（INVITE_CODE 后端返回 501）
  *        bindValue 老人注册手机号
  *        relation  与老人关系（SON / DAUGHTER / RELATIVE / OTHER）
  *   2. 新建老人档案 —— `POST /user/elder`，入参 ElderCreateDTO：
@@ -237,7 +237,7 @@ function submit() {
           </el-select>
         </el-form-item>
         <p class="nl-caption nl-text-muted">
-          绑定方式为一期仅支持的手机号认领（老人在本平台已注册账号）。邀请码绑定暂未开放。
+          绑定方式为手机号认领（老人在本平台已注册账号）。邀请码绑定暂未开放。
         </p>
       </el-form>
 
@@ -295,7 +295,7 @@ function submit() {
         <el-form-item label="常用地址（选填）" prop="address">
           <el-input
             v-model="createForm.address"
-            placeholder="文字地址，一期不做地图导航"
+            placeholder="文字地址，不提供路线导航"
             maxlength="200"
           />
         </el-form-item>

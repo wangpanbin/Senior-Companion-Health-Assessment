@@ -40,7 +40,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  *
  * <h3>双通道口径</h3>
  *
- * <p>文档 §6 的实现要点写明「一期可用轮询兜底」。轮询通道
+ * <p>文档 §6 的实现要点写明可用轮询兜底。轮询通道
  * {@code /api/message/unread-count} 在 Nginx 未配 {@code proxy_buffering off}、
  * 企业代理掐长连接等环境问题下仍然可用；两条通道<b>读的是同一份数据库状态</b>，
  * 因此不会出现「SSE 说 8 条、轮询说 7 条」这种自相矛盾的情况。</p>

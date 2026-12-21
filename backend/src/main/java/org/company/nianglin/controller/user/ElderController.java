@@ -118,7 +118,7 @@ public class ElderController {
     /* ==================== 绑定 / 解绑 ==================== */
 
     @Operation(summary = "绑定老人账号",
-            description = "凭老人注册手机号认领已有账号。一期只支持 bindType=PHONE；"
+            description = "凭老人注册手机号认领已有账号。仅支持 bindType=PHONE；"
                     + "INVITE_CODE 返回 501。一个老人只允许被一位主要家属绑定")
     @PreAuthorize("hasRole('" + RoleConstants.FAMILY + "')")
     @PostMapping("/bind")

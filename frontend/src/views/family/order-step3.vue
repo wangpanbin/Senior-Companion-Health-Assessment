@@ -13,7 +13,7 @@
  *   1. **删掉了臆造的「上门接送费 ¥30」。** 后端 `companion_order` 只有 `fee` 一个金额，
  *      `OrderServiceImpl#resolveFee` 也只算一道价。骨架版凭空加了一笔
  *      「上门接送费」，让页面合计与落库金额对不上 ——
- *      这是一期「线上记账 + 线下结算」下最容易被追着问的地方，不能留。
+ *      这是「线上记账 + 线下结算」下最容易被追着问的地方，不能留。
  *
  *   2. **提交时不传 `fee`，也不再自己算。** ADR-0025 起服务费由
  *      `ServiceSkuService#quote` 统一给出（页面用 `GET /api/order/quote` 预览，
@@ -255,7 +255,7 @@ function back() {
           <span class="row__key">医院地址</span>
           <span class="row__val">
             <span class="nl-body">{{ draft.hospital?.address || '—' }}</span>
-            <span class="nl-caption nl-text-muted">（文字地址·一期无地图导航）</span>
+            <span class="nl-caption nl-text-muted">（文字地址·不提供路线导航）</span>
           </span>
         </li>
         <li v-if="scenarios.length" class="row">

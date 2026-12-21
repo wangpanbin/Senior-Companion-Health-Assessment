@@ -85,7 +85,7 @@
 
 | 表 | 字段 | 类型 | 用法 |
 |---|---|---|---|
-| `order_review` | `companion_reply` | text | 回复正文（首期写入）|
+| `order_review` | `companion_reply` | text | 回复正文 |
 | `order_review` | `reply_time` | datetime | 回复时间 |
 | `order_review` | `is_valid` | tinyint | `1`=有效 / `0`=管理员裁定无效 |
 | `complaint` | `type` | varchar | 增加枚举值 `REVIEW_APPEAL`（无 DDL）|

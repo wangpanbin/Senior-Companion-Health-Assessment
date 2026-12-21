@@ -22,7 +22,7 @@ public final class WebUtil {
     /**
      * 反向代理场景下真实 IP 所在的请求头，按优先级排列。
      *
-     * <p>一期部署在单机 Nginx 之后，取 {@code X-Forwarded-For} 的第一个地址即可。
+     * <p>部署在单机 Nginx 之后，取 {@code X-Forwarded-For} 的第一个地址即可。
      * ⚠️ 这些头可被客户端伪造，因此<b>只用于审计记录，绝不能用于鉴权或限流决策</b>。</p>
      */
     private static final String[] IP_HEADERS = {

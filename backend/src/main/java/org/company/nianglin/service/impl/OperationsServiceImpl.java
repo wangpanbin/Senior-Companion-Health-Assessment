@@ -614,7 +614,7 @@ public class OperationsServiceImpl implements OperationsService {
         return metric == null ? metricKey : metric.name();
     }
 
-    /** 装配一期的取值 */
+    /** 装配单个区间的取值 */
     private OperationsEffectVO.Period period(DateRange range, String value) {
         return new OperationsEffectVO.Period()
                 .setFrom(range.start().toString())

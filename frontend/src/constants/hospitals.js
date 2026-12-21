@@ -3,7 +3,7 @@
  *
  * ⚠️ **真源是数据库 `sys_dict`**（`dict_type = 'HOSPITAL' | 'DEPARTMENT'`，见 `backend/sql/V2__seed_data.sql`，
  *    当前 10 家医院 / 15 个科室，`dict_code` 与本文件的 `code` 一一对应）。
- *    后端一期**没有**暴露字典查询接口（无 `SysDictController`），而 `OrderCreateDTO`
+ *    后端**没有**暴露字典查询接口（无 `SysDictController`），而 `OrderCreateDTO`
  *    收的是自由文本（`hospital` / `department` / `address`），所以清单只能暂时落在前端。
  *
  * ⚠️ **这是一份「双实现」，改一处必须改另一处**（这就是本条被记成 P1 的原因）：
@@ -30,7 +30,7 @@
  *    看似实现了、实际是死代码。所以这里的每个医院都带坐标，下单时一并提交。
  *
  *    坐标为海口市区的**近似演示值**（精度到约百米级），仅用于距离校验，
- *    不作为导航用途（一期已明确砍掉地图导航）。
+ *    不作为导航用途（不提供路线导航）。
  */
 
 /** 医院列表，`code` 与 sys_dict.dict_code 对齐 */
@@ -139,7 +139,7 @@ export const DEPARTMENTS = [
 /**
  * ⚠️ 这里**刻意不再有任何价格常量**（ADR-0025）。
  *
- * 一期曾有一份 `FEE_BASE` / `FEE_OFF_HOURS_EXTRA` / `estimateFee` 的「后端镜像」，
+ * 曾有一份 `FEE_BASE` / `FEE_OFF_HOURS_EXTRA` / `estimateFee` 的「后端镜像」，
  * 文件注释当时就把这条记成 P1：「一致靠人肉维持」。
  * 6 个服务 SKU × 两个时段之后，镜像漂移的后果从「一个数字不对」变成
  * 「六套价格各自漂移」，因此整套删除，改为：

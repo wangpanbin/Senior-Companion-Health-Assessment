@@ -9,7 +9,7 @@ import java.util.List;
  * 站内信消息类型（{@code internal_message.type}）。
  *
  * <p>对应 {@code docs/api/07-message.md} §一「消息类型」表。
- * 一期没有 IM（计划书的范围控制），站内信只做<b>「系统 → 用户」单向通知</b>，
+ * 站内信不做自由加好友式 IM，只做<b>「系统 → 用户」单向通知</b>，
  * 因此这里列出的每一个类型都只有一个「谁触发、发给谁」的固定方向。</p>
  *
  * <p>{@link #getBizType()} 决定点击消息后跳到哪个模块；

@@ -81,7 +81,7 @@ key   : nianglin:lock:medication:daily
 释放  : Lua 脚本比对 uuid 后 DEL（不要直接 DEL，避免删掉别人的锁）
 ```
 
-> ⚠️ 一期用 `SET NX PX` + Lua 即可，**不要依赖 Redisson 的高级特性**（本机 Redis 是 Windows 移植版，部分特性不可用）。
+> ⚠️ 用 `SET NX PX` + Lua 即可，**不要依赖 Redisson 的高级特性**（本机 Redis 是 Windows 移植版，部分特性不可用）。
 
 **幂等保证**：`medication_task` 上加唯一索引 `uk_plan_date_time (plan_id, plan_time)`，
 即使定时任务被重复触发也不会产生重复行。

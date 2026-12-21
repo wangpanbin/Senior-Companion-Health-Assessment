@@ -150,7 +150,7 @@ public class ExecutionController {
     }
 
     @Operation(summary = "轨迹点列表",
-            description = "须为订单相关方。一期不渲染地图，数据用于路径文字摘要与异常打卡取证")
+            description = "须为订单相关方。轨迹数据不直接渲染地图，用于路径文字摘要与异常打卡取证")
     @GetMapping("/{orderId}/track")
     public Result<List<TrackPointVO>> track(
             @Parameter(description = "订单 ID", example = "1001") @PathVariable("orderId") Long orderId) {

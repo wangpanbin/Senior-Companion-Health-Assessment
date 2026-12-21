@@ -267,7 +267,7 @@
 
 ---
 
-## 五、已知限制（一期）
+## 五、已知限制
 
 1. **推荐是订单锚定的**。`MatchTarget` 的七个字段（`orderId` / `regionCode` / `address` /
    `visitTime` / `longitude` / `latitude` / `department`）全部来自订单 ——

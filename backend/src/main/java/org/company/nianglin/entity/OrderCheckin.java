@@ -63,9 +63,9 @@ public class OrderCheckin extends BaseEntity {
     private BigDecimal latitude;
 
     /**
-     * 打卡位置文字描述（一期由前端传入或留空，不做逆地理编码）
+     * 打卡位置文字描述（由前端传入或留空，不做逆地理编码）
      */
-    @Schema(description = "打卡位置文字描述（一期由前端传入或留空，不做逆地理编码）")
+    @Schema(description = "打卡位置文字描述（由前端传入或留空，不做逆地理编码）")
     private String address;
 
     /**

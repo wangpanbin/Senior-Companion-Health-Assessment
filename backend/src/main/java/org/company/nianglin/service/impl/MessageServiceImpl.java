@@ -415,7 +415,7 @@ public class MessageServiceImpl implements MessageService {
      * <p>{@code 7001} 与 {@code 7002} 分开返回：前者是「这条消息不存在」，
      * 后者是「存在但不是你的」。合并成一个码会让调试越权问题时失去线索。
      * 但注意 —— 对攻击者来说这个区分本身就是信息泄露（可以用来探测
-     * 某个 messageId 是否存在）。一期消息 ID 是自增的、本身可枚举，
+     * 某个 messageId 是否存在）。消息 ID 是自增的、本身可枚举，
      * 且不携带敏感内容，因此按文档要求保留区分。</p>
      */
     private InternalMessage requireMine(Long messageId, LoginUser me) {

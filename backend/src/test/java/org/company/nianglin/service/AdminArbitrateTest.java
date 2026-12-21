@@ -225,7 +225,7 @@ class AdminArbitrateTest {
     }
 
     @Test
-    @DisplayName("纠纷处理 · 退费 / 违规标记要写进 remark（一期无在线支付，只能靠这条记账线索）")
+    @DisplayName("纠纷处理 · 退费 / 违规标记要写进 remark（无在线支付，只能靠这条记账线索）")
     void arbitrateShouldAppendRefundAndPenaltyToRemark() {
         givenCachedOrder();
         ArbitrateDTO dto = arbitrateDto("CANCELLED");

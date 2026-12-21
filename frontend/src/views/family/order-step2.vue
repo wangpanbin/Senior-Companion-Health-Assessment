@@ -10,7 +10,7 @@
  * - 底部固定「下一步」
  * - 形态自适应：正文只写一份，由 NlPageShell 决定套 Mobile 还是 Desktop 壳（ADR-0007）
  *
- * 数据来源：`@/constants/hospitals`（真源是数据库 `sys_dict`，一期无字典接口）。
+ * 数据来源：`@/constants/hospitals`（真源是数据库 `sys_dict`，当前无字典接口）。
  * 每个医院都带经纬度 —— 下单时必须一并提交，否则订单坐标为 NULL，
  * M5 打卡的距离校验会被静默跳过（详见该常量文件的注释）。
  */
@@ -198,7 +198,7 @@ function syncAddressFallback() {
 /**
  * 取一次当前位置当坐标。
  *
- * <p>不引入地图 SDK：一期只用坐标做打卡距离校验，显示文字地址就够了。
+ * <p>不引入地图 SDK：只用坐标做打卡距离校验，显示文字地址就够了。
  * 失败不弹错、不改已有值 —— 用户可能就是不想给定位。</p>
  */
 function useCurrentLocation() {

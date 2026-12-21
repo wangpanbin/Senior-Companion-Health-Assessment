@@ -63,7 +63,7 @@ public final class SensitiveWordUtil {
      * 命中即拒的辱骂 / 违规引流词。
      *
      * <p>刻意保持短小：长词表会带来大量误伤（例如「滚」会命中「滚烫」），
-     * 而一期并没有内容审核的人工兜底能力。
+     * 而系统并没有内容审核的人工兜底能力。
      * 这里只覆盖最明确、几乎不存在正常用法的几个词。</p>
      *
      * <p>词条来自 {@code resources/compliance/sensitive-words.txt}，

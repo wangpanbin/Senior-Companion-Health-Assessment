@@ -355,11 +355,11 @@ class ElderOwnershipMatrixTest {
     }
 
     /* ================================================================== */
-    /* 7 · 绑定接口的一期边界                                               */
+    /* 7 · 绑定接口的边界                                               */
     /* ================================================================== */
 
     @Test
-    @DisplayName("绑定 · 邀请码一期未开放 → 501，且不写任何数据")
+    @DisplayName("绑定 · 邀请码未开放 → 501，且不写任何数据")
     void inviteCodeBindShouldBeRejected() throws Exception {
         mockMvc.perform(post("/api/user/elder/bind")
                         .header(AUTH_HEADER, family(FAMILY_OWNER))

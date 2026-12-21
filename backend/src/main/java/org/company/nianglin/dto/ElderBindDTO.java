@@ -26,7 +26,7 @@ import org.company.nianglin.constant.ValidationPatterns;
 @Schema(description = "家属绑定老人账号入参")
 public class ElderBindDTO {
 
-    @Schema(description = "绑定方式：PHONE-按手机号（一期仅支持）/ INVITE_CODE-按邀请码（未开放）",
+    @Schema(description = "绑定方式：PHONE-按手机号（可用）/ INVITE_CODE-按邀请码（未开放）",
             example = "PHONE", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "绑定方式不能为空")
     @Pattern(regexp = ValidationPatterns.BIND_TYPE, message = "绑定方式只能是 PHONE 或 INVITE_CODE")

@@ -666,7 +666,7 @@ public class AdminServiceImpl implements AdminService {
         boolean penaltyToCompanion = Boolean.TRUE.equals(dto.getPenaltyToCompanion());
         StringBuilder remark = new StringBuilder("管理员纠纷处理：").append(result);
         if (refundToFamily) {
-            // 一期不做在线支付，这里只是一条记账线索：真要退款走线下，
+            // 平台不做在线支付，这里只是一条记账线索：真要退款走线下，
             // 平台只把「该退」这件事留在状态日志与操作日志里
             remark.append("；标记退费给家属（线下结算）");
         }
@@ -684,7 +684,7 @@ public class AdminServiceImpl implements AdminService {
         //
         // 现在两列都是订单行上的事实：
         //   arbitrate_flag = 1 → 本次仲裁判定**对服务方不利**（对陪诊员计违规）
-        //   refund_flag    = 1 → 本次仲裁判定**需退费给家属**（线下执行，一期不做在线支付）
+        //   refund_flag    = 1 → 本次仲裁判定**需退费给家属**（线下执行，平台不做在线支付）
         //
         // 与 forceTerminal 同一事务：强制终态失败（已终态 / 已结算 / 无陪诊员）时，
         // 这两个标记同样不会留下 —— 否则会出现「订单没仲裁成，却记了陪诊员一笔违规」。

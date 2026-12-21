@@ -58,7 +58,7 @@ public class ElderCreateDTO {
     @Pattern(regexp = ValidationPatterns.PHONE_OPTIONAL, message = "手机号格式不正确")
     private String phone;
 
-    @Schema(description = "常用地址（文字地址，一期不做地图导航）",
+    @Schema(description = "常用地址（文字地址，不提供路线导航）",
             example = "海南省海口市美兰区人民大道12号3栋501")
     @Size(max = 200, message = "地址不能超过 200 个字符")
     private String address;

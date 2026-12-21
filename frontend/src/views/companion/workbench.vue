@@ -17,7 +17,7 @@
  * 三态：Loading（骨架）/ Empty（空态）/ Error（可重试）。
  * 四块并行拉取，单块失败只降级该块，不会让整页白屏。
  *
- * 合规：一期为线上记账 + 线下结算，页面不出现「在线支付 / 提现」字样；
+ * 合规：费用为线上记账 + 线下结算，页面不出现「在线支付 / 提现」字样；
  * 本页不涉及任何医疗建议，不出现诊断类表述。
  */
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'

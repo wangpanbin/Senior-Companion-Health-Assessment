@@ -40,11 +40,11 @@ public class OperationsEffectVO {
     private String delta;
 
     /**
-     * 一期的取值。
+     * 单个区间（后一期或前一期）的取值。
      */
     @Data
     @Accessors(chain = true)
-    @Schema(description = "一期的取值")
+    @Schema(description = "区间的取值")
     public static class Period {
 
         @Schema(description = "区间开始日（含）", example = "2026-10-01")

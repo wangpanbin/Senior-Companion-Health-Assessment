@@ -215,7 +215,7 @@ public class InternalMessageReminderDispatcher implements ReminderDispatcher {
     /**
      * L3：把 24 小时未确认的漏服升级给全部管理员（仅站内信，V5）。
      *
-     * <p>管理员账号在系统里数量极少（一期就几个），群发成本可忽略 ——
+     * <p>管理员账号在系统里数量极少，群发成本可忽略 ——
      * 与投诉通知同法。不入短信队列：管理员的处置入口是后台而不是短信。</p>
      */
     private void notifyAdmins(MedicationTask task, Map<String, Object> params) {

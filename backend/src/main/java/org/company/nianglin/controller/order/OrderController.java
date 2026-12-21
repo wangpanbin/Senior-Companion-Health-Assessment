@@ -102,7 +102,7 @@ public class OrderController {
      * 传 {@code skus} 会先走类型转换失败当成 400 —— 不会误命中，但错误消息很莫名其妙。</p>
      */
     @Operation(summary = "服务商品列表",
-            description = "返回一期 6 个服务 SKU（全程陪诊 / 半程陪同 / 短时陪诊 / 代取报告 / "
+            description = "返回 6 个服务 SKU（全程陪诊 / 半程陪同 / 短时陪诊 / 代取报告 / "
                     + "代取药 / 代送资料）。价格是公开信息，全部已登录角色可读；"
                     + "onlyEnabled=false 时含已停用条目（历史订单回显用）")
     @GetMapping("/skus")

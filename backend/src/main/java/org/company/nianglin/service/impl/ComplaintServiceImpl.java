@@ -326,7 +326,7 @@ public class ComplaintServiceImpl implements ComplaintService {
      * 通知全部管理员。
      *
      * <p>投诉是「必须被人看到」的业务：只写数据库不推消息，投诉会一直躺在后台列表里
-     * 等某个管理员想起来去翻。管理员账号在系统里数量极少（一期就几个），
+     * 等某个管理员想起来去翻。管理员账号在系统里数量极少，
      * 群发的成本可以忽略。</p>
      */
     private void notifyAdmins(Complaint complaint, ComplaintType type) {

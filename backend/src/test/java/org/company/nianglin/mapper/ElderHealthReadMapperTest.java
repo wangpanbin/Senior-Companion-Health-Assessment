@@ -158,8 +158,13 @@ class ElderHealthReadMapperTest {
         assertEquals(expectedWaiting, waiting, "待接单订单数口径不符");
         assertTrue(waiting > 0, "种子应至少有一单待接单，否则本用例失去意义");
 
-        // 已评价（REVIEWED）的订单不算待评价 —— 这是本条真正要锁的口径
-        assertEquals(0L, toReview, "已评价的订单不算待评价");
+        // 待评价数同样是随演示数据刷新而变的事实量：与「已完成（COMPLETED）」逐条对照，
+        // 已评价（REVIEWED）的订单不计入 —— 这是本条真正要锁的口径
+        long expectedToReview = companionOrderMapper.selectCount(
+                Wrappers.<CompanionOrder>lambdaQuery()
+                        .eq(CompanionOrder::getElderId, ELDER_ID)
+                        .eq(CompanionOrder::getStatus, "COMPLETED"));
+        assertEquals(expectedToReview, toReview, "待评价订单数应等于已完成（COMPLETED）订单数");
         assertTrue(risk <= waiting, "高风险订单必然是待接单订单的子集");
 
         // ⚠️ 不能把 riskOrders 写成固定值：FulfillmentScheduler 每 5 分钟扫一次

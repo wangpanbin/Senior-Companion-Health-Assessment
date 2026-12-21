@@ -23,7 +23,7 @@
 | [08-admin.md](./08-admin.md) | 管理后台（审核 / 用户 / 订单 / 日志） | M9 |
 | [09-statistics-export.md](./09-statistics-export.md) | 数据统计、可视化、Excel 导出 | M10 |
 | [10-file-upload.md](./10-file-upload.md) | 通用文件上传（资质证件 / 投诉证据 / 头像） | M5 / M9 |
-| [11-order-chat.md](./11-order-chat.md) | 订单聊天：家属↔陪诊员（ELDER 只读 / ADMIN 仲裁只读） | M13（二期） |
+| [11-order-chat.md](./11-order-chat.md) | 订单聊天：家属↔陪诊员（ELDER 只读 / ADMIN 仲裁只读） | M13 |
 | [12-elder-health.md](./12-elder-health.md) | 老人健康协同：家庭健康首页 / 健康概览 / 健康时间线 / 老人端 | M3（V3.2） |
 | [13-assistant.md](./13-assistant.md) | 家属智能助手（问答 / 推荐解释 / 下单草稿回填） | M14 |
 | [14-exam-prep.md](./14-exam-prep.md) | 检查准备提醒（静态字典 + 就诊前一天站内信） | V5 · B |
@@ -671,7 +671,7 @@ M4 继续追加**订单状态机与相关方边界**：
 | v0.3.0 | 2026-09-15 | M4（陪诊订单与状态机）落地：新增错误码 `3007`；权限矩阵细化订单行并标注「须为本单下单人 / 陪诊员」；补充 M4 测试落点、并发接单实测结论、纯单测 lambda 缓存预热约定 | — |
 | v0.3.1 | 2026-09-15 | 修正 `2002` 说明（绑定冲突统一回 `2001` 防枚举，`2002` 为预留槽位）；补全 Token 载荷字段（`jti` / `ver`）与**登出会递增密码版本**这一行为（**已于 v0.3.2 变更**）；新增三条测试约定（实时密码版本 / lambda 缓存预热 / 端到端自清理） | — |
 | v0.3.2 | 2026-09-19 | 登出语义由「按用户递增密码版本、全端下线」改为**按设备（`jti`）拉黑**（`AuthServiceImpl#logout`）；同步 §2.2 Token 规格、§2.5 参数 / 角色校验时序（补 ELDER 例外与正确错误码）、测试约定第 1 条与 `01-auth-user.md`；`pwd:version` 递增收敛为改密 / 管理员封禁 | — |
-| v0.4.0 | 2026-10-16 | **M13 订单聊天（二期扩围，[ADR-0011](../adr/0011-order-chat.md)）**：新增 [11-order-chat.md](./11-order-chat.md)；7xxx 段扩至 7003-7009；权限矩阵加「订单聊天」行；§九上传约定加 `CHAT` 类型（50MB / mp4 / 仅 FAMILY·COMPANION）；§6.3 标注 IM 红线二期变更 | — |
+| v0.4.0 | 2026-10-16 | **M13 订单聊天（[ADR-0011](../adr/0011-order-chat.md)）**：新增 [11-order-chat.md](./11-order-chat.md)；7xxx 段扩至 7003-7009；权限矩阵加「订单聊天」行；§九上传约定加 `CHAT` 类型（50MB / mp4 / 仅 FAMILY·COMPANION）；§6.3 标注 IM 红线变更 | — |
 | v0.5.0 | 2026-10-17 | **V3.1 履约保障**：新增错误码 `3008`（不可催单）/ `3009`（催单过于频繁）/ `3010`（不可改派）；`02-elder-family.md` §13 接单状态自助控制；`03-order.md` §11 催单、§12 履约详情、§3 大厅 `sortBy`；`08-admin.md` §14 风险计数、§15 风险列表、§16 改派；`07-message.md` 消息类型表补全（含 E4 三个遗漏项）；`OrderVO` 增五个履约只读字段 | — |
 | v0.6.0 | 2026-10-18 | **安全加固（SEC-2026-10-18-001）**：生产 profile 与密钥类配置改为「无默认值、缺失即启动失败」（`SPRING_PROFILES_ACTIVE` / `JWT_SECRET` / `ID_CARD_AES_KEY` / `DEFAULT_RESET_PASSWORD` / `REDIS_PASSWORD`，见 §十）；`08-admin.md` §7 重置密码响应**不再回传**默认口令 | — |
 | v0.7.0 | 2026-10-20 | **V3.3 – V3.6 四版迭代**（[总报告](../reports/V3.3-V3.6-iteration-summary.md)）：<br>· **V3.3 陪诊员工作台** —— 新增 `GET /api/statistics/companion/me`、`/me/trend`、`/me/profile`、`/me/income`（仅 `COMPANION`，仅本人；`companionId` 入参被忽略）；`09-statistics-export.md` 新增 §8<br>· **V3.4 智能调度** —— 新增 `GET /api/order/{id}/recommend-companions`（仅下单家属，他人 `3004`）；`GET /api/order/hall?sortBy=` 开放 `DISTANCE` / `TIME_MATCH`（`INCOME` 仍 `400`）；`03-order.md` 新增 §13<br>· **V3.5 运营驾驶舱** —— 新增 `GET /api/admin/operations/overview`、`/exceptions`、`/trend`、`/health`（仅 `ADMIN`）；`08-admin.md` 新增 §17 – §20<br>· **V3.6 数据闭环** —— 新增 `GET /api/admin/operations/gap`、`/effect`（仅 `ADMIN`）；`08-admin.md` 新增 §21 – §23；新增端点↔指标机器面 `metrics/endpoints.yml` 与双向校验<br>**四版均零新增错误码**（复用 `200` / `400` / `401` / `403` / `3004` / `9002`） | — |

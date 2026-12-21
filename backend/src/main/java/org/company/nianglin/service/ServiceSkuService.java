@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <p>{@link #quote} 既被 {@code GET /api/order/quote} 调用，也被
  * {@code OrderServiceImpl#doCreate} 调用。<b>不要在下单路径里另写一套公式</b> ——
- * 一期「前端镜像 estimateFee」的 P1 隐患就是那么来的，SKU 从 1 种变 6 种之后
+ * 早期「前端镜像 estimateFee」的 P1 隐患就是那么来的，SKU 从 1 种变 6 种之后
  * 靠人肉维持一致性已经完全不可接受。</p>
  *
  * @author 银龄伴诊团队
