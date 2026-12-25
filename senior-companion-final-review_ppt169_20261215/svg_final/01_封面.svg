@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="cover" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7" />
+  <g id="cover-kicker" data-pptx-bounds="64 56 560 70">
+    <rect x="64" y="64" width="5" height="38" fill="#C0562F" />
+    <text x="88" y="91" font-size="18" fill="#6F645C" font-weight="bold">FINAL REVIEW · ITERATION 03</text>
+  </g>
+  <g id="cover-title" data-pptx-bounds="64 150 570 282">
+    <text x="64" y="220" font-family="SimHei, Arial, sans-serif" font-size="64" font-weight="bold" fill="#1E1B18">银龄伴诊</text>
+    <text x="64" y="278" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">第三次迭代暨最终总结复盘</text>
+    <line x1="64" y1="314" x2="246" y2="314" stroke="#C0562F" stroke-width="4" />
+    <text font-size="30" x="64" y="366">把一次陪诊，做成可追踪、</text><text font-size="30" x="64" y="414">可举证、可交接的服务。</text></g>
+  <g id="cover-meta" data-pptx-bounds="64 470 570 106" font-size="18">
+    <text x="64" y="500" fill="#6F645C">老年人就医陪诊与用药协同管理平台</text>
+    <text x="64" y="540" font-family="Arial, sans-serif" fill="#1E1B18" font-weight="bold">Git v6.0..HEAD</text>
+    <text x="270" y="540" fill="#6F645C">2026-11-18 — 2026-12-15</text>
+  </g>
+  <g id="evidence-track" data-pptx-bounds="716 132 500 472">
+    <text x="764" y="158" font-size="18" fill="#6F645C">一条从定位到交接的证据轨</text>
+    <line x1="764" y1="196" x2="764" y2="548" stroke="#D8CFC2" stroke-width="3" />
+    <line x1="764" y1="196" x2="764" y2="548" stroke="#C0562F" stroke-width="3" stroke-dasharray="8,4" />
+    <g fill="#1E1B18">
+      <circle cx="764" cy="206" r="12" fill="#F2EEE7" stroke="#C0562F" stroke-width="3" /><text x="806" y="214">定位 · 四角色共订单</text>
+      <circle cx="764" cy="274" r="12" fill="#F2EEE7" stroke="#C0562F" stroke-width="3" /><text x="806" y="282">版本 · v6.0..HEAD</text>
+      <circle cx="764" cy="342" r="12" fill="#F2EEE7" stroke="#C0562F" stroke-width="3" /><text x="806" y="350">运营 · SKU 与治理</text>
+      <circle cx="764" cy="410" r="12" fill="#F2EEE7" stroke="#C0562F" stroke-width="3" /><text x="806" y="418">诊后 · 清单与权限</text>
+      <circle cx="764" cy="478" r="12" fill="#F2EEE7" stroke="#C0562F" stroke-width="3" /><text x="806" y="486">验证 · 测试与性能</text>
+      <circle cx="764" cy="546" r="15" fill="#C0562F" /><text x="806" y="554" font-weight="bold">交接 · 可复跑证据</text>
+    </g>
+  </g>
+  <g id="cover-footer" data-pptx-bounds="64 646 1152 36" data-pptx-role="footer">
+    <line x1="64" y1="650" x2="1216" y2="650" stroke="#D8CFC2" stroke-width="1" />
+    <text x="64" y="676" font-size="16" fill="#6F645C">课程设计最终答辩 · 项目归档与后续维护基线</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">01 / 18</text>
+  </g>
+</svg>

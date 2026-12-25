@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7"/>
+  <g id="header" data-pptx-bounds="64 38 1152 104">
+    <text x="64" y="64" font-size="18" fill="#C0562F" font-weight="bold">03 · 质量证据与工程复盘</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">性能有改善，但原目标没有全部达成</text>
+  </g>
+  <g id="p95-before-after" data-pptx-bounds="64 148 734 254">
+    <text x="64" y="172" font-size="24" fill="#1E1B18" font-weight="bold">热接口 p95 · ms</text>
+    <circle cx="512" cy="166" r="7" fill="#6F645C"/><text x="528" y="172" font-size="18" fill="#6F645C">改前</text>
+    <circle cx="606" cy="166" r="7" fill="#2F7D6D"/><text x="622" y="172" font-size="18" fill="#2F7D6D">改后</text>
+    <g id="p95-before-after-chartArea">
+      <g stroke="#E7DFD3" stroke-width="1">
+        <line x1="270" y1="198" x2="270" y2="370"/><line x1="393" y1="198" x2="393" y2="370"/><line x1="516" y1="198" x2="516" y2="370"/><line x1="639" y1="198" x2="639" y2="370"/><line x1="700" y1="198" x2="700" y2="370"/>
+      </g>
+      <line x1="270" y1="370" x2="700" y2="370" stroke="#D8CFC2"/>
+      <g font-family="Arial, sans-serif" font-size="18" fill="#6F645C" text-anchor="middle"><text x="270" y="394">0</text><text x="393" y="394">10</text><text x="516" y="394">20</text><text x="639" y="394">30</text><text x="700" y="394">35</text></g>
+      <!-- chart-plot-area: object=p95-before-after | 270,198,700,370 -->
+      <g font-size="18">
+        <text x="64" y="232.7" fill="#1E1B18">结算列表</text>
+        <line x1="524.9" y1="226.7" x2="662" y2="226.7" stroke="#D8CFC2" stroke-width="5"/>
+        <circle cx="662" cy="226.7" r="9" fill="#6F645C"/><circle cx="524.9" cy="226.7" r="9" fill="#2F7D6D"/>
+        <text x="676" y="232.7" fill="#6F645C">31.91</text><text x="509.9" y="232.7" text-anchor="end" fill="#2F7D6D">20.75</text><text x="724" y="232.7" fill="#2F7D6D" font-weight="bold">-35%</text>
+        <text x="64" y="290" fill="#1E1B18">后台订单列表</text>
+        <line x1="426.9" y1="284" x2="529" y2="284" stroke="#D8CFC2" stroke-width="5"/>
+        <circle cx="529" cy="284" r="9" fill="#6F645C"/><circle cx="426.9" cy="284" r="9" fill="#2F7D6D"/>
+        <text x="543" y="290" fill="#6F645C">21.08</text><text x="411.9" y="290" text-anchor="end" fill="#2F7D6D">12.77</text><text x="724" y="290" fill="#2F7D6D" font-weight="bold">-39%</text>
+        <text x="64" y="347.3" fill="#1E1B18">家属订单列表</text>
+        <line x1="492.6" y1="341.3" x2="587.1" y2="341.3" stroke="#D8CFC2" stroke-width="5"/>
+        <circle cx="587.1" cy="341.3" r="9" fill="#6F645C"/><circle cx="492.6" cy="341.3" r="9" fill="#2F7D6D"/>
+        <text x="601.1" y="347.3" fill="#6F645C">25.81</text><text x="477.6" y="347.3" text-anchor="end" fill="#2F7D6D">18.12</text><text x="724" y="347.3" fill="#2F7D6D" font-weight="bold">-30%</text>
+      </g>
+    </g>
+  </g>
+  <g id="bundle-before-after" data-pptx-bounds="64 420 734 184">
+    <text x="64" y="446" font-size="24" fill="#1E1B18" font-weight="bold">首屏脚本体积 · KB</text>
+    <g id="bundle-before-after-chartArea">
+      <line x1="270" y1="458" x2="270" y2="560" stroke="#D8CFC2"/>
+      <line x1="485" y1="458" x2="485" y2="560" stroke="#E7DFD3"/>
+      <line x1="700" y1="458" x2="700" y2="560" stroke="#E7DFD3"/>
+      <g font-family="Arial, sans-serif" font-size="18" fill="#6F645C" text-anchor="middle"><text x="270" y="586">0</text><text x="485" y="586">700</text><text x="700" y="586">1400</text></g>
+      <!-- chart-plot-area: object=bundle-before-after | 270,458,700,560 -->
+      <g font-size="18">
+        <text x="64" y="489.5" fill="#1E1B18">原始脚本</text>
+        <line x1="508.3" y1="483.5" x2="660.6" y2="483.5" stroke="#D8CFC2" stroke-width="5"/>
+        <circle cx="660.6" cy="483.5" r="9" fill="#6F645C"/><circle cx="508.3" cy="483.5" r="9" fill="#2F7D6D"/>
+        <text x="674.6" y="489.5" fill="#6F645C">1271.8</text><text x="493.3" y="489.5" text-anchor="end" fill="#2F7D6D">775.7</text><text x="724" y="489.5" fill="#2F7D6D" font-weight="bold">-39.0%</text>
+        <text x="64" y="540.5" fill="#1E1B18">gzip</text>
+        <line x1="349.6" y1="534.5" x2="396.3" y2="534.5" stroke="#D8CFC2" stroke-width="5"/>
+        <circle cx="396.3" cy="534.5" r="9" fill="#6F645C"/><circle cx="349.6" cy="534.5" r="9" fill="#2F7D6D"/>
+        <text x="410.3" y="540.5" fill="#6F645C">411.1</text><text x="334.6" y="540.5" text-anchor="end" fill="#2F7D6D">259.2</text><text x="724" y="540.5" fill="#2F7D6D" font-weight="bold">-37.0%</text>
+      </g>
+    </g>
+  </g>
+  <g id="performance-deviation" data-pptx-bounds="800 148 416 460">
+    <rect x="800" y="148" width="416" height="456" fill="#FAF7F1"/>
+    <text x="824" y="182" font-size="18" fill="#6F645C">2026-12-08 · 同机 / 同夹具 / 含预热</text>
+    <text x="824" y="220" font-size="24" fill="#1E1B18" font-weight="bold">方法</text>
+    <text x="824" y="252" font-size="18">32 条热接口探针 · N+1 收敛<tspan x="824" dy="28">V26 复合索引 · Element Plus 按需注册</tspan></text>
+    <line x1="824" y1="300" x2="1192" y2="300" stroke="#D8CFC2"/>
+    <text x="824" y="336" font-size="24" fill="#8A6116" font-weight="bold">原目标 vs 实际</text>
+    <text x="824" y="378" font-family="Arial, sans-serif" font-size="42" fill="#1E1B18" font-weight="bold">5 倍 → 约 1.6 倍</text>
+    <text x="824" y="410" font-size="18" fill="#6F645C">热接口 p95：目标未达</text>
+    <text x="824" y="458" font-family="Arial, sans-serif" font-size="42" fill="#1E1B18" font-weight="bold">减半 → gzip -37%</text>
+    <text x="824" y="490" font-size="18" fill="#6F645C">首屏体积：目标未达</text>
+    <line x1="824" y1="514" x2="1192" y2="514" stroke="#D8CFC2"/>
+    <text x="824" y="546" font-size="18" fill="#1E1B18" font-weight="bold">撤回 / 延后同样留痕</text>
+    <text x="824" y="574" font-size="18" fill="#6F645C">关语句日志 / 合并统计 / 异步日期选择器<tspan x="824" dy="26">按需样式 / 统一只读事务</tspan></text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer">
+    <text x="64" y="676" font-size="16" fill="#6F645C">来源：性能优化报告与原始测量记录 · 本页不写成“性能目标全部达成”</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">13 / 18</text>
+  </g>
+</svg>

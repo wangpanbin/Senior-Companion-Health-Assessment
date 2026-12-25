@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7" />
+  <g id="header" data-pptx-bounds="64 38 1152 100" font-weight="bold">
+    <text x="64" y="64" font-size="18" fill="#C0562F">01 · 项目定位与复盘范围</text>
+    <text x="64" y="118" font-family="SimHei, Arial, sans-serif" font-size="42" fill="#1E1B18">从“主链可验收”，走向可运营、可举证、可验证</text>
+  </g>
+  <g id="summary-lead" data-pptx-bounds="64 148 1152 52">
+    <text x="64" y="182">第三次的重点不是继续堆功能，而是让服务能定价、诊后能留证、交付能被机器复核。</text>
+  </g>
+  <g id="shift-operable" data-pptx-bounds="64 222 352 236">
+    <line x1="64" y1="222" x2="416" y2="222" stroke="#C0562F" stroke-width="4" />
+    <text x="64" y="268" font-family="Arial, sans-serif" font-size="28" fill="#C0562F" font-weight="bold">01</text>
+    <text x="116" y="268" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">服务可运营</text>
+    <text x="64" y="318">六类可配置 SKU<tspan x="64" dy="38">后端报价与价格快照</tspan><tspan x="64" dy="38">评价与反馈治理</tspan></text>
+    <text x="64" y="442" font-size="18" fill="#6F645C">从固定服务走向可配置规则</text>
+  </g>
+  <g id="shift-evidenced" data-pptx-bounds="448 222 352 236">
+    <line x1="448" y1="222" x2="800" y2="222" stroke="#2F7D6D" stroke-width="4" />
+    <text x="448" y="268" font-family="Arial, sans-serif" font-size="28" fill="#2F7D6D" font-weight="bold">02</text>
+    <text x="500" y="268" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">诊后可举证</text>
+    <text x="448" y="318">六节点履约凭证<tspan x="448" dy="38">直线距离与位置降级</tspan><tspan x="448" dy="38">诊后清单与报告归档</tspan></text>
+    <text x="448" y="442" font-size="18" fill="#6F645C">从过程发生走向事实留痕</text>
+  </g>
+  <g id="shift-verifiable" data-pptx-bounds="832 222 384 236">
+    <line x1="832" y1="222" x2="1216" y2="222" stroke="#1E1B18" stroke-width="4" />
+    <text x="832" y="268" font-family="Arial, sans-serif" font-size="28" fill="#1E1B18" font-weight="bold">03</text>
+    <text x="884" y="268" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">交付可验证</text>
+    <text x="832" y="318">四层测试与九类门禁<tspan x="832" dy="38">性能探针与实跑记录</tspan><tspan x="832" dy="38">未达目标与撤回清单</tspan></text>
+    <text x="832" y="442" font-size="18" fill="#6F645C">从演示完成走向可复核交付</text>
+  </g>
+  <g id="scope-metrics" data-pptx-bounds="64 492 1152 126">
+    <rect x="64" y="492" width="1152" height="126" fill="#FAF7F1" />
+    <line x1="352" y1="514" x2="352" y2="596" stroke="#D8CFC2" />
+    <line x1="640" y1="514" x2="640" y2="596" stroke="#D8CFC2" />
+    <line x1="928" y1="514" x2="928" y2="596" stroke="#D8CFC2" />
+    <text x="96" y="550" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">216</text><text x="96" y="588" font-size="18" fill="#6F645C">次提交 · 当前 Git 区间</text>
+    <text x="384" y="550" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">16</text><text x="384" y="588" font-size="18" fill="#6F645C">个功能标签 · v6.1–v7.6</text>
+    <text x="672" y="550" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">179</text><text x="672" y="588" font-size="18" fill="#6F645C">个后端端点 · 当前 HEAD</text>
+    <text x="960" y="550" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">39</text><text x="960" y="588" font-size="18" fill="#6F645C">张业务表 · 当前 HEAD</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer" fill="#6F645C" font-size="16">
+    <text x="64" y="676">来源：Git v6.0..HEAD；tools/repo_metrics.py（2026-12-15）</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif">02 / 18</text>
+  </g>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7"/>
+  <g id="header" data-pptx-bounds="64 38 1152 104">
+    <text x="64" y="64" font-size="18" fill="#C0562F" font-weight="bold">04 · 最终总结与交接</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">从“演示一遍”到“跑一遍”，再到“留下证据”</text>
+  </g>
+  <g id="iteration-caption" data-pptx-bounds="64 146 1152 32">
+    <text x="64" y="170" font-size="18" fill="#6F645C">三次迭代真正演进的是工作方式：目标、方法、代价与沉淀都进入同一张对照表</text>
+  </g>
+  <g id="iteration-comparison" data-pptx-replace-with="table" data-pptx-bounds="64 190 1152 352" data-pptx-fallback-sha256="8b4bd1e83fff5cb1ec862bec0c4ade95ef478efe0a7823ffc04fe5bb00080508">
+    <metadata type="application/json">
+{
+  "schema": "ppt-master.semantic-table.v2",
+  "x": 64, "y": 190, "width": 1152, "height": 352,
+  "name": "iteration-comparison",
+  "style": {"font_family": "Microsoft YaHei", "font_size": 18, "header_fill": "#1E1B18", "header_text": "#FAF7F1", "body_text": "#302A26", "band_row": false},
+  "column_widths": [150, 300, 300, 402],
+  "row_heights": [48, 76, 76, 76, 76],
+  "defaults": {"cell": {"font_size": 18, "valign": "middle", "padding": 14, "color": "#302A26", "align": "l", "borders": {"bottom": {"style": "solid", "color": "#D8CFC2", "width": 1}}}},
+  "columns": [
+    {"text": "维度", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"},
+    {"text": "迭代 1 · 能跑", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"},
+    {"text": "迭代 2 · 可验收", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"},
+    {"text": "迭代 3 · 可交接", "bold": true, "fill": "#C0562F", "color": "#FAF7F1", "align": "l"}
+  ],
+  "rows": [
+    [{"text": "目标", "bold": true, "color": "#1E1B18"}, {"text": "主链能跑通"}, {"text": "主链可验收"}, {"text": "可运营 · 可举证 · 可验证", "bold": true, "color": "#C0562F", "fill": "#C0562F", "fill_opacity": 0.08}],
+    [{"text": "方法", "bold": true, "color": "#1E1B18"}, {"text": "状态机单入口"}, {"text": "判据先于代码"}, {"text": "单一事实源 · 性能基线 · 门禁", "fill": "#C0562F", "fill_opacity": 0.08}],
+    [{"text": "代价", "bold": true, "color": "#1E1B18"}, {"text": "权限与测试靠评审"}, {"text": "两周补测试欠账"}, {"text": "页面变长 · 目标未全达", "fill": "#C0562F", "fill_opacity": 0.08}],
+    [{"text": "沉淀", "bold": true, "color": "#1E1B18"}, {"text": "先做最小闭环"}, {"text": "旧债不补不扩能"}, {"text": "偏差与撤回也属交付", "bold": true, "color": "#C0562F", "fill": "#C0562F", "fill_opacity": 0.08}]
+  ]
+}
+    </metadata>
+    <rect x="64" y="190" width="1152" height="48" fill="#1E1B18"/>
+    <rect x="814" y="190" width="402" height="352" fill="#C0562F" fill-opacity="0.08"/>
+    <rect x="814" y="190" width="402" height="48" fill="#C0562F"/>
+    <rect x="64" y="190" width="1152" height="352" fill="none" stroke="#D8CFC2"/>
+    <line x1="214" y1="190" x2="214" y2="542" stroke="#D8CFC2"/>
+    <line x1="514" y1="190" x2="514" y2="542" stroke="#D8CFC2"/>
+    <line x1="814" y1="190" x2="814" y2="542" stroke="#D8CFC2"/>
+    <line x1="64" y1="238" x2="1216" y2="238" stroke="#D8CFC2"/>
+    <line x1="64" y1="314" x2="1216" y2="314" stroke="#D8CFC2"/>
+    <line x1="64" y1="390" x2="1216" y2="390" stroke="#D8CFC2"/>
+    <line x1="64" y1="466" x2="1216" y2="466" stroke="#D8CFC2"/>
+    <g font-size="18" font-weight="bold" fill="#FAF7F1">
+      <text x="84" y="220">维度</text><text x="234" y="220">迭代 1 · 能跑</text><text x="534" y="220">迭代 2 · 可验收</text><text x="834" y="220">迭代 3 · 可交接</text>
+    </g>
+    <g font-size="18">
+      <text x="84" y="284" font-weight="bold" fill="#1E1B18">目标</text><text x="234" y="284">主链能跑通</text><text x="534" y="284">主链可验收</text><text x="834" y="284" font-weight="bold" fill="#C0562F">可运营 · 可举证 · 可验证</text>
+      <text x="84" y="360" font-weight="bold" fill="#1E1B18">方法</text><text x="234" y="360">状态机单入口</text><text x="534" y="360">判据先于代码</text><text x="834" y="360">单一事实源 · 性能基线 · 门禁</text>
+      <text x="84" y="436" font-weight="bold" fill="#1E1B18">代价</text><text x="234" y="436">权限与测试靠评审</text><text x="534" y="436">两周补测试欠账</text><text x="834" y="436">页面变长 · 目标未全达</text>
+      <text x="84" y="512" font-weight="bold" fill="#1E1B18">沉淀</text><text x="234" y="512">先做最小闭环</text><text x="534" y="512">旧债不补不扩能</text><text x="834" y="512" font-weight="bold" fill="#C0562F">偏差与撤回也属交付</text>
+    </g>
+  </g>
+  <g id="evidence-track" data-pptx-bounds="64 566 1152 64">
+    <line x1="64" y1="576" x2="1216" y2="576" stroke="#C0562F" stroke-width="3"/>
+    <text x="64" y="614" font-size="30" fill="#1E1B18">能被机器验证的东西，才是团队真正拥有的东西。</text>
+    <text x="1216" y="612" text-anchor="end" font-size="18" fill="#6F645C">方法沉淀 · 最终复盘</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer">
+    <text x="64" y="676" font-size="16" fill="#6F645C">来源：C23 / C32 报告；最终复盘清单；AGENTS.md 工作方式</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">16 / 18</text>
+  </g>
+</svg>

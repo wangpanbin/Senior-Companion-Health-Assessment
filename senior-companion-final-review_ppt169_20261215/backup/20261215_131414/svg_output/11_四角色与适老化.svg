@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7"/>
+  <g id="header" data-pptx-bounds="64 38 1152 104">
+    <text x="64" y="64" font-size="18" fill="#C0562F" font-weight="bold">02 · v6.0 之后的增量与真实界面</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">四角色共享一套路由，但权限与适老化各自落地</text>
+  </g>
+  <g id="role-family-screen" data-pptx-bounds="64 146 552 216">
+    <text x="64" y="172" font-size="18" fill="#C0562F" font-weight="bold">家属 · 工作台</text>
+    <rect x="64" y="188" width="290" height="174" fill="#FAF7F1" stroke="#D8CFC2"/>
+    <image href="../images/image_002.png" x="64" y="188" width="272" height="174" preserveAspectRatio="xMidYMid meet"/>
+    <text x="378" y="216" font-size="24" fill="#1E1B18" font-weight="bold">远程知情与协同</text>
+    <text x="378" y="252" font-size="18">老人卡片 · 三个主入口<tspan x="378" dy="30">订单列表 · 免责说明</tspan></text>
+    <text x="378" y="330" font-size="18" fill="#6F645C">绑定关系限制可见范围</text>
+  </g>
+  <g id="role-companion-screen" data-pptx-bounds="648 146 568 216">
+    <text x="648" y="172" font-size="18" fill="#2F7D6D" font-weight="bold">陪诊员 · 接单大厅</text>
+    <rect x="648" y="188" width="290" height="174" fill="#FAF7F1" stroke="#D8CFC2"/>
+    <image href="../images/image_003.png" x="648" y="188" width="278" height="174" preserveAspectRatio="xMidYMid meet"/>
+    <text x="962" y="216" font-size="24" fill="#1E1B18" font-weight="bold">按资质与金额接单</text>
+    <text x="962" y="252" font-size="18">资质状态 · 高额筛选<tspan x="962" dy="30">抢单与后续履约入口</tspan></text>
+    <text x="962" y="330" font-size="18" fill="#6F645C">服务能力先于业务动作</text>
+  </g>
+  <g id="role-elder-screen" data-pptx-bounds="64 382 552 216">
+    <text x="64" y="408" font-size="18" fill="#C0562F" font-weight="bold">老人 · 只读首页</text>
+    <rect x="64" y="424" width="290" height="174" fill="#FAF7F1" stroke="#D8CFC2"/>
+    <image href="../images/image_004.png" x="64" y="424" width="275" height="174" preserveAspectRatio="xMidYMid meet"/>
+    <text x="378" y="452" font-size="24" fill="#1E1B18" font-weight="bold">少操作，信息优先</text>
+    <text x="378" y="488" font-size="18">只读提示 · 大字卡片<tspan x="378" dy="30">服药与订单查看</tspan></text>
+    <text x="378" y="566" font-size="18" fill="#6F645C">运行时老人模式放大文字</text>
+  </g>
+  <g id="role-admin-screen" data-pptx-bounds="648 382 568 216">
+    <text x="648" y="408" font-size="18" fill="#2F7D6D" font-weight="bold">管理员 · 运营驾驶舱</text>
+    <rect x="648" y="424" width="290" height="174" fill="#FAF7F1" stroke="#D8CFC2"/>
+    <image href="../images/admin-dashboard.png" x="648" y="424" width="290" height="163" preserveAspectRatio="xMidYMid meet"/>
+    <text x="962" y="452" font-size="24" fill="#1E1B18" font-weight="bold">真实指标与治理</text>
+    <text x="962" y="488" font-size="18">订单 / 完成率 / 趋势<tspan x="962" dy="30">角色分布与治理入口</tspan></text>
+    <text x="962" y="566" font-size="18" fill="#6F645C">同一路由，角色化菜单与按钮</text>
+  </g>
+  <g id="accessibility-strip" data-pptx-bounds="64 616 1152 28">
+    <text x="64" y="638" font-size="18" fill="#1E1B18">新增四个业务域能力，路由仅从 54 增至 57 · 基线字号 ≥18px · 可点区域 ≥44px · 对比度 ≥4.5:1 · 登录三页同源响应式重构</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer">
+    <text x="64" y="676" font-size="16" fill="#6F645C">真实截图：C32 报告三端界面 + 最终演示运营看板</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">11 / 18</text>
+  </g>
+</svg>

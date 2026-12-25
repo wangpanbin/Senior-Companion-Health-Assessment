@@ -1,0 +1,36 @@
+{
+  "stage": "stage1",
+  "lang": "zh",
+  "primary_language": "zh-CN",
+  "template_options": {
+    "schema_version": 1,
+    "phase": "template",
+    "lang": "zh",
+    "default_mode": "free_design",
+    "explicit_workspace_roots": []
+  },
+  "recommend": {
+    "canvas": "ppt169"
+  },
+  "audience": {
+    "value": "软件工程课程设计的评阅教师、答辩老师与同学，已听过前两次迭代，无需重复基础知识。"
+  },
+  "communication_intent": {
+    "value": "先复盘第三次迭代的增量与证据，再如实说明未达目标和验证边界，最终回答项目是否形成完整、可交接的交付。"
+  },
+  "audience_outcome": {
+    "value": "听众能说清项目解决什么问题、采用什么技术、v6.0 之后新增了什么，并认可成果与不足都有可复核证据。"
+  },
+  "core_message": {
+    "value": "银龄伴诊在第三次迭代中，从主链可验收推进到服务可运营、诊后可举证、交付可验证；完整不等于功能多，而是说到的有证据、没做到的讲清楚。"
+  },
+  "delivery_context": {
+    "value": "主要为有主讲的 12–15 分钟课堂最终答辩；次要为会后独立阅读和项目归档。"
+  },
+  "artifact_afterlife": {
+    "value": "作为课程终稿答辩材料、项目交接说明和后续维护基线。"
+  },
+  "content_divergence": {
+    "value": "允许把长篇报告重组为演示型页面，但保留所有关键数字、版本口径、性能未达目标与验证边界；不把历史截图冒充本轮新增功能。"
+  }
+}

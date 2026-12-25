@@ -1,0 +1,2 @@
+verify-charts: 13_性能第一轮.svg | object=p95-before-after | type=dumbbell | mode=decomposable-calc | scale=x=0-35,y=0-3 (from ticks and 3 categories) | calc=ran×2 | svg=updated | endpoints=(662.0,226.7)/(524.9,226.7);(529.0,284.0)/(426.9,284.0);(587.1,341.3)/(492.6,341.3)
+verify-charts: 13_性能第一轮.svg | object=bundle-before-after | type=dumbbell | mode=decomposable-calc | scale=x=0-1400,y=0-2 (from ticks and 2 categories) | calc=ran×2 | svg=updated | endpoints=(660.6,483.5)/(508.3,483.5);(396.3,534.5)/(349.6,534.5)

@@ -1,0 +1,22 @@
+{
+  "phase": "strategist",
+  "status": "done",
+  "current_stage": "final",
+  "expected_stage": null,
+  "expected_stage_number": null,
+  "recommendation_stage": "stage2",
+  "recommendation_stage_number": 2,
+  "recommendation_file": "recommendations.stage2.json",
+  "recommendation_version": "07e9466eaa271e8f98538d594dbdf56bdac675be29a37dbb5f4c3a1690f9c59e",
+  "recommendation_error": null,
+  "result_stage": "final",
+  "result_stage_number": 2,
+  "result_version": "f4f9eb1943a5884321667af681828b4e3f33c1eb5606d5a76fe1c0451167375e",
+  "server_port": 5050,
+  "event": "final-submitted",
+  "template_selection_version": "0c47faf1d27d0f334e093cda8b2cfd91164f9c8a64d88976dbd8d8c67a3b3b5b",
+  "template_install_version": null,
+  "template_status": "ready",
+  "template_error": null,
+  "updated_at": "2026-12-15T12:34:15"
+}

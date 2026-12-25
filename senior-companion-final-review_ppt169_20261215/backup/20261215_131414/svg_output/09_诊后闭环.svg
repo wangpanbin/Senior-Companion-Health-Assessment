@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7"/>
+  <defs>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><polygon points="0,0 10,5 0,10" fill="#C0562F"/></marker>
+  </defs>
+  <g id="header" data-pptx-bounds="64 38 1152 104">
+    <text x="64" y="64" font-size="18" fill="#C0562F" font-weight="bold">02 · v6.0 之后的增量与真实界面</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">诊后清单把一次服务延长到复诊与长期健康档案</text>
+  </g>
+  <g id="aftercare-flow" data-pptx-bounds="64 146 816 220">
+    <text x="64" y="172" font-size="18" fill="#6F645C">只记录事实：查了什么、医生说了什么、什么时候复查</text>
+    <rect x="64" y="200" width="96" height="54" rx="12" fill="#FAF7F1" stroke="#D8CFC2"/><text x="112" y="234" text-anchor="middle" font-size="24" fill="#1E1B18">报告</text>
+    <rect x="184" y="200" width="128" height="54" rx="12" fill="#FAF7F1" stroke="#D8CFC2"/><text x="248" y="234" text-anchor="middle" font-size="24" fill="#1E1B18">医嘱要点</text>
+    <rect x="336" y="200" width="128" height="54" rx="12" fill="#FAF7F1" stroke="#D8CFC2"/><text x="400" y="234" text-anchor="middle" font-size="24" fill="#1E1B18">复诊时间</text>
+    <line x1="464" y1="227" x2="512" y2="227" stroke="#C0562F" stroke-width="2" marker-end="url(#arrow-accent)"/>
+    <rect x="520" y="190" width="144" height="76" rx="12" fill="#C0562F"/><text x="592" y="236" text-anchor="middle" font-size="24" fill="#FAF7F1" font-weight="bold">一单一清单</text>
+    <line x1="664" y1="227" x2="708" y2="227" stroke="#C0562F" stroke-width="2" marker-end="url(#arrow-accent)"/>
+    <text x="724" y="202" font-size="18" fill="#1E1B18">健康时间线第 5 类<tspan x="724" dy="32">既往报告受控归档</tspan><tspan x="724" dy="32">用药要点转草稿</tspan></text>
+    <line x1="64" y1="292" x2="880" y2="292" stroke="#D8CFC2"/>
+    <text x="64" y="328" font-size="18" fill="#2F7D6D" font-weight="bold">复诊提醒：前 1 天 + 当天早上</text>
+    <text x="420" y="328" font-size="18" fill="#A43F2B" font-weight="bold">无结论、建议或异常判定列</text>
+    <text x="64" y="356" font-size="18" fill="#6F645C">业务端点鉴权 · 私有对象 · 禁止静态直连 · 越权返回统一业务码</text>
+  </g>
+  <g id="aftercare-permissions" data-pptx-replace-with="table" data-pptx-bounds="64 386 816 232" data-pptx-fallback-sha256="5a02f67590a6a52ca90a9261e26f69d946d05359df585980fcf18ee5c5445a85">
+    <metadata type="application/json">
+{
+  "schema": "ppt-master.semantic-table.v2",
+  "x": 64, "y": 390, "width": 816, "height": 220,
+  "name": "aftercare-permissions",
+  "column_widths": [140, 120, 120, 436],
+  "row_heights": [44, 44, 44, 44, 44],
+  "defaults": {"cell": {"font_size": 18, "valign": "middle", "padding": 12, "color": "#302A26", "borders": {"bottom": {"style": "solid", "color": "#D8CFC2", "width": 1}}}},
+  "columns": [
+    {"text": "角色", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"},
+    {"text": "读取", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "ctr"},
+    {"text": "写入", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "ctr"},
+    {"text": "阶段与边界", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"}
+  ],
+  "rows": [
+    [{"text": "家属", "bold": true, "color": "#1E1B18"}, {"text": "允许", "align": "ctr", "color": "#2F7D6D"}, {"text": "允许", "align": "ctr", "color": "#2F7D6D"}, {"text": "待接单 / 已接单不可写"}],
+    [{"text": "陪诊员", "bold": true, "color": "#1E1B18"}, {"text": "允许", "align": "ctr", "color": "#2F7D6D"}, {"text": "允许", "align": "ctr", "color": "#2F7D6D"}, {"text": "待接单 / 已接单不可写"}],
+    [{"text": "老人", "bold": true, "color": "#1E1B18"}, {"text": "允许", "align": "ctr"}, {"text": "禁止", "align": "ctr", "color": "#A43F2B"}, {"text": "默认只读"}],
+    [{"text": "管理员", "bold": true, "color": "#1E1B18"}, {"text": "禁止", "align": "ctr", "color": "#A43F2B"}, {"text": "禁止", "align": "ctr", "color": "#A43F2B"}, {"text": "含读取也不可访问", "color": "#A43F2B", "bold": true}]
+  ]
+}
+    </metadata>
+    <rect x="64" y="390" width="816" height="44" fill="#1E1B18"/>
+    <rect x="64" y="390" width="816" height="220" fill="none" stroke="#D8CFC2"/>
+    <line x1="204" y1="390" x2="204" y2="610" stroke="#D8CFC2"/>
+    <line x1="324" y1="390" x2="324" y2="610" stroke="#D8CFC2"/>
+    <line x1="444" y1="390" x2="444" y2="610" stroke="#D8CFC2"/>
+    <line x1="64" y1="434" x2="880" y2="434" stroke="#D8CFC2"/>
+    <line x1="64" y1="478" x2="880" y2="478" stroke="#D8CFC2"/>
+    <line x1="64" y1="522" x2="880" y2="522" stroke="#D8CFC2"/>
+    <line x1="64" y1="566" x2="880" y2="566" stroke="#D8CFC2"/>
+    <g font-size="18" font-weight="bold" fill="#FAF7F1">
+      <text x="84" y="418">角色</text><text x="264" y="418" text-anchor="middle">读取</text><text x="384" y="418" text-anchor="middle">写入</text><text x="464" y="418">阶段与边界</text>
+    </g>
+    <g font-size="18">
+      <text x="84" y="462" font-weight="bold" fill="#1E1B18">家属</text><text x="264" y="462" text-anchor="middle" fill="#2F7D6D">允许</text><text x="384" y="462" text-anchor="middle" fill="#2F7D6D">允许</text><text x="464" y="462" fill="#302A26">待接单 / 已接单不可写</text>
+      <text x="84" y="506" font-weight="bold" fill="#1E1B18">陪诊员</text><text x="264" y="506" text-anchor="middle" fill="#2F7D6D">允许</text><text x="384" y="506" text-anchor="middle" fill="#2F7D6D">允许</text><text x="464" y="506" fill="#302A26">待接单 / 已接单不可写</text>
+      <text x="84" y="550" font-weight="bold" fill="#1E1B18">老人</text><text x="264" y="550" text-anchor="middle" fill="#302A26">允许</text><text x="384" y="550" text-anchor="middle" fill="#A43F2B">禁止</text><text x="464" y="550" fill="#302A26">默认只读</text>
+      <text x="84" y="594" font-weight="bold" fill="#1E1B18">管理员</text><text x="264" y="594" text-anchor="middle" fill="#A43F2B">禁止</text><text x="384" y="594" text-anchor="middle" fill="#A43F2B">禁止</text><text x="464" y="594" fill="#A43F2B" font-weight="bold">含读取也不可访问</text>
+    </g>
+  </g>
+  <g id="elder-health-evidence" data-pptx-bounds="912 146 304 482">
+    <text x="912" y="172" font-size="18" fill="#6F645C">老人健康页 · 只读边界旁证</text>
+    <rect x="948" y="190" width="222" height="426" rx="12" fill="#FAF7F1" stroke="#D8CFC2"/>
+    <image href="../images/elder-health.png" x="960" y="194" width="197" height="426" preserveAspectRatio="xMidYMid meet"/>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer">
+    <text x="64" y="676" font-size="16" fill="#6F645C">规则来源：ADR-0027；截图为健康记录页，不冒充已填写诊后清单</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">09 / 18</text>
+  </g>
+</svg>

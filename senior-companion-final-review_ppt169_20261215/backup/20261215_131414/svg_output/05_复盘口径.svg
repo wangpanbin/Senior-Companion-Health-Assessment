@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7" />
+  <g id="header" data-pptx-bounds="64 38 1152 104" font-weight="bold">
+    <text x="64" y="64" font-size="18" fill="#C0562F">01 · 项目定位与复盘范围</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" fill="#1E1B18">先统一口径：本稿只讲 v6.0..HEAD</text>
+  </g>
+  <g id="evidence-track" data-pptx-bounds="64 158 424 442">
+    <text x="64" y="190" font-size="18" fill="#6F645C">Git 标签号 ≠ 产品版本号</text>
+    <text x="64" y="252" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="#C0562F">v6.0</text>
+    <text x="64" y="294" fill="#1E1B18">对应产品 V5.0</text>
+    <line x1="88" y1="340" x2="88" y2="492" stroke="#D8CFC2" stroke-width="3" />
+    <circle cx="88" cy="350" r="13" fill="#C0562F" />
+    <circle cx="88" cy="482" r="15" fill="#1E1B18" />
+    <text x="126" y="358" fill="#1E1B18">起点 · dbb70c7</text>
+    <text x="126" y="390" font-size="18" fill="#6F645C">2026-11-18 · 第二轮主链快照</text>
+    <text x="126" y="476" fill="#1E1B18">终点 · 1339df8</text>
+    <text x="126" y="508" font-size="18" fill="#6F645C">2026-12-15 · 当前最终收尾</text>
+    <rect x="64" y="542" width="424" height="58" fill="#C0562F" fill-opacity="0.08" />
+    <text x="88" y="578" font-size="18" fill="#C0562F" font-weight="bold">v6.1–v7.6 + 后续未打标提交</text>
+  </g>
+  <g id="scope-evidence" data-pptx-bounds="536 158 680 442">
+    <text x="536" y="190" font-size="18" fill="#6F645C">当前 HEAD 实取，不沿用 C32 的旧提交统计</text>
+    <line x1="536" y1="210" x2="1216" y2="210" stroke="#1E1B18" stroke-width="2" />
+    <text x="536" y="276" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="#1E1B18">216</text>
+    <text x="704" y="272">次提交</text>
+    <text x="704" y="302" font-size="18" fill="#6F645C">git rev-list --count v6.0..HEAD</text>
+    <text x="536" y="366" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">2052</text>
+    <text x="680" y="362">个文件变更</text>
+    <text x="680" y="392" font-size="18" fill="#6F645C">含文档、测试夹具与截图</text>
+    <text x="960" y="276" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#2F7D6D">16</text>
+    <text x="1030" y="272">个功能标签</text>
+    <text x="960" y="366" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#2F7D6D">179</text>
+    <text x="1048" y="362">个端点</text>
+    <line x1="536" y1="424" x2="1216" y2="424" stroke="#D8CFC2" />
+    <text x="536" y="462" font-size="18" fill="#1E1B18" font-weight="bold">复核入口</text>
+    <text x="536" y="496" font-family="Arial, Microsoft YaHei, sans-serif" font-size="18" fill="#6F645C">git diff --shortstat v6.0..HEAD<tspan x="536" dy="30">python tools/repo_metrics.py</tspan></text>
+    <text x="536" y="574" font-size="18" fill="#8A6116">行变更只描述仓库规模，不解释为业务代码量。</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer" fill="#6F645C" font-size="16">
+    <text x="64" y="676">来源：AGENTS.md 版本映射；Git 当前仓库；repo_metrics.py</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif">05 / 18</text>
+  </g>
+</svg>

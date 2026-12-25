@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7"/>
+  <g id="header" data-pptx-bounds="64 38 1152 104">
+    <text x="64" y="64" font-size="18" fill="#C0562F" font-weight="bold">03 · 质量证据与工程复盘</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">最终交付不止代码，还包括可复跑的证据</text>
+  </g>
+  <g id="delivery-metrics" data-pptx-bounds="64 148 1152 112">
+    <rect x="64" y="148" width="1152" height="112" fill="#FAF7F1"/>
+    <text x="96" y="204" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#C0562F">26</text><text x="96" y="236" font-size="18" fill="#6F645C">份 ADR · 决策可追溯</text>
+    <text x="384" y="204" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">16 + 1</text><text x="384" y="236" font-size="18" fill="#6F645C">接口契约 + 指标字典</text>
+    <text x="704" y="204" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">39</text><text x="704" y="236" font-size="18" fill="#6F645C">张表 · Flyway V1–V26</text>
+    <text x="992" y="204" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#2F7D6D">500s</text><text x="992" y="236" font-size="18" fill="#6F645C">真实产品功能长片</text>
+  </g>
+  <g id="delivery-documents" data-pptx-bounds="64 292 520 296">
+    <use data-icon="tabler-outline/file-text" x="64" y="296" width="34" height="34" fill="#C0562F" stroke-width="2"/>
+    <text x="116" y="324" font-size="24" fill="#1E1B18" font-weight="bold">报告与证据包</text>
+    <line x1="64" y1="348" x2="584" y2="348" stroke="#D8CFC2"/>
+    <text x="64" y="388" font-size="24">C23 第二轮报告<tspan x="64" dy="42">C32 第三轮最终报告</tspan><tspan x="64" dy="42">业务终验与业务闭环评估</tspan><tspan x="64" dy="42">性能原始记录与撤回清单</tspan><tspan x="64" dy="42">no-prose 记录 + 最终复盘清单</tspan></text>
+    <text x="64" y="580" font-size="18" fill="#6F645C">每个关键结论都能回到标签、ADR、契约或测试记录。</text>
+  </g>
+  <g id="rerun-commands" data-pptx-bounds="616 292 600 292">
+    <rect x="616" y="292" width="600" height="292" fill="#1E1B18"/>
+    <use data-icon="tabler-outline/settings" x="640" y="314" width="34" height="34" fill="#2F7D6D" stroke-width="2"/>
+    <text x="692" y="342" font-size="24" fill="#FAF7F1" font-weight="bold">复跑入口 · 本地与 CI 同命令</text>
+    <text x="640" y="390" font-family="Arial, Microsoft YaHei, sans-serif" font-size="18" fill="#F2EEE7">python tools/repo_metrics.py<tspan x="640" dy="36">tools\verify_all.ps1</tspan><tspan x="640" dy="36">后端：mvn verify</tspan><tspan x="640" dy="36">前端：pnpm verify:local</tspan><tspan x="640" dy="36">助手：pytest + 跨进程身份闸门</tspan></text>
+    <text x="640" y="568" font-size="18" fill="#D8CFC2">数字、Schema、测试与文档各有独立复核入口</text>
+  </g>
+  <g id="baseline-note" data-pptx-bounds="64 606 1152 30">
+    <text x="64" y="628" font-size="18" fill="#8A6116">时间基线：业务终验记录于 2026-11-28；后续诊后与性能以专项报告为准，不把旧 PASS 冒充当前全量复跑。</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer">
+    <text x="64" y="676" font-size="16" fill="#6F645C">来源：README.md；docs/；walkthrough-video brief；最终复盘清单</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">15 / 18</text>
+  </g>
+</svg>

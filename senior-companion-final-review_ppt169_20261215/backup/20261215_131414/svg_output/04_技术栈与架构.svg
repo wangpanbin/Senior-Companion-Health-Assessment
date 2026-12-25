@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7" />
+  <defs>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <polygon points="0,0 10,5 0,10" fill="#1E1B18" />
+    </marker>
+  </defs>
+  <g id="header" data-pptx-bounds="64 38 1152 104" font-weight="bold">
+    <text x="64" y="64" font-size="18" fill="#C0562F">01 · 项目定位与复盘范围</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" fill="#1E1B18">模块化单体保证事务一致，旁路助手隔离模型风险</text>
+  </g>
+  <g id="architecture" data-pptx-bounds="64 148 620 474">
+    <text x="64" y="174" font-size="18" fill="#6F645C">三进程架构 · 浏览器不跨域直连助手</text>
+    <rect x="82" y="208" width="174" height="84" rx="12" fill="#FAF7F1" stroke="#D8CFC2" />
+    <use data-icon="tabler-outline/device-mobile" x="102" y="228" width="34" height="34" fill="#C0562F" stroke-width="2" />
+    <text x="148" y="242" fill="#1E1B18">Vue 3.5</text>
+    <text x="148" y="272" font-size="18" fill="#6F645C">浏览器 / 四端</text>
+    <line x1="256" y1="250" x2="342" y2="250" stroke="#1E1B18" stroke-width="2" marker-end="url(#arrow-dark)" />
+    <text x="278" y="232" font-family="Arial, sans-serif" font-size="18" fill="#6F645C">/api</text>
+    <rect x="342" y="194" width="306" height="130" rx="12" fill="#1E1B18" />
+    <text x="368" y="232" fill="#FAF7F1" font-weight="bold">Spring Boot 3.3.5</text>
+    <text x="368" y="268" font-size="18" fill="#F2EEE7">JDK 21 · Security · JWT<tspan x="368" dy="30">订单 / 履约 / 用药 / 诊后</tspan></text>
+    <line x1="418" y1="324" x2="418" y2="382" stroke="#1E1B18" stroke-width="2" marker-end="url(#arrow-dark)" />
+    <rect x="342" y="382" width="306" height="96" rx="12" fill="#FAF7F1" stroke="#2F7D6D" stroke-width="2" />
+    <text x="368" y="418" fill="#2F7D6D" font-weight="bold">独立助手 :8081</text>
+    <text x="368" y="452" font-size="18" fill="#6F645C">FastAPI · LangChain · FAQ 降级</text>
+    <rect x="82" y="362" width="174" height="64" rx="12" fill="#FAF7F1" stroke="#D8CFC2" />
+    <use data-icon="tabler-outline/database" x="102" y="378" width="30" height="30" fill="#2F7D6D" stroke-width="2" />
+    <text x="144" y="402" fill="#1E1B18">MySQL 8</text>
+    <rect x="82" y="442" width="174" height="64" rx="12" fill="#FAF7F1" stroke="#D8CFC2" />
+    <text x="102" y="482" fill="#1E1B18">Redis · 幂等</text>
+    <rect x="82" y="522" width="174" height="64" rx="12" fill="#FAF7F1" stroke="#D8CFC2" />
+    <text x="102" y="550" font-size="18" fill="#1E1B18">本地 / OSS</text>
+    <text x="102" y="576" font-size="18" fill="#6F645C">私有对象受控读取</text>
+    <line x1="342" y1="286" x2="256" y2="394" stroke="#D8CFC2" stroke-width="2" />
+    <line x1="342" y1="304" x2="256" y2="474" stroke="#D8CFC2" stroke-width="2" />
+    <line x1="342" y1="318" x2="256" y2="554" stroke="#D8CFC2" stroke-width="2" />
+    <rect x="342" y="522" width="306" height="64" rx="12" fill="#C0562F" fill-opacity="0.08" />
+    <text x="368" y="550" font-size="18" fill="#1E1B18" font-weight="bold">四层测试 + 跨进程身份闸门</text>
+    <text x="368" y="576" font-size="18" fill="#6F645C">真 HTTP · 真库 · 真 Redis</text>
+  </g>
+  <g id="stack" data-pptx-bounds="716 148 500 474">
+    <text x="716" y="174" font-size="18" fill="#6F645C">技术栈 · 每一项对应一个约束</text>
+    <line x1="716" y1="194" x2="1216" y2="194" stroke="#1E1B18" stroke-width="2" />
+    <text x="716" y="230" fill="#1E1B18" font-weight="bold">前端</text>
+    <text x="816" y="230" font-size="18">Vite 6 · Element Plus 2.13</text>
+    <text x="816" y="258" font-size="18" fill="#6F645C">Pinia · Router · Axios · Sass</text>
+    <line x1="716" y1="278" x2="1216" y2="278" stroke="#D8CFC2" />
+    <text x="716" y="312" fill="#1E1B18" font-weight="bold">后端</text>
+    <text x="816" y="312" font-size="18">MyBatis-Plus · 模块化单体</text>
+    <text x="816" y="340" font-size="18" fill="#6F645C">事务一致 · 单域规则单入口</text>
+    <line x1="716" y1="360" x2="1216" y2="360" stroke="#D8CFC2" />
+    <text x="716" y="394" fill="#1E1B18" font-weight="bold">数据</text>
+    <text x="816" y="394" font-size="18">Flyway V1–V26 · 39 张表</text>
+    <text x="816" y="422" font-size="18" fill="#6F645C">索引与 Schema 可重复迁移</text>
+    <line x1="716" y1="442" x2="1216" y2="442" stroke="#D8CFC2" />
+    <text x="716" y="476" fill="#1E1B18" font-weight="bold">助手</text>
+    <text x="816" y="476" font-size="18">Python 3.12 · 旁路隔离</text>
+    <text x="816" y="504" font-size="18" fill="#6F645C">故障不拖垮订单主链</text>
+    <line x1="716" y1="524" x2="1216" y2="524" stroke="#D8CFC2" />
+    <text x="716" y="558" fill="#1E1B18" font-weight="bold">验证</text>
+    <text x="816" y="558" font-size="18">JUnit 5 · Mockito · Vitest</text>
+    <text x="816" y="586" font-size="18" fill="#6F645C">Playwright · pytest · 静态门禁</text>
+    <text x="716" y="616" font-size="18" fill="#C0562F">4 人 / 17 周：不为跨域事务支付微服务成本</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer" fill="#6F645C" font-size="16">
+    <text x="64" y="676">来源：README.md；AGENTS.md；pom.xml；前端与助手依赖清单</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif">04 / 18</text>
+  </g>
+</svg>

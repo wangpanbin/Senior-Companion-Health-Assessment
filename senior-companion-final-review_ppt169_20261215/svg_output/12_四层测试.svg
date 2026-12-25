@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7"/>
+  <g id="header" data-pptx-bounds="64 38 1152 104">
+    <text x="64" y="64" font-size="18" fill="#C0562F" font-weight="bold">03 · 质量证据与工程复盘</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">完整不是测试数量，而是每层都有明确判据</text>
+  </g>
+  <g id="test-layers-caption" data-pptx-bounds="64 146 1152 28">
+    <text x="64" y="164" font-size="18" fill="#6F645C">单测验证规则，端到端验证真实角色链路，跨进程验证真 HTTP、真库、真 Redis</text>
+  </g>
+  <g id="test-layers" data-pptx-replace-with="table" data-pptx-bounds="64 178 1152 328" data-pptx-fallback-sha256="16495175319fe26ccef3725234ca4f05ca911df049f4a0d6e1ae3bc653091a3e">
+    <metadata type="application/json">
+{
+  "schema": "ppt-master.semantic-table.v2",
+  "x": 64, "y": 178, "width": 1152, "height": 328,
+  "name": "test-layers",
+  "column_widths": [180, 220, 460, 292],
+  "row_heights": [48, 70, 70, 70, 70],
+  "defaults": {"cell": {"font_size": 18, "valign": "middle", "padding": 14, "color": "#302A26", "borders": {"bottom": {"style": "solid", "color": "#D8CFC2", "width": 1}}}},
+  "columns": [
+    {"text": "测试层", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"},
+    {"text": "实跑 / 展开规模", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"},
+    {"text": "拦截风险", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"},
+    {"text": "证明边界", "bold": true, "fill": "#1E1B18", "color": "#FAF7F1", "align": "l"}
+  ],
+  "rows": [
+    [{"text": "后端单测", "bold": true, "color": "#1E1B18"}, {"text": "Surefire 2051 条", "bold": true, "color": "#C0562F"}, {"text": "状态机 / 权限 / 脱敏 / 事务 / 并发"}, {"text": "后端真实业务规则"}],
+    [{"text": "前端单测", "bold": true, "color": "#1E1B18"}, {"text": "46 个文件", "bold": true, "color": "#1E1B18"}, {"text": "空态 / 重复提交 / 三态筛选 / 降级"}, {"text": "视图与交互逻辑"}],
+    [{"text": "浏览器 E2E", "bold": true, "color": "#1E1B18"}, {"text": "35 spec / 展开 328 例", "bold": true, "color": "#1E1B18"}, {"text": "四角色 / 双形态 / 真实路由与三态"}, {"text": "浏览器端用户链路"}],
+    [{"text": "跨进程断言", "bold": true, "color": "#1E1B18"}, {"text": "身份 10 项 + 业务断言", "bold": true, "color": "#1E1B18"}, {"text": "真 HTTP / 真库 / 真 Redis / 推送 / 越权业务码"}, {"text": "进程间数据与副作用"}]
+  ]
+}
+    </metadata>
+    <rect x="64" y="178" width="1152" height="48" fill="#1E1B18"/>
+    <rect x="64" y="178" width="1152" height="328" fill="none" stroke="#D8CFC2"/>
+    <line x1="244" y1="178" x2="244" y2="506" stroke="#D8CFC2"/>
+    <line x1="464" y1="178" x2="464" y2="506" stroke="#D8CFC2"/>
+    <line x1="924" y1="178" x2="924" y2="506" stroke="#D8CFC2"/>
+    <line x1="64" y1="226" x2="1216" y2="226" stroke="#D8CFC2"/>
+    <line x1="64" y1="296" x2="1216" y2="296" stroke="#D8CFC2"/>
+    <line x1="64" y1="366" x2="1216" y2="366" stroke="#D8CFC2"/>
+    <line x1="64" y1="436" x2="1216" y2="436" stroke="#D8CFC2"/>
+    <g font-size="18" font-weight="bold" fill="#FAF7F1">
+      <text x="84" y="208">测试层</text><text x="264" y="208">实跑 / 展开规模</text><text x="484" y="208">拦截风险</text><text x="944" y="208">证明边界</text>
+    </g>
+    <g font-size="18">
+      <text x="84" y="268" font-weight="bold" fill="#1E1B18">后端单测</text><text x="264" y="268" font-weight="bold" fill="#C0562F">Surefire 2051 条</text><text x="484" y="268">状态机 / 权限 / 脱敏 / 事务 / 并发</text><text x="944" y="268">后端真实业务规则</text>
+      <text x="84" y="338" font-weight="bold" fill="#1E1B18">前端单测</text><text x="264" y="338" font-weight="bold" fill="#1E1B18">46 个文件</text><text x="484" y="338">空态 / 重复提交 / 三态筛选 / 降级</text><text x="944" y="338">视图与交互逻辑</text>
+      <text x="84" y="408" font-weight="bold" fill="#1E1B18">浏览器 E2E</text><text x="264" y="408" font-weight="bold" fill="#1E1B18">35 spec / 展开 328 例</text><text x="484" y="408">四角色 / 双形态 / 真实路由与三态</text><text x="944" y="408">浏览器端用户链路</text>
+      <text x="84" y="478" font-weight="bold" fill="#1E1B18">跨进程断言</text><text x="264" y="478" font-weight="bold" fill="#1E1B18">身份 10 项 + 业务断言</text><text x="484" y="478">真 HTTP / 真库 / 真 Redis / 推送 / 越权业务码</text><text x="944" y="478">进程间数据与副作用</text>
+    </g>
+  </g>
+  <g id="measurement-discipline" data-pptx-bounds="64 546 552 80">
+    <use data-icon="tabler-outline/alert-triangle" x="64" y="552" width="32" height="32" fill="#8A6116" stroke-width="2"/>
+    <text x="112" y="574" font-size="24" fill="#1E1B18" font-weight="bold">口径纪律</text>
+    <text x="112" y="608" font-size="18" fill="#6F645C">静态 @Test 1663 ≠ Surefire 2051 ≠ Playwright 328</text>
+  </g>
+  <g id="gate-discipline" data-pptx-bounds="648 546 568 80">
+    <use data-icon="tabler-outline/shield-check" x="648" y="552" width="32" height="32" fill="#2F7D6D" stroke-width="2"/>
+    <text x="696" y="574" font-size="24" fill="#1E1B18" font-weight="bold">九类静态门禁 + 文档一致性</text>
+    <text x="696" y="608" font-size="18" fill="#6F645C">机器负责规则；人仍检查语义等价、交互与老人模式</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer">
+    <text x="64" y="676" font-size="16" fill="#6F645C">来源：Surefire 实跑记录；Vitest / Playwright --list；跨进程身份闸门；verify_all</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">12 / 18</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+{
+  "primary_language": "zh-CN",
+  "canvas": "ppt169",
+  "audience": "软件工程课程设计的评阅教师、答辩老师与同学，已听过前两次迭代，无需重复基础知识。",
+  "communication_intent": "先复盘第三次迭代的增量与证据，再如实说明未达目标和验证边界，最终回答项目是否形成完整、可交接的交付。",
+  "audience_outcome": "听众能说清项目解决什么问题、采用什么技术、v6.0 之后新增了什么，并认可成果与不足都有可复核证据。",
+  "core_message": "银龄伴诊在第三次迭代中，从主链可验收推进到服务可运营、诊后可举证、交付可验证；完整不等于功能多，而是说到的有证据、没做到的讲清楚。",
+  "delivery_context": "主要为有主讲的 12–15 分钟课堂最终答辩；次要为会后独立阅读和项目归档。",
+  "artifact_afterlife": "作为课程终稿答辩材料、项目交接说明和后续维护基线。",
+  "content_divergence": "允许把长篇报告重组为演示型页面，但保留所有关键数字、版本口径、性能未达目标与验证边界；不把历史截图冒充本轮新增功能。",
+  "delivery_purpose": "balanced",
+  "page_count": "18",
+  "mode": "custom",
+  "mode_behavior": "以 pyramid 为唯一叙事骨架：开场先给“从可验收到可运营、可举证、可验证”的结论，主体按范围→增量→证据→偏差→交接推进；每页标题写判断句，数据页同时给出来源与未达目标。",
+  "visual_style": "custom",
+  "visual_style_behavior": "以 editorial 建立标题、边注、细分隔线与不对称栏网格，以 data-journalism 承载性能对照、测试口径和来源行；暖纸色大面积留白，截图置于克制的窗口框中，陶土橙只标当前状态与关键变化。",
+  "color": {
+    "name": "暖纸陶土",
+    "palette": {
+      "background": "#F2EEE7",
+      "secondary_bg": "#FAF7F1",
+      "primary": "#1E1B18",
+      "accent": "#C0562F",
+      "secondary_accent": "#2F7D6D",
+      "body_text": "#302A26"
+    }
+  },
+  "icons": "tabler-outline",
+  "typography": {
+    "name": "黑体标题 + 雅黑正文",
+    "heading": {
+      "css": "sans-serif",
+      "english": "Arial",
+      "primary": "SimHei",
+      "sample_primary": "",
+      "sample_english": ""
+    },
+    "body": {
+      "css": "sans-serif",
+      "english": "Arial",
+      "primary": "Microsoft YaHei",
+      "sample_primary": "",
+      "sample_english": ""
+    },
+    "body_size": 24,
+    "sizes": {
+      "title": 42,
+      "subtitle": 32,
+      "annotation": 18
+    },
+    "note": "",
+    "body_size_unit": "px"
+  },
+  "image_usage": [
+    "provided"
+  ],
+  "image_notes": "只使用仓库内可核验的真实产品截图与文档内嵌截图，重点展示 SKU 下单与报价、履约地图、四角色界面和运营治理；截图不裁掉关键标签与状态。诊后清单、场景包、报告资料库若补拍失败则不伪造界面。无需 AI 生成图片、网络图片或装饰性插画。",
+  "proactive_speaker_notes": true,
+  "proactive_custom_animations": false,
+  "proactive_narration_audio": false,
+  "generation_mode": "continuous",
+  "refine_spec": false,
+  "design_spec_depth": "brief",
+  "stage": "final",
+  "status": "confirmed",
+  "stage1_sha256": "4aa26f1d8b020be7f573d9e4aa39e240d0306e7321f34b1fa8a80243f0ab251f",
+  "selection_sha256": "d3063187353ac51399da0fa26c959e0bde190fccb00f96630d11bf12d3a8941a",
+  "confirmed_at": "2026-12-15T12:34:14"
+}

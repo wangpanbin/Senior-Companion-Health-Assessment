@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7" />
+  <g id="header" data-pptx-bounds="64 38 1152 104" font-weight="bold">
+    <text x="64" y="64" font-size="18" fill="#C0562F">01 · 项目定位与复盘范围</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" fill="#1E1B18">不是诊断工具，而是四角色协同的陪诊证据链</text>
+  </g>
+  <g id="order-chain" data-pptx-bounds="272 148 944 150">
+    <text x="272" y="174" font-size="18" fill="#6F645C">所有角色围绕同一订单状态机协作</text>
+    <line x1="332" y1="232" x2="1148" y2="232" stroke="#1E1B18" stroke-width="2" />
+    <g text-anchor="middle" fill="#1E1B18">
+      <circle cx="332" cy="232" r="13" fill="#C0562F" /><text x="332" y="278">下单</text>
+      <circle cx="536" cy="232" r="13" fill="#F2EEE7" stroke="#1E1B18" stroke-width="2" /><text x="536" y="278">接单</text>
+      <circle cx="740" cy="232" r="13" fill="#F2EEE7" stroke="#1E1B18" stroke-width="2" /><text x="740" y="278">六节点履约</text>
+      <circle cx="944" cy="232" r="13" fill="#F2EEE7" stroke="#1E1B18" stroke-width="2" /><text x="944" y="278">诊后</text>
+      <circle cx="1148" cy="232" r="13" fill="#2F7D6D" /><text x="1148" y="278">评价</text>
+    </g>
+  </g>
+  <g id="role-elder" data-pptx-bounds="64 320 256 214">
+    <line x1="192" y1="300" x2="192" y2="320" stroke="#D8CFC2" stroke-width="2" />
+    
+  <g transform="translate(64, 338) scale(1.58333)" fill="none" stroke="#C0562F" stroke-width="2">
+    <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
+  </g>
+    <text x="116" y="368" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">老人</text>
+    <text x="64" y="420">默认只读查看</text><text x="64" y="458">SOS 等显式例外</text><text x="64" y="512" font-size="18" fill="#6F645C">少操作、大字体、强提示</text>
+  </g>
+  <g id="role-family" data-pptx-bounds="360 320 256 214">
+    <line x1="488" y1="300" x2="488" y2="320" stroke="#D8CFC2" stroke-width="2" />
+    
+  <g transform="translate(360, 338) scale(1.58333)" fill="none" stroke="#2F7D6D" stroke-width="2">
+    <path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+    <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />
+  </g>
+    <text x="412" y="368" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">家属</text>
+    <text x="360" y="420">下单与老人绑定</text><text x="360" y="458">履约查看与诊后协同</text><text x="360" y="512" font-size="18" fill="#6F645C">远程知情，不越过权限</text>
+  </g>
+  <g id="role-companion" data-pptx-bounds="656 320 256 214">
+    <line x1="784" y1="300" x2="784" y2="320" stroke="#D8CFC2" stroke-width="2" />
+    
+  <g transform="translate(656, 338) scale(1.58333)" fill="none" stroke="#2F7D6D" stroke-width="2">
+    <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+    <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" />
+  </g>
+    <text x="708" y="368" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">陪诊员</text>
+    <text x="656" y="420">接单与顺序打卡</text><text x="656" y="458">服务记录与位置上报</text><text x="656" y="512" font-size="18" fill="#6F645C">每一步留下可核对凭证</text>
+  </g>
+  <g id="role-admin" data-pptx-bounds="952 320 264 214">
+    <line x1="1084" y1="300" x2="1084" y2="320" stroke="#D8CFC2" stroke-width="2" />
+    
+  <g transform="translate(952, 338) scale(1.58333)" fill="none" stroke="#1E1B18" stroke-width="2">
+    <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" />
+    <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+  </g>
+    <text x="1004" y="368" font-family="SimHei, Arial, sans-serif" font-size="32" fill="#1E1B18">管理员</text>
+    <text x="952" y="420">资质、改派与结算</text><text x="952" y="458">评价与产品治理</text><text x="952" y="512" font-size="18" fill="#6F645C">可审计，不代表可见隐私</text>
+  </g>
+  <g id="product-boundaries" data-pptx-bounds="64 558 1152 70">
+    <rect x="64" y="558" width="1152" height="70" fill="#FAF7F1" />
+    
+  <g transform="translate(88, 576) scale(1.41667)" fill="none" stroke="#A43F2B" stroke-width="2">
+    <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
+    <path d="M15 19l2 2l4 -4" />
+  </g>
+    <text x="140" y="601" fill="#1E1B18">不诊断 / 不提供用药建议 · 隐私最小化 · 不做在线支付、路线导航与自由 IM</text>
+  </g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer" fill="#6F645C" font-size="16">
+    <text x="64" y="676">来源：README.md；AGENTS.md；C32 迭代报告</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif">03 / 18</text>
+  </g>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif" font-size="24" fill="#302A26">
+  <rect id="background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2EEE7" />
+  <defs><marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><polygon points="0,0 10,5 0,10" fill="#1E1B18" /></marker></defs>
+  <g id="header" data-pptx-bounds="64 38 1152 104">
+    <text x="64" y="64" font-size="18" fill="#C0562F" font-weight="bold">03 · 质量证据与工程复盘</text>
+    <text x="64" y="116" font-family="SimHei, Arial, sans-serif" font-size="42" font-weight="bold" fill="#1E1B18">AI 缩短到第一版，门禁负责把它变成可交付</text>
+  </g>
+  <g id="ai-workflow" data-pptx-bounds="64 146 1152 170">
+    <text x="64" y="174" font-size="24" fill="#1E1B18">规则有真源、结果可机器验证、动作可逆时，才整段交给 AI。</text>
+    <rect x="64" y="202" width="320" height="90" rx="12" fill="#FAF7F1" stroke="#D8CFC2" />
+    
+  <g transform="translate(88, 224) scale(1.5)" fill="none" stroke="#C0562F" stroke-width="2">
+    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+    <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+    <path d="M9 9l1 0" />
+    <path d="M9 13l6 0" />
+    <path d="M9 17l6 0" />
+  </g>
+    <text x="140" y="236" font-size="24" fill="#1E1B18" font-weight="bold">人定规范与边界</text>
+    <text x="140" y="268" font-size="18" fill="#6F645C">AGENTS.md · ADR · 接口契约</text>
+    <line x1="384" y1="247" x2="424" y2="247" stroke="#1E1B18" stroke-width="2" marker-end="url(#arrow-dark)" />
+    <rect x="432" y="202" width="320" height="90" rx="12" fill="#FAF7F1" stroke="#D8CFC2" />
+    
+  <g transform="translate(456, 224) scale(1.5)" fill="none" stroke="#C0562F" stroke-width="2">
+    <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" />
+    <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+  </g>
+    <text x="508" y="236" font-size="24" fill="#1E1B18" font-weight="bold">AI 生成第一版</text>
+    <text x="508" y="268" font-size="18" fill="#6F645C">模块 · 测试 · 文档草稿</text>
+    <line x1="752" y1="247" x2="792" y2="247" stroke="#1E1B18" stroke-width="2" marker-end="url(#arrow-dark)" />
+    <rect x="800" y="202" width="416" height="90" rx="12" fill="#1E1B18" />
+    
+  <g transform="translate(824, 224) scale(1.5)" fill="none" stroke="#2F7D6D" stroke-width="2">
+    <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
+    <path d="M15 19l2 2l4 -4" />
+  </g>
+    <text x="876" y="236" font-size="24" fill="#FAF7F1" font-weight="bold">机器验收 + 人审语义</text>
+    <text x="876" y="268" font-size="18" fill="#F2EEE7">本地与 CI 同命令 · 体验仍由人负责</text>
+  </g>
+  <g id="ai-rework-cases" data-pptx-bounds="64 342 552 262">
+    <text x="64" y="372" font-size="24" fill="#1E1B18" font-weight="bold">两次真实返工，说明“能生成”不等于“可接受”</text>
+    <line x1="64" y1="394" x2="616" y2="394" stroke="#C0562F" stroke-width="3" />
+    <text x="64" y="432" font-size="24" fill="#C0562F" font-weight="bold">01 · 诊后清单越界</text>
+    <text font-size="18" x="64" y="466">AI 初版加入“结论 / 建议 / 异常判定”列；</text><text font-size="18" x="64" y="496">违反“不替医生下结论”红线，被否决并重设计。</text><text x="64" y="548" font-size="24" fill="#C0562F" font-weight="bold">02 · 按需注册漏网</text>
+    <text x="64" y="582" font-size="18">只改入口不够；还需清理深引用，并用门禁防止回退。</text>
+  </g>
+  <g id="no-prose-evidence" data-pptx-bounds="648 342 568 262">
+    <rect x="648" y="342" width="568" height="262" fill="#FAF7F1" />
+    <text x="672" y="374" font-size="18" fill="#6F645C">no-prose · 三条件九臂 · 修正探针后</text>
+    <text x="672" y="426" font-family="Arial, sans-serif" font-size="64" fill="#1E1B18" font-weight="bold">10 / 10 / 10</text>
+    <text x="672" y="458" font-size="18" fill="#6F645C">A / B / C 三组中位数 · 9/9 行为一致</text>
+    <line x1="672" y1="482" x2="1192" y2="482" stroke="#D8CFC2" />
+    <text x="672" y="520" font-size="24" fill="#8A6116" font-weight="bold">结论：任务与评审均饱和</text>
+    <text font-size="18" x="672" y="554">测量缺乏分辨力，不能据此宣称</text><text font-size="18" x="672" y="584">某一种规范文本形态更优。</text></g>
+  <g id="footer" data-pptx-bounds="64 650 1152 34" data-pptx-role="footer">
+    <text x="64" y="676" font-size="16" fill="#6F645C">来源：AGENTS.md；C32 AI 协作复盘；no-prose 第三步记录</text>
+    <text x="1216" y="676" text-anchor="end" font-family="Arial, sans-serif" font-size="16" fill="#6F645C">14 / 18</text>
+  </g>
+</svg>

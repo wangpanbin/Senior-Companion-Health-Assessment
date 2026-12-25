@@ -1,0 +1,12 @@
+No,Filename,Width,Height,AspectRatio,PixelAspectRatio,SourceDisplayRatio,RatioSource,Format,HasTransparentPixels,UsageCount,DisplayRatioVariants,AssetKind,SvgRenderable,PptxNativeSupported,SizeKB,Category
+1,admin-dashboard.png,3840,2160,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,334.4,Wide landscape
+2,admin-review-ruling.png,3840,2160,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,324.4,Wide landscape
+3,companion-checkpoints.png,750,1624,0.46,0.46,,native,PNG,False,1,,bitmap,True,True,132.3,Portrait
+4,elder-health.png,750,1624,0.46,0.46,,native,PNG,False,1,,bitmap,True,True,107.5,Portrait
+5,family-map-aftercare.png,3840,2160,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,313.4,Wide landscape
+6,image_001.emf,181,209,0.87,,0.87,manifest,EMF,,1,,office_vector,False,True,213.0,Near square
+7,image_002.png,1440,923,1.56,1.56,1.56,native,PNG,False,1,,bitmap,True,True,102.1,Wide landscape
+8,image_003.png,1440,901,1.60,1.60,1.60,native,PNG,False,1,,bitmap,True,True,40.1,Wide landscape
+9,image_004.png,1440,911,1.58,1.58,1.58,native,PNG,False,1,,bitmap,True,True,93.7,Wide landscape
+10,order-scenarios.png,3840,2160,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,271.1,Wide landscape
+11,service-catalog.png,3840,2160,1.78,1.78,,native,PNG,False,1,,bitmap,True,True,255.0,Wide landscape

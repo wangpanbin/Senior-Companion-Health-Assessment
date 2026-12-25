@@ -1,0 +1,165 @@
+{
+  "stage": "stage2",
+  "lang": "zh",
+  "selection_sha256": "d3063187353ac51399da0fa26c959e0bde190fccb00f96630d11bf12d3a8941a",
+  "recommend": {
+    "delivery_purpose": "balanced",
+    "mode": "custom",
+    "visual_style": "custom",
+    "image_strategy": "custom",
+    "image_usage": ["provided"],
+    "generation_mode": "continuous"
+  },
+  "page_count": {
+    "value": "18"
+  },
+  "image_notes": {
+    "value": "只使用仓库内可核验的真实产品截图与文档内嵌截图，重点展示 SKU 下单与报价、履约地图、四角色界面和运营治理；截图不裁掉关键标签与状态。诊后清单、场景包、报告资料库若补拍失败则不伪造界面。无需 AI 生成图片、网络图片或装饰性插画。"
+  },
+  "proactive_speaker_notes": {
+    "value": true
+  },
+  "proactive_custom_animations": {
+    "value": false
+  },
+  "proactive_narration_audio": {
+    "value": false
+  },
+  "refine_spec": {
+    "value": false
+  },
+  "design_spec_depth": {
+    "value": "brief"
+  },
+  "design_directions": {
+    "selected": 0,
+    "candidates": [
+      {
+        "id": "warm-evidence",
+        "name": "暖纸证据链",
+        "note": "暖纸底与陶土橙标记当前结论，编辑式标题、真实截图和紧凑数据证据共同构成最终复盘。",
+        "mode": "custom",
+        "mode_behavior": "以 pyramid 为唯一叙事骨架：开场先给“从可验收到可运营、可举证、可验证”的结论，主体按范围→增量→证据→偏差→交接推进；每页标题写判断句，数据页同时给出来源与未达目标。",
+        "visual_style": "custom",
+        "visual_style_behavior": "以 editorial 建立标题、边注、细分隔线与不对称栏网格，以 data-journalism 承载性能对照、测试口径和来源行；暖纸色大面积留白，截图置于克制的窗口框中，陶土橙只标当前状态与关键变化。",
+        "icons": "tabler-outline",
+        "color": {
+          "name": "暖纸陶土",
+          "palette": {
+            "background": "#F2EEE7",
+            "secondary_bg": "#FAF7F1",
+            "primary": "#1E1B18",
+            "accent": "#C0562F",
+            "secondary_accent": "#2F7D6D",
+            "body_text": "#302A26"
+          }
+        },
+        "typography": {
+          "name": "黑体标题 + 雅黑正文",
+          "heading": {
+            "primary": "SimHei",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body": {
+            "primary": "Microsoft YaHei",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body_size": 24
+        },
+        "image_strategy": {
+          "name": "编辑式证据图",
+          "rendering": "custom",
+          "visual": "若未来需要生成辅助图，采用 editorial 的平面构成、细分隔线和有限色块，保持杂志式信息层级。",
+          "mood": "克制、可信，像研究报告中的证据插图，而非商业广告。",
+          "behavior": "采用 editorial 的精确细线与平面层次，不用厚重材质和装饰阴影；色彩继承暖纸、墨黑与陶土橙角色，画面保留充足留白，任何文字与数据仍由原生文本承载。"
+        }
+      },
+      {
+        "id": "swiss-engineering",
+        "name": "瑞士工程档案",
+        "note": "严格栅格、清晰编号与冷色技术锚点，让版本、架构、测试和性能像一份可审计的工程档案。",
+        "mode": "custom",
+        "mode_behavior": "以 briefing 为唯一叙事骨架：按项目定位、技术架构、版本清单、功能证据、质量数据、已知边界分节，标题保持中性，同层事实等权呈现，便于评委查找和会后复核。",
+        "visual_style": "custom",
+        "visual_style_behavior": "采用 swiss-minimal 的模块网格、直角平面与单一粗细规则线；大留白围绕少量大数字和截图，不用阴影、渐变或装饰徽章，颜色只划分信息区域和状态。",
+        "icons": "tabler-outline",
+        "color": {
+          "name": "档案蓝绿",
+          "palette": {
+            "background": "#F7F8F6",
+            "secondary_bg": "#E9EEF2",
+            "primary": "#16324F",
+            "accent": "#C2410C",
+            "secondary_accent": "#0F766E",
+            "body_text": "#17212B"
+          }
+        },
+        "typography": {
+          "name": "单一无衬线体系",
+          "heading": {
+            "primary": "Microsoft YaHei",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body": {
+            "primary": "Microsoft YaHei",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body_size": 24
+        },
+        "image_strategy": {
+          "name": "瑞士网格插图",
+          "rendering": "custom",
+          "visual": "若未来需要生成辅助图，采用 minimalist-swiss 的几何块面与严格网格，减少一切非信息装饰。",
+          "mood": "严谨、学术、精确，接近技术图纸与工程评审材料。",
+          "behavior": "采用 minimalist-swiss 的单一笔触、纯色平面与零纹理，所有元素落在明确网格上；不使用透视和材质，主色划分区域，强调色只落在一个关键交点。"
+        }
+      },
+      {
+        "id": "single-order-story",
+        "name": "一单到底",
+        "note": "以一次陪诊从下单到诊后的推进串起新增能力，大图与短句形成更有故事性的最终答辩。",
+        "mode": "custom",
+        "mode_behavior": "以 narrative 为唯一叙事骨架：从“看完病之后发生了什么”的问题出发，跟随一张订单经过定价、履约、诊后、治理，最后把故事上升为三轮迭代的方法演进与项目交接结论。",
+        "visual_style": "custom",
+        "visual_style_behavior": "以 photo-editorial 的大图主导页面、短标题和图注节奏，以 soft-rounded 统一移动设备框与轻量容器；没有合适截图的页面退回编辑式文字布局，不使用空白占位图。",
+        "icons": "none",
+        "color": {
+          "name": "森林暖棕",
+          "palette": {
+            "background": "#F7F1E5",
+            "secondary_bg": "#E4EEE8",
+            "primary": "#173F35",
+            "accent": "#B86B32",
+            "secondary_accent": "#9A7B23",
+            "body_text": "#24332E"
+          }
+        },
+        "typography": {
+          "name": "宋体叙事标题 + 雅黑正文",
+          "heading": {
+            "primary": "SimSun",
+            "english": "Cambria",
+            "css": "serif"
+          },
+          "body": {
+            "primary": "Microsoft YaHei",
+            "english": "Arial",
+            "css": "sans-serif"
+          },
+          "body_size": 24
+        },
+        "image_strategy": {
+          "name": "纪实产品叙事",
+          "rendering": "custom",
+          "visual": "若未来需要生成辅助图，采用 corporate-photo 的真实场景、自然光与杂志式构图，但产品界面仍只使用真实截图。",
+          "mood": "真实、温和、有人情味，像一篇围绕服务对象展开的专题报道。",
+          "behavior": "采用 corporate-photo 的自然材质、真实景深与柔和平色调校色，画面突出一个明确主体；森林绿与暖棕只作为色调倾向，不让任何生成主体取代真实产品证据。"
+        }
+      }
+    ]
+  }
+}

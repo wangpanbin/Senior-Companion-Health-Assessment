@@ -1,0 +1,30 @@
+{
+  "schema": "ppt-master.source_to_md.profile.v1",
+  "converter": "doc_to_md.py",
+  "conversion_type": "docx",
+  "source": {
+    "path": "C32-迭代3-报告-银龄伴诊.docx",
+    "name": "C32-迭代3-报告-银龄伴诊.docx",
+    "suffix": ".docx",
+    "kind": "file",
+    "exists": true,
+    "size_bytes": 329201
+  },
+  "outputs": {
+    "markdown": "C32-迭代3-报告-银龄伴诊.md",
+    "asset_dir": "C32-迭代3-报告-银龄伴诊_files",
+    "image_manifest": "C32-迭代3-报告-银龄伴诊_files/image_manifest.json",
+    "image_count": 4
+  },
+  "markdown": {
+    "line_count": 453,
+    "char_count": 21993,
+    "heading_count": 0,
+    "table_count": 13,
+    "image_ref_count": 4,
+    "link_count": 0
+  },
+  "warnings": [
+    "Image of type image/x-emf is unlikely to display in web browsers"
+  ]
+}
